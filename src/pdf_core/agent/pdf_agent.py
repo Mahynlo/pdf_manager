@@ -27,6 +27,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..i18n import language, tr
 from . import rag
 from .providers import PROVIDERS, context_chars
 
@@ -44,8 +45,10 @@ LOCAL_HISTORY_CHARS = 600  # cada uno, recortado, en un modelo local
 MAX_SEGMENTS = 12  # tramos como mucho al buscar datos sensibles en un documento que no cabe
 UNAVAILABLE = {404, 500, 502, 503, 504}  # el modelo no existe o no responde: se prueba otro
 
+# Idioma de las respuestas: el de la interfaz (pdf_core.i18n).
+_ANSWER_LANGUAGE = {"es": "español", "en": "inglés (English)"}
 _SYSTEM = (
-    "Eres el asistente de un visor de PDF. Responde siempre en español, de forma clara y directa, "
+    "Eres el asistente de un visor de PDF. Responde siempre en {language}, de forma clara y directa, "
     "usando la información del documento que tienes abajo. Si te saludan o charlan, contesta con "
     "naturalidad y en pocas palabras. Si el documento no contiene la respuesta, dilo en lugar de "
     "inventarla. Cita los datos (nombres, fechas, cifras) tal como aparecen e indica la página "
@@ -142,20 +145,20 @@ def describe_error(ex: Exception, model: str) -> str:
     status = getattr(ex, "status_code", None)
     detail = _server_message(ex)
     reason = {
-        400: "El proveedor rechazó la petición",
-        401: "La clave de API no es válida",
-        403: "La clave de API no tiene permiso para este modelo",
-        404: f"El modelo «{model}» no existe en este proveedor: elige otro con «Buscar»",
-        429: "Se alcanzó el límite de uso o la cuota de la clave; espera un poco o revisa tu plan",
+        400: tr("El proveedor rechazó la petición"),
+        401: tr("La clave de API no es válida"),
+        403: tr("La clave de API no tiene permiso para este modelo"),
+        404: tr("El modelo «{}» no existe en este proveedor: elige otro con «Buscar»", model),
+        429: tr("Se alcanzó el límite de uso o la cuota de la clave; espera un poco o revisa tu plan"),
     }.get(status)
     if reason is None and status is not None and status >= 500:
-        reason = f"El modelo «{model}» está saturado o no disponible ahora; inténtalo más tarde o elige otro"
+        reason = tr("El modelo «{}» está saturado o no disponible ahora; inténtalo más tarde o elige otro", model)
     if reason is None:
         name = type(ex).__name__
         if "Timeout" in name:
-            reason = "El servidor de IA tardó demasiado en responder"
+            reason = tr("El servidor de IA tardó demasiado en responder")
         elif "Connection" in name:
-            reason = "No se pudo conectar con el servidor de IA"
+            reason = tr("No se pudo conectar con el servidor de IA")
         else:
             return str(ex)
     return f"{reason}." + (f" ({detail})" if detail else "")
@@ -251,7 +254,7 @@ class PDFAgent:
         return self._complete(self._system(doc, _CONDENSED, condensed), [], prompt)
 
     def _system(self, doc: AgentDocument, title: str, content: str, card: bool = True) -> str:
-        parts = [_SYSTEM]
+        parts = [_SYSTEM.format(language=_ANSWER_LANGUAGE[language()])]
         if card:
             parts.append(f"FICHA DEL DOCUMENTO\n{self._card(doc)}")
         parts.append(f"{title}\n{content or '(el documento no tiene texto extraíble)'}")
@@ -343,5 +346,5 @@ class PDFAgent:
                 raise AgentError(describe_error(ex, self._model)) from ex
         answer = response.choices[0].message.content or ""
         if self._model != tried:
-            answer += f"\n\n_Respondió {self._model}: {tried} no estaba disponible._"
+            answer += f"\n\n_{tr('Respondió {}: {} no estaba disponible.', self._model, tried)}_"
         return answer

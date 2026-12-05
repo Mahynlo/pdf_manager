@@ -7,7 +7,7 @@
   El deslizador no es lineal: los valores pequeños, que son los que más se usan, tienen más recorrido.
 -->
 <script lang="ts">
-  import { t } from '$texts';
+  import { locale, t } from '$texts';
 
   let { title, value, min, max, step, presets, preview, color, onPick }: {
     title: string;
@@ -23,7 +23,7 @@
 
   const T = t.viewer.annotations.style;
   const SLIDER = 1000;
-  const NUMBER = new Intl.NumberFormat('es', { maximumFractionDigits: 2 });
+  const NUMBER = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
 
   // svelte-ignore state_referenced_locally
   let size = $state(value);

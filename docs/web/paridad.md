@@ -66,7 +66,10 @@ Lista de todo lo que hacía la versión Qt, ya retirada, y su estado en la versi
 
 | Función | Estado | Notas |
 |---|---|---|
-| Tema de la aplicación (sincronizado con el botón de la cabecera) | ✅ | |
+| Tema de la aplicación (sincronizado con el botón de la cabecera) | ✅ | Claro, oscuro o «según el sistema» (sigue al de Windows o del navegador al momento) |
+| Idioma: español o inglés | ✅ | Nuevo: no existía en Qt. Se aplica al volver a abrir; ver [idiomas.md](idiomas.md) |
+| Visor de PDF: zoom, modo de vista y miniaturas al abrir | ✅ | Nuevo. En el móvil siempre ajusta al ancho y sin miniaturas |
+| Acerca de: versión, enlaces y licencias de terceros | ✅ | Nuevo |
 | Historial de recientes: vaciar | ✅ | Inicio se actualiza al momento |
 | Registro de diagnóstico y versión de motores | ✅ | Registro propio de la app: `~/.pdf_manager/app.log` |
 | Atajos de teclado | ✅ | Los del visor funcionan a medida que se migran sus funciones |

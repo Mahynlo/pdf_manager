@@ -18,6 +18,7 @@ from app.backend.host import Host
 from app.backend.imaging import page_data_url
 from app.backend.rpc import UserError, exposed
 from app.backend.services.documents import DocumentService
+from pdf_core.i18n import tr, translate
 from pdf_core.merge import engine
 from pdf_core.merge.engine import (
     MergeInvalidPasswordError,
@@ -123,9 +124,9 @@ class MergeService:
                 except MergePasswordRequiredError:
                     locked.append(norm)
                 except MergePermissionDeniedError:
-                    errors.append(f"{name} está protegido y no permite ensamblaje.")
+                    errors.append(tr("{} está protegido y no permite ensamblaje.", name))
                 except Exception as ex:
-                    errors.append(f"Error abriendo {name}: {ex}")
+                    errors.append(tr("Error abriendo {}: {}", name, translate(str(ex))))
             return {"state": self._changed(), "locked": locked, "errors": errors}
 
     @exposed

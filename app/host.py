@@ -23,6 +23,7 @@ from app.backend.host import is_external_url
 from app.backend.services.app_service import QUIT_REQUESTED
 from app.backend.services.documents import IMAGE_SUFFIXES, is_image
 from app.byte_server import ByteServer
+from pdf_core.i18n import translate
 
 log = logging.getLogger(__name__)
 
@@ -34,6 +35,11 @@ DOCUMENT_TYPES = (f"PDF e imágenes (*.pdf;{_IMAGES})", *PDF_TYPES, f"Imágenes 
 TEXT_TYPES = ("Archivos de Texto (*.txt)",)
 JSON_TYPES = ("Datos JSON (*.json)",)
 _DWMWA_USE_IMMERSIVE_DARK_MODE = 20
+
+
+def _localized(file_types: tuple[str, ...]) -> tuple[str, ...]:
+    """Los tipos de archivo de un diálogo, en el idioma de la interfaz."""
+    return tuple(translate(kind) for kind in file_types)
 
 
 # Lo que el menú de WebView2 trae de navegador y en la app sobra (nombres de CoreWebView2ContextMenuItem).
@@ -182,15 +188,15 @@ class WebviewHost:
 
     # ── Diálogos ─────────────────────────────────────────────────────────────
     def pick_pdfs(self) -> list[str]:
-        result = self.window.create_file_dialog(webview.FileDialog.OPEN, allow_multiple=True, file_types=PDF_TYPES)
+        result = self.window.create_file_dialog(webview.FileDialog.OPEN, allow_multiple=True, file_types=_localized(PDF_TYPES))
         return list(result or [])
 
     def pick_documents(self) -> list[str]:
-        result = self.window.create_file_dialog(webview.FileDialog.OPEN, allow_multiple=True, file_types=DOCUMENT_TYPES)
+        result = self.window.create_file_dialog(webview.FileDialog.OPEN, allow_multiple=True, file_types=_localized(DOCUMENT_TYPES))
         return list(result or [])
 
     def pick_pdf(self) -> str | None:
-        result = self.window.create_file_dialog(webview.FileDialog.OPEN, file_types=PDF_TYPES)
+        result = self.window.create_file_dialog(webview.FileDialog.OPEN, file_types=_localized(PDF_TYPES))
         return result[0] if result else None
 
     def pick_folder(self) -> str | None:
@@ -215,7 +221,7 @@ class WebviewHost:
             webview.FileDialog.SAVE,
             directory=str(suggested.parent),
             save_filename=suggested.name,
-            file_types=file_types,
+            file_types=_localized(file_types),
         )
         if not result:
             return None

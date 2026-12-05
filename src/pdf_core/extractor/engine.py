@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from pdf_core.pdf import UNRESTRICTED, Document, PasswordError
+from pdf_core.i18n import tr
 from pdf_core.text_utils import fold_accents
 
 from .model import PageMatch, doc_kind_label, normalize_words, parse_pages
@@ -162,12 +163,11 @@ def extract_reference_tokens(
         selected = parse_pages(pages_input, total_ref)
         pages_to_use = sorted(selected) if selected else list(range(total_ref))
         for i in pages_to_use:
-            reporter.set_progress(f"Referencia: página {i + 1}/{total_ref} — {Path(path).name}")
+            reporter.set_progress(tr("Referencia: página {}/{} — {}", i + 1, total_ref, Path(path).name))
             text, _mode, _ms, _used_ocr = extract_page_text(processor, ref_doc, i)
             ref_tokens |= normalize_words(text)
         reporter.log(
-            f"Referencia: {Path(path).name} — "
-            f"{len(ref_tokens)} tokens, {len(pages_to_use)} páginas procesadas",
+            tr("Referencia: {} — {} tokens, {} páginas procesadas", Path(path).name, len(ref_tokens), len(pages_to_use)),
             "#1565C0",
         )
     return ref_tokens
@@ -197,12 +197,12 @@ def process_document(
     total_pages = len(doc)
     doc_kind = processor.get_doc_kind(doc)
     reporter.log(
-        f"📄 [{file_idx + 1}/{total_files}] {fname} — {doc_kind_label(doc_kind)}, {total_pages} página(s)",
+        tr("📄 [{}/{}] {} — {}, {} página(s)", file_idx + 1, total_files, fname, doc_kind_label(doc_kind), total_pages),
         "#1565C0",
     )
     if doc_kind == "scanned":
         reporter.log(
-            "  ⚠ Documento escaneado — se ejecutará OCR en cada página sin texto nativo.",
+            tr("  ⚠ Documento escaneado — se ejecutará OCR en cada página sin texto nativo."),
             "#ED6C02",
         )
 
@@ -211,8 +211,7 @@ def process_document(
         other_pages = [i for i in range(total_pages) if i not in hint_set]
         scan_order = sorted(hint_set) + other_pages
         reporter.log(
-            f"  ℹ Páginas sugeridas verificadas primero: "
-            f"{', '.join(str(p + 1) for p in sorted(hint_set))}",
+            tr("  ℹ Páginas sugeridas verificadas primero: {}", ", ".join(str(p + 1) for p in sorted(hint_set))),
             "onSurfaceVariant",
         )
     else:
@@ -228,7 +227,7 @@ def process_document(
         is_hint = i in hint_set
         hint_tag = " ⭐" if is_hint else ""
 
-        reporter.set_progress(f"Analizando: {fname} — página {i + 1}/{total_pages}{hint_tag}")
+        reporter.set_progress(tr("Analizando: {} — página {}/{}", fname, i + 1, total_pages) + hint_tag)
 
         text, mode, elapsed_ms, used_ocr = extract_page_text(processor, doc, i)
         if used_ocr:
@@ -241,7 +240,7 @@ def process_document(
             pages_skipped += 1
             if is_hint:
                 reporter.log(
-                    f"  ~ Pág {i + 1}{hint_tag} [{mode} | {time_tag}]: sin texto extraíble",
+                    tr("  ~ Pág {}{} [{} | {}]: sin texto extraíble", i + 1, hint_tag, tr(mode), time_tag),
                     "#ED6C02",
                 )
             continue
@@ -253,25 +252,25 @@ def process_document(
             if on_match is not None:
                 on_match(match, mode, elapsed_ms, used_ocr, kw_hits)
             shown = ", ".join(f'"{k}"' for k in kw_hits[:5])
-            extra = f" +{len(kw_hits) - 5} más" if len(kw_hits) > 5 else ""
+            extra = tr(" +{} más", len(kw_hits) - 5) if len(kw_hits) > 5 else ""
             reporter.log(
-                f"  ✓ Pág {i + 1}{hint_tag} [{mode}{ocr_tag} | {time_tag}]: {shown}{extra}",
+                tr("  ✓ Pág {}{} [{}{} | {}]: {}", i + 1, hint_tag, tr(mode), ocr_tag, time_tag, shown) + extra,
                 "#2E7D32",
             )
         elif is_hint:
             reporter.log(
-                f"  ~ Pág {i + 1}{hint_tag} [{mode}{ocr_tag} | {time_tag}]: no coincide",
+                tr("  ~ Pág {}{} [{}{} | {}]: no coincide", i + 1, hint_tag, tr(mode), ocr_tag, time_tag),
                 "#ED6C02",
             )
 
     file_matches.sort(key=lambda m: m.score, reverse=True)
 
-    ocr_note = f", OCR en {pages_with_ocr} pág." if pages_with_ocr else ""
-    skip_note = f", {pages_skipped} omitidas" if pages_skipped else ""
+    ocr_note = tr(", OCR en {} pág.", pages_with_ocr) if pages_with_ocr else ""
+    skip_note = tr(", {} omitidas", pages_skipped) if pages_skipped else ""
     if file_matches:
-        reporter.log(f"  → {len(file_matches)} página(s) encontrada(s){ocr_note}{skip_note}", "#1565C0")
+        reporter.log(tr("  → {} página(s) encontrada(s)", len(file_matches)) + ocr_note + skip_note, "#1565C0")
     else:
-        reporter.log(f"  → Sin coincidencias{ocr_note}{skip_note}", "onSurfaceVariant")
+        reporter.log(tr("  → Sin coincidencias") + ocr_note + skip_note, "onSurfaceVariant")
     reporter.log_separator()
     return file_matches
 

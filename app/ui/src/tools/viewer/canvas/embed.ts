@@ -44,7 +44,7 @@ export const UNIT = 2; // píxeles por punto PDF al 100 % (como el lienzo Qt: un
 export const ZOOM_MIN = 0.25;
 export const ZOOM_MAX = 4;
 export const PAGED = 'paged';
-const PAGE_GAP = 12; // puntos entre páginas (24 px al 100 %)
+export const PAGE_GAP = 12; // puntos entre páginas (24 px al 100 %)
 // px alrededor del contenido; también el margen al ajustar. En pantallas estrechas, la página manda.
 export const VIEWPORT_GAP = matchMedia('(max-width: 839.98px)').matches ? 8 : 40;
 const IMAGE = { type: 'image/webp', quality: 0.92 } as const;

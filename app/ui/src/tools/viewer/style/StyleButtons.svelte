@@ -10,7 +10,7 @@
   import { FONT_SIZE, NO_FILL, WIDTH, type ToolStyle } from '../annotations/styles.svelte.ts';
   import ColorPanel from './ColorPanel.svelte';
   import SizePanel from './SizePanel.svelte';
-  import { t } from '$texts';
+  import { locale, t } from '$texts';
 
   let { style, colorTitle, onChange }: {
     style: Partial<ToolStyle> | null;
@@ -19,7 +19,7 @@
   } = $props();
 
   const T = t.viewer.annotations.style;
-  const NUMBER = new Intl.NumberFormat('es', { maximumFractionDigits: 2 });
+  const NUMBER = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const points = (n: number) => T.points(NUMBER.format(n));
 
   function color(ev: MouseEvent & { currentTarget: HTMLElement }) {

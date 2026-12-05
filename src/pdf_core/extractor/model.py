@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from pdf_core.i18n import tr
 from pdf_core.page_ranges import parse_pages  # noqa: F401  (reexportado: lo usa engine)
 
 
@@ -39,6 +40,4 @@ def collect_keywords(raw: str, lower: bool = True) -> list[str]:
 
 
 def doc_kind_label(kind: str) -> str:
-    return {"native": "Texto nativo", "hybrid": "Híbrido", "scanned": "Escaneado"}.get(
-        kind, kind
-    )
+    return tr({"native": "Texto nativo", "hybrid": "Híbrido", "scanned": "Escaneado"}.get(kind, kind))

@@ -21,6 +21,7 @@
   import type { MenuItem } from '$lib/menu.svelte.ts';
   import type { DocumentInfo } from '$lib/types.ts';
   import { openModal, setStatus, toast } from '$lib/ui.ts';
+  import { prefs } from '$lib/prefs.svelte.ts';
   import { viewport } from '$lib/viewport.svelte.ts';
   import { t, tip } from '$texts';
   import type { Annot } from './annotations/annotations.ts';
@@ -79,9 +80,12 @@
   const docId = doc.id;
 
   // ── Estado que pinta la interfaz ───────────────────────────────────────
+  // Las miniaturas, a la vista si caben junto a la página y así se eligió en Configuración (lo
+  // elegido se lee sin seguirlo: cambiarlo no mueve los documentos ya abiertos).
+  const thumbsFit = () => !viewport.narrow && !viewport.reading && untrack(() => prefs.viewer_thumbnails);
   let view = $state({
     page: 0, count: doc.pages.length, zoom: 1, mode: MODES.CONTINUOUS as Mode,
-    canUndo: false, canRedo: false, night: false, sidebar: !viewport.narrow && !viewport.reading, dock: false, tools: false,
+    canUndo: false, canRedo: false, night: false, sidebar: thumbsFit(), dock: false, tools: false,
     forms: false, // la barra «Formularios» (una de las dos: o la de anotaciones o esta)
   });
   // Con el dedo, arrastrar tiene que desplazar la página: seleccionar texto hay que pedirlo.
@@ -119,7 +123,14 @@
   const text = new DocumentText(canvas, docId);
   // El OCR y la orientación: el motor dibuja las páginas y Python las reconoce.
   const recognizer = new PageRecognizer(canvas, docId);
-  if (viewport.narrow || viewport.reading) canvas.fitWidth(); // al 100 % no se vería la página entera
+  // La vista al abrir, la elegida en Configuración. En el móvil, siempre ajustada (al 100 % no se
+  // vería la página entera) y sin doble página (no caben dos).
+  if (prefs.viewer_zoom === 'page') canvas.fitPage();
+  else if (prefs.viewer_zoom === 'width' || viewport.narrow || viewport.reading) canvas.fitWidth();
+  else if (prefs.viewer_zoom === 'auto') canvas.fitAuto();
+  if (prefs.viewer_mode !== MODES.CONTINUOUS && !(viewport.compact && prefs.viewer_mode === MODES.DOUBLE)) {
+    canvas.setMode(prefs.viewer_mode);
+  }
   const total = () => canvas.pageCount;
   const goTo = (index: number) => canvas.scrollToPage(Math.max(0, Math.min(total() - 1, index)));
   const thumbSelected = (index: number) => {
@@ -332,7 +343,7 @@
 
   // Al cambiar de tamaño (girar el móvil, estrechar la ventana) se recolocan las barras.
   $effect(() => {
-    view.sidebar = !viewport.narrow && !viewport.reading;
+    view.sidebar = thumbsFit();
   });
 
   const toolbarActions = {

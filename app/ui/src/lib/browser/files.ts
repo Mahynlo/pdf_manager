@@ -12,6 +12,8 @@
 // los recientes de Inicio se pueden abrir después de recargar (la primera vez el navegador pide
 // permiso para leerlo). Sin archivo real (Firefox, Safari) no hay nada que recordar.
 
+import { t } from '$texts';
+
 interface PickerType {
   description: string;
   accept: Record<string, string[]>;
@@ -57,12 +59,12 @@ export interface FileData {
 }
 
 const TYPES: Record<string, PickerType> = {
-  pdf: { description: 'Archivos PDF', accept: { 'application/pdf': ['.pdf'] } },
-  txt: { description: 'Archivos de texto', accept: { 'text/plain': ['.txt'] } },
-  json: { description: 'Datos JSON', accept: { 'application/json': ['.json'] } },
+  pdf: { description: t.common.fileTypes.pdf, accept: { 'application/pdf': ['.pdf'] } },
+  txt: { description: t.common.fileTypes.txt, accept: { 'text/plain': ['.txt'] } },
+  json: { description: t.common.fileTypes.json, accept: { 'application/json': ['.json'] } },
   // Las que dibuja la ventana: el diálogo «Imágenes a PDF» (documents.py IMAGE_SUFFIXES)
   images: {
-    description: 'Imágenes',
+    description: t.common.fileTypes.images,
     accept: {
       'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'], 'image/webp': ['.webp'], 'image/bmp': ['.bmp'],
       'image/gif': ['.gif'], 'image/svg+xml': ['.svg'],
@@ -200,7 +202,7 @@ export async function pickPdfs(multiple: boolean, images = false): Promise<strin
   await restored;
   if (window.showOpenFilePicker) {
     try {
-      const types = images ? [{ description: 'PDF e imágenes', accept: { ...TYPES.pdf.accept, ...TYPES.images.accept } }, TYPES.pdf, TYPES.images] : [TYPES.pdf];
+      const types = images ? [{ description: t.common.fileTypes.pdfAndImages, accept: { ...TYPES.pdf.accept, ...TYPES.images.accept } }, TYPES.pdf, TYPES.images] : [TYPES.pdf];
       const chosen = await window.showOpenFilePicker({ multiple, types });
       return Promise.all(chosen.map(async (handle) => adopt(await handle.getFile(), handle)));
     } catch (err) {

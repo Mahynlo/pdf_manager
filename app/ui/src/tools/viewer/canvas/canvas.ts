@@ -36,7 +36,7 @@ import { h } from '$lib/dom.ts';
 import type { OcrText, OcrWord } from '$lib/pdf-engine/index.ts';
 import { t } from '$texts';
 import {
-  FORM_DESIGN, LOCKED, OTHER_MODE, PAGED, reading, refreshPageText, registry, showPageList, TEXT_MODE, UNIT, VIEWPORT_GAP, ZOOM_MAX, ZOOM_MIN,
+  FORM_DESIGN, LOCKED, OTHER_MODE, PAGE_GAP, PAGED, reading, refreshPageText, registry, showPageList, TEXT_MODE, UNIT, VIEWPORT_GAP, ZOOM_MAX, ZOOM_MIN,
   type ViewerScroll,
 } from './embed.ts';
 import { pageUids } from '../document/pages.ts';
@@ -190,11 +190,14 @@ interface PagesComponent {
   show(documentId: string): void;
 }
 
+/** Zoom inicial «Automático» (`fitAuto`): no es un nivel de EmbedPDF, se resuelve al mostrar el documento. */
+const AUTO_ZOOM = 'auto';
+
 export class PageCanvas {
   docId: number;
   events: CanvasEvents;
   zoom = 1;
-  level: ZoomLevel = UNIT; // nivel de zoom de EmbedPDF: escala (px por punto) o un modo de ajuste
+  level: ZoomLevel | typeof AUTO_ZOOM = UNIT; // nivel de zoom de EmbedPDF: escala (px por punto) o un modo de ajuste
   mode: Mode = MODES.CONTINUOUS;
   tool: string = TOOLS.SELECT;
   current = 0;
@@ -424,10 +427,24 @@ export class PageCanvas {
     this.scrollToPage(this.current);
   }
 
-  _requestZoom(level: ZoomLevel, center?: { vx: number; vy: number }): void {
+  /** Al 100 % si la página cabe a lo ancho; si no, ajustada al ancho (zoom inicial «Automático»). */
+  fitAuto(): void {
+    this._requestZoom(AUTO_ZOOM);
+  }
+
+  _requestZoom(level: ZoomLevel | typeof AUTO_ZOOM, center?: { vx: number; vy: number }): void {
     this.level = level;
-    if (this.ready) this._zoomScope().requestZoom(level, center);
+    if (this.ready) this._zoomScope().requestZoom(this._zoomLevel(), center);
     else if (typeof level === 'number') this._zoomChanged(level);
+  }
+
+  /** El nivel para EmbedPDF: «Automático» se decide con el ancho de la vista y el de las páginas. */
+  _zoomLevel(): ZoomLevel {
+    if (this.level !== AUTO_ZOOM) return this.level;
+    const widest = Math.max(...this.sizes.map(([w]) => w), 1);
+    const content = this.mode === MODES.DOUBLE ? 2 * widest + PAGE_GAP : widest;
+    const available = this.el.clientWidth - 2 * VIEWPORT_GAP;
+    return available > 0 && available < content * UNIT ? ZoomMode.FitWidth : UNIT;
   }
 
   _zoomScope() {
@@ -670,7 +687,7 @@ export class PageCanvas {
       // Un documento recién abierto espera (gate) a que se fije el zoom, y eso necesita
       // que la vista ya tenga tamaño: se fija en cuanto lo tiene.
       viewport.onViewportResize(({ documentId }) => {
-        if (documentId === this.shown && viewport.isGated(documentId)) this._zoomScope().requestZoom(this.level);
+        if (documentId === this.shown && viewport.isGated(documentId)) this._zoomScope().requestZoom(this._zoomLevel());
       }),
       scroll.onLayoutReady(({ documentId, isInitial }) => {
         if (documentId !== this.shown || !isInitial) return;

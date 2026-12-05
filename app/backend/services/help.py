@@ -13,7 +13,12 @@ Cada guía empieza así (``src/assets/ayuda/``; el número del nombre del archiv
 Dentro de las guías:
 
 - ```Ctrl+S``` (código con una tecla) se muestra como teclas: ``<kbd>Ctrl</kbd>+<kbd>S</kbd>``.
-- Una cita que empieza por **Consejo:**, **Importante:** o **Nota:** es un recuadro de ese tipo.
+- Una cita que empieza por **Consejo:**, **Importante:** o **Nota:** es un recuadro de ese tipo
+  (en inglés, **Tip:**, **Important:** o **Note:**).
+
+Las guías en inglés están en ``en/``, con los mismos nombres de archivo (así los enlaces
+``ayuda:…`` sirven en los dos idiomas); se usan con la interfaz en inglés. Las imágenes son las
+mismas para las dos (``/ayuda_img/…``).
 """
 
 from __future__ import annotations
@@ -30,6 +35,7 @@ from markdown_it.common.utils import escapeHtml
 
 from app import PROJECT_ROOT
 from app.backend.rpc import UserError, exposed
+from pdf_core.i18n import language
 
 log = logging.getLogger(__name__)
 
@@ -44,10 +50,12 @@ DOCS_DIRS: tuple[Path, ...] = (
 _IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml"}
 
 # Una combinación de teclas escrita como código: `Ctrl+S`, `Ctrl+Mayús+S`, `Supr`, `F3`, `↑`.
-_KEY = r"(?:Ctrl|Mayús|Shift|Alt|Supr|Intro|Esc|Tab|Inicio|Fin|Re Pág|Av Pág|Rueda|F\d{1,2}|[A-Z0-9]|[+\-=]|[↑↓←→]|−)"
+_KEY = (r"(?:Ctrl|Mayús|Shift|Alt|Supr|Intro|Esc|Tab|Inicio|Fin|Re Pág|Av Pág|Rueda"
+        r"|Del|Enter|Home|End|PgUp|PgDn|Wheel|F\d{1,2}|[A-Z0-9]|[+\-=]|[↑↓←→]|−)")
 _KEYS = re.compile(rf"^{_KEY}(?:\s*\+\s*{_KEY})*$")
 # Recuadros: la primera palabra en negrita de la cita.
-_CALLOUTS = {"consejo": "tip", "importante": "warning", "atención": "warning", "nota": "note"}
+_CALLOUTS = {"consejo": "tip", "importante": "warning", "atención": "warning", "nota": "note",
+             "tip": "tip", "important": "warning", "warning": "warning", "note": "note"}
 # «:nombre:» al principio del título: el icono de la guía (un icono de Lucide de lib/icons.ts).
 _ICON = re.compile(r"^:([a-z0-9-]+):\s*")
 _SEARCH_RESULTS = 12
@@ -90,7 +98,7 @@ def _keys(text: str) -> str:
 
 class HelpService:
     def __init__(self, docs_dirs: tuple[Path, ...] = DOCS_DIRS) -> None:
-        self._dir = next((d for d in docs_dirs if d.is_dir()), None)
+        self._base = next((d for d in docs_dirs if d.is_dir()), None)
         self._markdown = MarkdownIt("commonmark", {"html": False, "linkify": False}).enable("table")
         rules = self._markdown.renderer.rules
         default_image = rules["image"]
@@ -117,9 +125,9 @@ class HelpService:
         Las rutas como ``/ayuda_img/x.png`` son relativas a la carpeta de recursos (la
         que contiene la de manuales); no se sirve nada fuera de ella.
         """
-        if self._dir is None or src.startswith(("http://", "https://", "data:")):
+        if self._base is None or src.startswith(("http://", "https://", "data:")):
             return src
-        root = self._dir.parent.resolve()
+        root = self._base.parent.resolve()
         path = (root / src.lstrip("/")).resolve()
         mime = _IMAGE_TYPES.get(path.suffix.lower())
         if mime is None or not path.is_relative_to(root) or not path.is_file():
@@ -127,6 +135,13 @@ class HelpService:
         return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
 
     # ── Guías ─────────────────────────────────────────────────────────────
+    @property
+    def _dir(self) -> Path | None:
+        """Las guías del idioma de la interfaz (las de español si no hay de ese idioma)."""
+        if self._base is not None and language() != "es" and (self._base / language()).is_dir():
+            return self._base / language()
+        return self._base
+
     def _files(self) -> list[Path]:
         return sorted(self._dir.glob("*.md")) if self._dir else []
 

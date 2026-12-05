@@ -18,6 +18,7 @@ from typing import Any
 from pdf_core.extractor import engine
 from pdf_core.extractor.engine import ExtractPasswordRequiredError, ExtractPermissionDeniedError, MatchOptions, Reporter
 from pdf_core.extractor.model import PageMatch, collect_keywords, parse_pages
+from pdf_core.i18n import tr, translate
 from pdf_core.pdf import Document
 
 Emit = Callable[[str, Any], None]
@@ -91,7 +92,7 @@ class ExtractJob:
             "page": match.page_index + 1,
             "score": round(match.score, 2),
             "terms": ", ".join(hits),
-            "mode": f"{mode} (OCR)" if used_ocr else mode,
+            "mode": f"{tr(mode)} (OCR)" if used_ocr else tr(mode),
         })
 
     # ── ejecución ────────────────────────────────────────────────────────────
@@ -103,7 +104,7 @@ class ExtractJob:
                 self._run_smart()
         except Exception as ex:  # el frontend debe enterarse siempre del final
             self._progress("")
-            self.error = f"Error inesperado: {ex}"
+            self.error = tr("Error inesperado: {}", ex)
 
     def _run_smart(self) -> None:
         req = self.request
@@ -115,10 +116,10 @@ class ExtractJob:
         total = len(req.targets)
         for idx, path in enumerate(req.targets):
             if self.cancelled:
-                self._log("⏹️ Proceso cancelado por el usuario.", "#E65100")
+                self._log(tr("⏹️ Proceso cancelado por el usuario."), "#E65100")
                 break
             name = Path(path).name
-            self._summary(f"Archivo {idx + 1} de {total}: {name}")
+            self._summary(tr("Archivo {} de {}: {}", idx + 1, total, name))
             doc = self._open_target(path)
             if doc is None:
                 continue
@@ -133,7 +134,7 @@ class ExtractJob:
         if self.cancelled:
             return self._finished()
         if not matches:
-            self._summary("Búsqueda finalizada: no se encontraron páginas coincidentes.")
+            self._summary(tr("Búsqueda finalizada: no se encontraron páginas coincidentes."))
             return self._finished()
         by_index = {i: req.passwords[p] for i, p in enumerate(req.targets) if p in req.passwords}
         try:
@@ -142,9 +143,9 @@ class ExtractJob:
             )
         except Exception as ex:
             self._progress("")
-            self.error = f"Error al guardar resultado: {ex}"
+            self.error = tr("Error al guardar resultado: {}", ex)
             return None
-        self._log(f"💾 Archivo guardado: {out_path}")
+        self._log(tr("💾 Archivo guardado: {}", out_path))
         self._finished(str(out_path), len(matches), len({m.source_path for m in matches}))
         return None
 
@@ -153,7 +154,7 @@ class ExtractJob:
         req = self.request
         if not req.reference:
             return set()
-        self._progress("Procesando documento de referencia…")
+        self._progress(tr("Procesando documento de referencia…"))
         password = req.reference_password
         for attempt in range(2):
             try:
@@ -165,16 +166,16 @@ class ExtractJob:
             except ExtractPasswordRequiredError:
                 if attempt:
                     break
-                self._log("✗ Referencia requiere contraseña para procesarse.", "#D32F2F")
+                self._log(tr("✗ Referencia requiere contraseña para procesarse."), "#D32F2F")
                 password = self._ask_password(req.reference)
                 if password is None:
                     break
                 req.reference_password = password
             except ExtractPermissionDeniedError:
-                self._log("✗ Referencia no permite extracción de contenido.", "#D32F2F")
+                self._log(tr("✗ Referencia no permite extracción de contenido."), "#D32F2F")
                 break
             except Exception as ex:
-                self._log(f"✗ Referencia no procesada: {ex}", "#D32F2F")
+                self._log(tr("✗ Referencia no procesada: {}", translate(str(ex))), "#D32F2F")
                 break
         return set()
 
@@ -184,20 +185,20 @@ class ExtractJob:
         try:
             return engine.open_source_doc(path, password=self.request.passwords.get(path))
         except ExtractPasswordRequiredError:
-            self._log(f"✗ {name}: requiere contraseña. Solicitando…", "#D32F2F")
+            self._log(tr("✗ {}: requiere contraseña. Solicitando…", name), "#D32F2F")
             password = self._ask_password(path)
             if password is None:
-                self._log(f"✗ {name}: omitido (sin contraseña)", "#D32F2F")
+                self._log(tr("✗ {}: omitido (sin contraseña)", name), "#D32F2F")
                 return None
             self.request.passwords[path] = password
             try:
                 return engine.open_source_doc(path, password=password)
             except Exception as ex:
-                self._log(f"✗ {name}: error tras contraseña — {ex}", "#D32F2F")
+                self._log(tr("✗ {}: error tras contraseña — {}", name, translate(str(ex))), "#D32F2F")
         except ExtractPermissionDeniedError:
-            self._log(f"✗ {name}: no permite extracción de contenido.", "#D32F2F")
+            self._log(tr("✗ {}: no permite extracción de contenido.", name), "#D32F2F")
         except Exception as ex:
-            self._log(f"✗ {name}: error al abrir — {ex}", "#D32F2F")
+            self._log(tr("✗ {}: error al abrir — {}", name, translate(str(ex))), "#D32F2F")
         return None
 
     def _run_range(self) -> None:
@@ -211,22 +212,22 @@ class ExtractJob:
             if self.cancelled:
                 break
             stem = Path(path).stem
-            self._progress(f"Extrayendo rango: {stem}")
+            self._progress(tr("Extrayendo rango: {}", stem))
             doc = self._open_target(path)
             if doc is None:
                 continue
             with doc:
                 pages = parse_pages(req.range_text, len(doc))
                 if not pages:
-                    self._log(f"~ {stem}: ninguna página en el rango especificado ({len(doc)} pág. total)", "#ED6C02")
+                    self._log(tr("~ {}: ninguna página en el rango especificado ({} pág. total)", stem, len(doc)), "#ED6C02")
                     continue
                 out_path = dest / f"{req.prefix}_{stem}_{stamp}.pdf"
                 engine.write_pages(doc, pages, out_path)
             total_pages += len(pages)
             last_out = str(out_path)
-            self._log(f"✓ {stem}: {len(pages)} páginas extraídas → {out_path.name}", "#2E7D32")
+            self._log(tr("✓ {}: {} páginas extraídas → {}", stem, len(pages), out_path.name), "#2E7D32")
         if total_pages:
             self._finished(last_out, total_pages, len(req.targets))
         else:
-            self._summary("Extracción finalizada sin páginas extraídas.")
+            self._summary(tr("Extracción finalizada sin páginas extraídas."))
             self._finished()

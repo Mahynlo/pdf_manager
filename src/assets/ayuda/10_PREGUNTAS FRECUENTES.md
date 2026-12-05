@@ -50,6 +50,10 @@ Si cierras una pestaña con cambios, la aplicación te pregunta antes si quieres
 
 La letra que usa el PDF para el texto libre no tiene emojis: según el lector, se ven o no. Para que se vean siempre, usa letras y signos normales, o inserta una imagen.
 
+## ¿Cómo cambio el idioma?
+
+En **Configuración → Apariencia → Idioma**: español o inglés. El idioma cambia la próxima vez que abras la aplicación. El instalador también lo pregunta.
+
 ## La aplicación no hace algo que esperaba
 
 Ve a **Configuración → Ver Registro de Diagnóstico**: ahí está lo que hizo la aplicación y los errores. Te servirá si necesitas pedir ayuda.

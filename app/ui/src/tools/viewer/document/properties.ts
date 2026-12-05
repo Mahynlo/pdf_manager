@@ -4,7 +4,7 @@
 import type { PdfMetadataObject } from '@embedpdf/models';
 import { call } from '$lib/api.ts';
 import type { DocumentInfo } from '$lib/types.ts';
-import { t } from '$texts';
+import { locale, t } from '$texts';
 import type { PageCanvas } from '../canvas/canvas.ts';
 import { copies, registry } from '../canvas/embed.ts';
 import { pageRotation } from './pages.ts';
@@ -29,7 +29,7 @@ export async function documentProperties(canvas: PageCanvas, info: DocumentInfo)
   ]);
   const rows: [string, string][] = [
     [T.location, info.path],
-    [T.size, size === null ? T.unknown : T.sizeValue((size / BYTES_PER_MB).toFixed(2), size.toLocaleString('es'))],
+    [T.size, size === null ? T.unknown : T.sizeValue((size / BYTES_PER_MB).toFixed(2), size.toLocaleString(locale))],
     [T.pages, T.pagesValue(info.pages.length)],
   ];
   if (info.pages.length) {
@@ -52,7 +52,7 @@ export async function documentProperties(canvas: PageCanvas, info: DocumentInfo)
 }
 
 function metadataRows(meta: PdfMetadataObject): [string, string][] {
-  const date = (value: Date | null) => value?.toLocaleString('es') ?? '';
+  const date = (value: Date | null) => value?.toLocaleString(locale) ?? '';
   return [
     [T.title, meta.title ?? ''],
     [T.author, meta.author ?? ''],

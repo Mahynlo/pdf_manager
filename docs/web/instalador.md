@@ -47,6 +47,7 @@ Antes ocupaba 420 MB: onnxtr arrastraba OpenCV (99 MB) y SciPy (~89 MB). El OCR 
 
 | Página | Opciones |
 |---|---|
+| Idioma (antes del asistente) | **Español** o **English**, propone el de Windows. Es el idioma del asistente y el de la app (`{app}\defaults.ini`) hasta que se elija otro en Configuración; ver [idiomas.md](idiomas.md) |
 | Bienvenida | Imagen propia y qué hace la app; si la versión lleva `beta`, avisa de que es de pruebas |
 | Componentes | **Completa** (por defecto: con los modelos de OCR, funciona sin internet), **Compacta** (sin ellos) o **Personalizada** |
 | Tareas | Acceso directo en el escritorio (desmarcado) y «Abrir con» para los PDF (marcado) |

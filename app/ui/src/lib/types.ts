@@ -3,9 +3,14 @@
 //
 //   const info = await call<DocumentInfo>('viewer.open', path);
 
-/** `app.settings`. */
+/** `app.settings` (app/backend/settings.py). */
 export interface AppSettings {
-  dark_theme: boolean;
+  theme: 'light' | 'dark' | 'system';
+  dark_theme: boolean; // el que se ve (con «según el sistema», el de la última vez)
+  language: 'es' | 'en' | null; // null: el del sistema
+  viewer_zoom: 'auto' | 'width' | 'page' | 'actual';
+  viewer_mode: 'continuous' | 'single' | 'double';
+  viewer_thumbnails: boolean;
 }
 
 /** Entrada de `documents.recent` (también `remove_recent` y `clear_recent`). */

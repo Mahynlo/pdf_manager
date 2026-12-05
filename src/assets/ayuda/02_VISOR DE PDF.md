@@ -40,6 +40,8 @@ El botón de la **luna** de la barra activa el **modo noche**: invierte los colo
 * **Doble página:** dos páginas lado a lado, como un libro abierto. La rueda pasa de par en par.
 * **Página única:** una página cada vez. La rueda pasa de página.
 
+El zoom, el modo de vista y las miniaturas con que se abre un documento se eligen en **Configuración → Visor de PDF**. El zoom **Automático** muestra la página al 100 % si cabe a lo ancho y, si no, la ajusta al ancho.
+
 ## Mano, selección de texto y puntero
 
 * **Mano:** arrastra para desplazar la página. Es la herramienta inicial en pantallas táctiles.

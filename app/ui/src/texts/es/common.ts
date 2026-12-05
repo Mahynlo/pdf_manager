@@ -6,6 +6,14 @@ export default {
   yes: 'Sí',
   no: 'No',
   close: 'Cerrar',
+  /** Tipos de archivo en el selector del navegador (lib/browser/files.ts). */
+  fileTypes: {
+    pdf: 'Archivos PDF',
+    txt: 'Archivos de texto',
+    json: 'Datos JSON',
+    images: 'Imágenes',
+    pdfAndImages: 'PDF e imágenes',
+  },
   uploadError: (status: number) => `No se pudo pasar el archivo a Python (${status})`,
   /** Contraseña de un PDF (PasswordDialog.svelte, askPassword). */
   password: {

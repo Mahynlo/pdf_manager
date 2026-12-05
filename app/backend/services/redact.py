@@ -22,6 +22,7 @@ from app.backend.rpc import UserError, exposed
 from app.backend.services.viewer import ViewerService
 from pdf_core import redaction
 from pdf_core.censorship_profiles import get_profile_manager
+from pdf_core.i18n import tr
 
 SESSION = "redact"  # clave en ``_OpenDocument.extras``
 HEX_COLOR = re.compile(r"#[0-9A-Fa-f]{6}")
@@ -61,7 +62,7 @@ class RedactService:
     @exposed
     def patterns(self) -> list[dict[str, str]]:
         """Patrones del menú: ``label``, ``pattern`` e ``icon`` (de la interfaz, lib/icons.ts)."""
-        return [{"label": label, "pattern": pattern, "icon": _PATTERN_ICONS.get(label, "zap")}
+        return [{"label": tr(label), "pattern": pattern, "icon": _PATTERN_ICONS.get(label, "zap")}
                 for label, pattern in redaction.PII_PATTERNS]
 
     @exposed

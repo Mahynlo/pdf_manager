@@ -182,8 +182,8 @@ def test_rpc_dispatch_only_exposes_marked_methods():
 def test_registry_exposes_app_and_merge(tmp_path):
     reg, services = build_registry(FakeHost(), Settings(tmp_path / "s.json"))
     assert {"app.settings", "app.set_theme", "merge.state", "merge.merge"} <= set(reg.methods())
-    assert reg.dispatch("app.set_theme", [True])["ok"]
-    assert reg.dispatch("app.settings")["value"] == {"dark_theme": True}
+    assert reg.dispatch("app.set_theme", ["dark", True])["ok"]
+    assert reg.dispatch("app.settings")["value"]["theme"] == "dark"
     assert json.loads((tmp_path / "s.json").read_text())["dark_theme"] is True
     for s in services.values():
         getattr(s, "close", lambda: None)()

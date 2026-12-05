@@ -24,6 +24,7 @@ uv run pytest tests/test_app_backend.py tests/test_web_architecture.py
 | [embedpdf.md](embedpdf.md) | Migración del visor a EmbedPDF paso a paso: plan, estado y cómo está hecho cada paso |
 | [imagenes-pdf.md](imagenes-pdf.md) | Imágenes en el visor: el PDF que se escribe con ellas, el documento nuevo sin archivo, insertar y ajustar páginas, exportar páginas como imágenes |
 | [navegador.md](navegador.md) | La app en un navegador: el mismo Python en wasm (Pyodide) |
+| [idiomas.md](idiomas.md) | Español e inglés: cómo se elige el idioma, los catálogos de la interfaz, los mensajes de Python, la Ayuda y el instalador |
 | [ayuda.md](ayuda.md) | La Ayuda: cómo se escriben las guías (título, índice, teclas, recuadros, enlaces) y cómo se regeneran sus capturas |
 | [diseno.md](diseno.md) | Paleta de colores, tipografía, medidas y cómo es la pantalla de Inicio |
 | [responsive.md](responsive.md) | Adaptación a cada pantalla: cortes, reglas y cómo comprobarlo |
