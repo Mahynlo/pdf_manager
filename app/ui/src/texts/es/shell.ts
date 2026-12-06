@@ -107,6 +107,11 @@ export default {
       menuLabel: 'Seguridad',
       card: { title: 'Gestión de Seguridad', text: 'Protege un PDF con contraseña y permisos, o quítale la protección.' },
     },
+    create: {
+      title: 'Crear PDF',
+      menuLabel: 'Crear PDF con código',
+      card: { title: 'Crear PDF con código', text: 'Escribe un documento con pdfmake y míralo mientras escribes.' },
+    },
     settings: { title: 'Ajustes', menuLabel: 'Configuración' },
     help: { title: 'Ayuda', menuLabel: 'Ayuda' },
   },

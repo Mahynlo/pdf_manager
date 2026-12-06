@@ -63,6 +63,10 @@ export const TOOLS: Tool[] = [
     load: () => import('../tools/security/Security.svelte'),
   },
   {
+    key: 'create', ...T.create, icon: 'file-code', color: 'var(--c-violet)',
+    load: () => import('../tools/create/Create.svelte'),
+  },
+  {
     key: 'settings', ...T.settings, icon: 'settings', color: 'var(--c-slate)', section: 1,
     load: () => import('../tools/settings/Settings.svelte'),
   },

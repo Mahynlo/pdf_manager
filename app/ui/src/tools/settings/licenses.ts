@@ -25,5 +25,10 @@ export const LICENSES: License[] = [
   { name: 'NumPy', use: 'numpy', license: 'BSD-3-Clause', url: 'https://numpy.org' },
   { name: 'OpenAI Python', use: 'openai', license: 'Apache-2.0', url: 'https://github.com/openai/openai-python' },
   { name: 'Pydantic', use: 'pydantic', license: 'MIT', url: 'https://github.com/pydantic/pydantic' },
+  { name: 'pdfmake', use: 'pdfmake', license: 'MIT', url: 'https://github.com/bpampuch/pdfmake' },
+  { name: 'PDFKit', use: 'pdfmake', license: 'MIT', url: 'https://github.com/foliojs/pdfkit' },
+  { name: 'Roboto', use: 'roboto', license: 'OFL-1.1', url: 'https://github.com/googlefonts/roboto-3-classic' },
+  { name: 'CodeMirror', use: 'codemirror', license: 'MIT', url: 'https://codemirror.net' },
+  { name: 'JSON5', use: 'codemirror', license: 'MIT', url: 'https://github.com/json5/json5' },
   { name: 'markdown-it-py', use: 'markdown', license: 'MIT', url: 'https://github.com/executablebooks/markdown-it-py' },
 ];

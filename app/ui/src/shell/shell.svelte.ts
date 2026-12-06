@@ -181,6 +181,12 @@ class Shell {
     return true;
   }
 
+  /** Abre `pdf` (lo que hace «Crear PDF») como documento nuevo, sin guardar, llamado `name`. */
+  async openCreated(name: string, pdf: ArrayBuffer): Promise<boolean> {
+    const info = await call<DocumentInfo>('viewer.create', name, await send(pdf.slice(0)));
+    return this._showDocument(info);
+  }
+
   // ── Imágenes a PDF ─────────────────────────────────────────────────────
   /** «Imágenes a PDF»: elegirlas con el selector de la ventana. */
   async imagesToPdf(): Promise<void> {

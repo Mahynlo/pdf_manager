@@ -24,6 +24,7 @@ What you can do with Extraer PDFs, how to open your documents and where everythi
 | Find a word, read the text of a scan or hide data | Viewer side panel | [Search, OCR and redaction](ayuda:buscar) |
 | Ask about the document or summarize it | Viewer side panel | [AI Assistant](ayuda:asistente) |
 | Turn photos into a PDF or save pages as images | **Images to PDF** card | [Images to PDF](ayuda:imagenes) |
+| Write a new PDF (letter, invoice, report) as code | **Create PDF with code** card | [Create PDF with code](ayuda:crear) |
 | Get the pages that mention something out of many PDFs | **Extract text from PDF** card | [Extract text from PDF](ayuda:extraer) |
 | Join several PDFs into one | **Merge PDFs** card | [Merge PDFs](ayuda:combinar) |
 | Add or remove a password | **Security Management** card | [Security](ayuda:seguridad) |

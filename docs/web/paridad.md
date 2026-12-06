@@ -62,6 +62,20 @@ Lista de todo lo que hacía la versión Qt, ya retirada, y su estado en la versi
 | Confirmar antes de cerrar con una extracción en curso | ✅ | |
 | Liberar el modelo de OCR tras 12 s sin uso | ✅ | |
 
+## Crear PDF
+
+Nuevo: no existía en Qt. Ver [crear-pdf.md](crear-pdf.md).
+
+| Función | Estado | Notas |
+|---|---|---|
+| Editor de código (JSON5) con colores, sugerencias de pdfmake y errores en su línea | ✅ | CodeMirror 6 |
+| Vista previa al dejar de escribir | ✅ | Las primeras 30 páginas, con el motor PDFium de la app |
+| Plantillas: primeros pasos, carta, factura, informe con índice | ✅ | En los dos idiomas |
+| Insertar imagen | ✅ | Dentro del código; nada se descarga de internet |
+| Abrir en el visor (documento nuevo, se guarda allí) | ✅ | |
+| Guardar y abrir el código como archivo | ❌ | Se recuerda en el equipo (`localStorage`) |
+| JavaScript (funciones de pdfmake) | ❌ | Por seguridad; `{page}` y `{pages}` para el número de página |
+
 ## Ajustes
 
 | Función | Estado | Notas |

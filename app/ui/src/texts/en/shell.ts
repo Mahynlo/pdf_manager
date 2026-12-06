@@ -95,6 +95,11 @@ export default {
       menuLabel: 'Security',
       card: { title: 'Security Management', text: 'Protect a PDF with a password and permissions, or remove its protection.' },
     },
+    create: {
+      title: 'Create PDF',
+      menuLabel: 'Create PDF with code',
+      card: { title: 'Create PDF with code', text: 'Write a document with pdfmake and watch it as you type.' },
+    },
     settings: { title: 'Settings', menuLabel: 'Settings' },
     help: { title: 'Help', menuLabel: 'Help' },
   },

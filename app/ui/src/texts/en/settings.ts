@@ -117,6 +117,9 @@ export default {
       openai: 'AI assistant',
       pydantic: 'AI assistant data',
       markdown: 'Help guides',
+      pdfmake: 'Create PDF with code',
+      roboto: 'Create PDF font',
+      codemirror: 'Create PDF code editor',
     },
   },
   log: {

@@ -41,6 +41,10 @@ HTML de fuera, la política de contenidos no ejecutaría el que se colara y la v
 - **Enlaces externos**: solo `http`/`https` con servidor y `mailto`, sin caracteres de control
   (`is_external_url`, `app/backend/host.py`); lo usan los dos anfitriones. Nunca `file:`,
   `javascript:` ni rutas o programas locales. En el navegador se abren con `noopener,noreferrer`.
+- **Crear PDF** ([crear-pdf.md](crear-pdf.md)): el código del usuario es JSON5 y nunca se ejecuta
+  (nada de `eval`, la CSP sigue igual). pdfmake corre en un worker que no descarga nada: las
+  direcciones de internet en imágenes, fuentes o adjuntos se rechazan antes (`findUrl`) y, además, con
+  su política de URL.
 - **Contraseñas de PDF**: los campos usan `autocomplete="new-password"` (el navegador no las guarda) y
   no se registran en el log.
 

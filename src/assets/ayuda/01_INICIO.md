@@ -24,6 +24,7 @@ Qué puedes hacer con Extraer PDFs, cómo abrir tus documentos y dónde está ca
 | Buscar una palabra, leer el texto de un escaneo o tapar datos | Panel lateral del visor | [Buscar, OCR y censura](ayuda:buscar) |
 | Preguntar sobre el documento o resumirlo | Panel lateral del visor | [Asistente IA](ayuda:asistente) |
 | Convertir fotos en un PDF o guardar páginas como imagen | Tarjeta **Imágenes a PDF** | [Imágenes a PDF](ayuda:imagenes) |
+| Escribir un PDF nuevo (carta, factura, informe) como código | Tarjeta **Crear PDF con código** | [Crear PDF con código](ayuda:crear) |
 | Sacar de muchos PDF las páginas que mencionan algo | Tarjeta **Extraer texto de PDF** | [Extraer texto de PDF](ayuda:extraer) |
 | Unir varios PDF en uno | Tarjeta **Combinar PDFs** | [Combinar PDFs](ayuda:combinar) |
 | Poner o quitar una contraseña | Tarjeta **Gestión de Seguridad** | [Seguridad](ayuda:seguridad) |

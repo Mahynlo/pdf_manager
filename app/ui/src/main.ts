@@ -18,6 +18,7 @@ import './styles/security.css';
 import './styles/extract.css';
 import './styles/settings.css';
 import './styles/help.css';
+import './styles/create.css';
 import './styles/viewer.css';
 import './styles/style-panels.css';
 import './styles/images.css';
