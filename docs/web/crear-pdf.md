@@ -1,7 +1,8 @@
 # Crear PDF con código
 
 Pestaña **Crear PDF** (`app/ui/src/tools/create`, ruta `/crear` en el navegador): el usuario escribe el
-documento como una definición de [pdfmake](https://pdfmake.github.io/docs/) y lo ve mientras escribe.
+documento como una definición de [pdfmake](https://pdfmake.github.io/docs/), o lo arma con el panel
+**Diseño** sin escribir código, y lo ve mientras tanto.
 «Abrir en el visor» lo abre como documento nuevo, sin archivo (`viewer.create`, el mismo de
 [Imágenes a PDF](imagenes-pdf.md)): allí se guarda con «Guardar como».
 
@@ -33,7 +34,7 @@ editor (CodeMirror)  ──400 ms sin escribir──▶  Builder  ──▶  bui
 
 | Archivo | Qué hace |
 |---|---|
-| `Create.svelte` | La pestaña: barra (plantillas, insertar imagen, referencia, abrir en el visor), editor, error y vista previa; en una ventana estrecha, pestañas Código / Vista previa. Guarda el código en `localStorage` (`create-pdf-code`) |
+| `Create.svelte` | La pestaña: barra (plantillas, insertar imagen, referencia, abrir en el visor), a la izquierda el editor o el panel Diseño (selector Código / Diseño), error y vista previa; en una ventana estrecha, pestañas Código / Diseño / Vista previa. Guarda el código en `localStorage` (`create-pdf-code`) y la última vista (`create-pdf-view`) |
 | `editor.ts` | CodeMirror 6: números de línea, plegado, deshacer, buscar (`Ctrl+F`), llaves automáticas, sugerencias de las propiedades de pdfmake (con su explicación, del catálogo `t.create.keys`) y la marca del error. Las imágenes incrustadas (`data:image/…`) se ven como una etiqueta y el cursor las salta enteras |
 | `json5.ts` | El lenguaje JSON5 para CodeMirror: un tokenizador (`StreamLanguage`) que colorea claves, textos, números y comentarios, sangra según las llaves abiertas y pliega cada `{` o `[`. El modo de JavaScript no sirve: toma el `{` del principio por un bloque y colorea mal las claves |
 | `definition.ts` | Del código a la definición de pdfmake (`parseDefinition`): el error de sintaxis con línea y columna, una lista o un texto sueltos como contenido, las marcas de página y el rechazo de direcciones de internet. Sin dependencias de la ventana: lo prueba `tests/test_create_pdf.py` con Node |
@@ -41,10 +42,34 @@ editor (CodeMirror)  ──400 ms sin escribir──▶  Builder  ──▶  bui
 | `builder.ts` | Pide el PDF al worker. Solo vale el último pedido; si uno tarda más de 30 s, para el worker y empieza otro |
 | `preview.ts` | Dibuja las primeras 30 páginas con el motor PDFium de la app (`lib/engine.ts`, el mismo del visor) como imágenes WebP |
 | `templates.ts` | Las plantillas (primeros pasos, carta, factura, informe con índice), escritas como JSON5 legible (`toJson5`). Sus textos están en el catálogo de cada idioma (`t.create.templates`) |
+| `Design.svelte` | El panel Diseño: la estructura (página y bloques), Añadir / Subir / Bajar / Duplicar / Eliminar y las propiedades del elegido. Ver «El panel Diseño» |
+| `source.ts` | Un lector de JSON5 propio que guarda la posición de cada valor en el texto (`parseSource`), y `toJson5` para escribir valores |
+| `edits.ts` | Las ediciones pequeñas del código: poner o quitar una clave, insertar, quitar o cambiar de sitio un elemento de una lista. Devuelven los trozos que cambian (`Change`) |
+| `blocks.ts` | El documento como bloques (`readDesign`: tipo de cada bloque, los de dentro de columnas y grupos, el bloque del cursor) y las operaciones del panel sobre ellos (celdas, filas, columnas, elementos de lista, bloques nuevos) |
 | `image.ts` | «Insertar imagen»: la imagen como `{ image: 'data:…', width }`. pdfmake solo lee PNG y JPEG: las demás se convierten, y las de más de 2000 px se reducen. Un SVG va como `{ svg: '…' }` |
 
 Mientras el código tiene un error, la vista previa se queda con el último PDF correcto, atenuada.
 
+## El panel Diseño
+
+El código sigue siendo el documento: el panel lo lee y lo cambia, nunca guarda nada aparte.
+
+- **Leer:** `source.ts` lee el código con posiciones (la librería json5 no las da) y `blocks.ts`
+  saca la página (las claves del objeto principal) y los bloques de `content`, con los de dentro de
+  `columns` y `stack`. El tipo de cada bloque sale de sus claves (`text`, `image`, `table`, `ul`/`ol`…);
+  lo que no se reconoce es un «bloque avanzado» que se edita en el código.
+- **Escribir:** cada cambio es una edición pequeña (`edits.ts`) que el editor aplica como una
+  transacción más (`CodeEditor.apply`): solo cambia el trozo de lo editado, los comentarios y el
+  formato del resto quedan, y `Ctrl+Z` lo deshace. Un texto suelto (`'Hola'`) que recibe otra
+  propiedad pasa a ser `{ text: 'Hola', … }`.
+- **Seguir al usuario:** al pasar de Código a Diseño se elige el bloque del cursor
+  (`blockAtPosition`); al volver, el bloque elegido queda seleccionado en el código.
+- **Cuándo espera:** con un error de sintaxis el panel no muestra nada que editar. Si el contenido no
+  es una lista (una lista o un texto sueltos, o `content: 'texto'`), ofrece convertirlo
+  (`wrapChanges`).
+
+El árbol solo se lee mientras el panel está a la vista. Las funciones de `source.ts`, `edits.ts` y
+`blocks.ts` no dependen de la ventana: las prueba `tests/test_create_design.py` con Node.
 ## Fuentes
 
 Solo las que van dentro de la app, sin descargar nada:
@@ -66,7 +91,7 @@ el worker tiene además la política que lo prohíbe. Las imágenes van dentro d
 | | |
 |---|---|
 | Worker (pdfmake, PDFKit y las fuentes) | ~1,8 MB |
-| Pestaña (CodeMirror y la pestaña) | ~405 KB (130 KB comprimido) |
+| Pestaña (CodeMirror, el panel Diseño y la pestaña) | ~443 KB (144 KB comprimido) |
 
 Nada de esto se carga al arrancar: solo al abrir la pestaña.
 
@@ -80,3 +105,6 @@ Nada de esto se carga al arrancar: solo al abrir la pestaña.
 - Guardar y abrir el código como archivo (`.json5`), además de recordarlo en el equipo.
 - Fuentes propias.
 - JavaScript, aislado (ver arriba).
+- Panel Diseño: elegir un bloque haciendo clic en la vista previa (pdfmake da la posición donde
+  empieza cada bloque; falta ver si alcanza). Arrastrar libremente no encaja con pdfmake, que coloca
+  el contenido en orden.

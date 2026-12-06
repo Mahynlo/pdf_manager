@@ -18,6 +18,7 @@ import {
   MatchDecorator, placeholder, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate,
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
+import type { Change } from './edits.ts';
 import { json5 } from './json5.ts';
 
 /** Propiedad de pdfmake que sugiere el editor: su nombre y qué hace (del catálogo de textos). */
@@ -41,6 +42,12 @@ export interface CodeEditor {
   insert(text: string): void;
   /** Marca el error en `line`:`column` (desde 1), o quita la marca con `null`. */
   showProblem(problem: { line: number; column: number; message: string } | null): void;
+  /** Aplica los cambios del panel Diseño (de una vez: Ctrl+Z los deshace juntos). */
+  apply(changes: Change[]): void;
+  /** Dónde está el cursor. */
+  cursor(): number;
+  /** Selecciona de `from` a `to` y lo lleva a la vista (sin quitar el foco a nadie). */
+  select(from: number, to: number): void;
   /** Lleva el cursor a `line`:`column`. */
   goTo(line: number, column: number): void;
   focus(): void;
@@ -163,6 +170,14 @@ export function createEditor(parent: HTMLElement, options: EditorOptions): CodeE
       const from = position(problem.line, problem.column);
       const to = Math.min(from + 1, view.state.doc.line(view.state.doc.lineAt(from).number).to);
       view.dispatch(setDiagnostics(view.state, [{ from, to: Math.max(from, to), severity: 'error', message: problem.message }]));
+    },
+    apply(changes) {
+      if (!changes.length) return;
+      view.dispatch({ changes: [...changes].sort((a, b) => a.from - b.from), userEvent: 'input.design' });
+    },
+    cursor: () => view.state.selection.main.head,
+    select(from, to) {
+      view.dispatch({ selection: { anchor: from, head: to }, effects: EditorView.scrollIntoView(from, { y: 'start', yMargin: 40 }) });
     },
     goTo(line, column) {
       const pos = position(line, column);

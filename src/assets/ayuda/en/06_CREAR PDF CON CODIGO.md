@@ -1,22 +1,41 @@
 # :file-code: Create PDF with code
 
-Write a document as **pdfmake** code and watch it as you type: letters, invoices, reports with a table of contents, tables… When it is ready, open it in the viewer to save, annotate or sign it.
+Write a document as **pdfmake** code, or build it with the **Design** panel without writing code, and watch it as you go: letters, invoices, reports with a table of contents, tables… When it is ready, open it in the viewer to save, annotate or sign it.
 
 Open it from the **Create PDF with code** card on Home or from the main menu.
 
 
 ## The tab
 
-* **On the left, the code.** It colours each part, suggests pdfmake properties as you type (`Ctrl+Space` shows them) and marks errors on their line.
+* **On the left, the code or the design** (the **Code | Design** switch, see below). The code colours each part, suggests pdfmake properties as you type (`Ctrl+Space` shows them) and marks errors on their line.
 * **On the right, the preview.** It updates by itself when you stop typing. It shows the first 30 pages.
 * **Templates:** getting started, letter, invoice and report with contents. Loading one replaces the code; `Ctrl+Z` brings it back.
-* **Insert image:** choose an image and it is written into the code at the cursor. The editor shows it as a label (“🖼 image · 34 KB”) instead of its very long text.
+* **Insert image:** choose an image and it is written into the code at the cursor (with the Design panel showing, it is added below the selected block). The editor shows it as a label (“🖼 image · 34 KB”) instead of its very long text.
 * **pdfmake reference:** opens the pdfmake documentation in the browser.
 * **Open in the viewer:** opens the PDF as a new document. Save it there with **Save as**, and annotate, sign, protect it with a password…
 
-On a phone, the code and the preview are in two tabs.
+On a phone, the code, the design and the preview are in three tabs.
 
 The code is remembered on this device: it is still there when you open the tab again.
+
+## The Design panel
+
+With **Design** you edit the document without writing code. It is the same document: what you change here is written into the code, and what you write in the code shows up here. Switch between them whenever you like.
+
+* **Structure** (top): the page and the blocks of the document, in order: headings, paragraphs, images, lists, tables, columns, page breaks… Blocks inside columns or a group are listed below them, indented.
+* **Add:** a heading, a paragraph, an image, a list, a table, columns or a page break, below the selected block.
+* **Move up, Move down, Duplicate and Delete** the selected block.
+* **Properties** (bottom), depending on the block:
+  * **text:** the content, style, size, bold, italic, underline, colour and alignment;
+  * **image:** replace it, its width and alignment;
+  * **list:** the items (one per line) and whether it is numbered;
+  * **table:** the cells, adding or removing rows and columns, header rows and borders;
+  * for all of them: margins and whether it starts on a new page.
+* **Page and document:** the PDF title and author, paper size, orientation, margins, font, font size, header and footer (with `{page}` and `{pages}` for the page number).
+
+When you switch from **Code** to **Design**, the block where the cursor was is selected; when you go back, the selected block is highlighted in the code. **Ctrl+Z** (in the code) also undoes what you did in the panel.
+
+Comments and the order of the code are kept: the panel only changes the piece you edit. What the panel can’t edit (text with pieces in different styles, a drawing, a table of contents…) is changed in the code with **Show in the code**. If the code has a syntax error, the panel waits until it is fixed.
 
 
 ## How to write it

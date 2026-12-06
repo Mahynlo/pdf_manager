@@ -1,36 +1,12 @@
 // «Crear PDF»: las plantillas, escritas como JSON5 legible (claves sin comillas, comillas simples).
 // Los textos de dentro están en el catálogo de cada idioma (t.create.templates).
 import { t } from '$texts';
+import { toJson5 } from './source.ts';
 
 const T = t.create.templates;
 
 export type TemplateKey = keyof typeof T;
 export const TEMPLATE_KEYS = Object.keys(T) as TemplateKey[];
-
-const KEY = /^[A-Za-z_$][\w$]*$/;
-const WIDTH = 72;
-
-/** `value` como JSON5: en una línea si cabe, si no, un elemento por línea. */
-export function toJson5(value: unknown, indent = ''): string {
-  const inline = oneLine(value);
-  if (inline.length + indent.length <= WIDTH || typeof value !== 'object' || value === null) return inline;
-  const inner = `${indent}  `;
-  if (Array.isArray(value)) return `[\n${value.map((item) => `${inner}${toJson5(item, inner)},`).join('\n')}\n${indent}]`;
-  const entries = Object.entries(value).map(([k, v]) => `${inner}${key(k)}: ${toJson5(v, inner)},`);
-  return `{\n${entries.join('\n')}\n${indent}}`;
-}
-
-function oneLine(value: unknown): string {
-  if (typeof value === 'string') return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n')}'`;
-  if (Array.isArray(value)) return `[${value.map(oneLine).join(', ')}]`;
-  if (typeof value === 'object' && value !== null) {
-    const entries = Object.entries(value).map(([k, v]) => `${key(k)}: ${oneLine(v)}`);
-    return entries.length ? `{ ${entries.join(', ')} }` : '{}';
-  }
-  return String(value);
-}
-
-const key = (name: string) => (KEY.test(name) ? name : oneLine(name));
 
 /** El código de la plantilla `name`. */
 export function template(name: TemplateKey): string {
