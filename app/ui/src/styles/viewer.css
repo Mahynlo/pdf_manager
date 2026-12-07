@@ -360,7 +360,7 @@
 .pdf-canvas { user-select: none; }
 .pdf-canvas[data-tool="select"], .pdf-canvas[data-tool="highlight"],
 .pdf-canvas[data-tool="underline"], .pdf-canvas[data-tool="strikeout"], .pdf-canvas[data-tool="squiggly"],
-.pdf-canvas[data-tool="insert-text"], .pdf-canvas[data-tool="replace-text"] { cursor: text; }
+.pdf-canvas[data-tool="insert-text"], .pdf-canvas[data-tool="replace-text"] { cursor: var(--cursor-text); }
 .pdf-canvas[data-tool="rect"], .pdf-canvas[data-tool="ellipse"], .pdf-canvas[data-tool="line"],
 .pdf-canvas[data-tool="arrow"], .pdf-canvas[data-tool="polyline"], .pdf-canvas[data-tool="polygon"],
 .pdf-canvas[data-tool="pen"], .pdf-canvas[data-tool="marker"], .pdf-canvas[data-tool="draw"],

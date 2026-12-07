@@ -210,6 +210,8 @@ with sync_playwright() as p:
       return { own: c.startsWith('url(') && c.trim().endsWith('col-resize'), width };
     }""")
     check("ancha: el separador usa el cursor propio", cursor["own"] and cursor["width"] == 24, cursor)
+    beam = page.locator(".cm-content").evaluate("el => getComputedStyle(el).cursor")
+    check("el editor usa la «I» propia", beam.startswith("url(") and beam.strip().endswith("text"), beam[-40:])
 
     drag(".design__split--structure", dx=60)
     drag(".design__split--props", dx=-80)

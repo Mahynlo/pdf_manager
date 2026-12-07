@@ -47,7 +47,7 @@ En [`styles/base.css`](../../app/ui/src/styles/base.css):
 
 ## Cursores
 
-* **Los del sistema** (`default`, `pointer`, `text`, `crosshair`, `move`, `*-resize` de bordes,
+* **Los del sistema** (`default`, `pointer`, `crosshair`, `move`, `*-resize` de bordes,
   `not-allowed`, `wait`) se usan tal cual: Windows los dibuja con el esquema y el tamaño de puntero
   que eligió la persona.
 * **Los demás** van con los nuestros, de
@@ -57,10 +57,15 @@ En [`styles/base.css`](../../app/ui/src/styles/base.css):
   dibuja los suyos, blancos y con un borde finísimo: sobre una página blanca se pierden. Los
   nuestros son SVG de 24 px al estilo de Windows (blancos con borde negro marcado), con la palabra
   de siempre como respaldo. Un cursor nuevo de esa lista se añade allí, no con la palabra suelta.
-* **Por acción:** botones y enlaces `pointer`; lo deshabilitado `default`; texto que se puede
-  copiar `auto`; en el visor, la mano (arrastrar la página), `text` (seleccionar y marcar texto),
-  `crosshair` (dibujar formas, campos, OCR, censura), `--cursor-copy` (colocar imagen, sello,
-  firma o sello de texto) y la flecha (herramienta Puntero).
+* **Texto («I»):** `--cursor-text`, negro con borde blanco. La de Windows invierte el color de lo
+  que tiene debajo y sobre un gris medio desaparece. `cursors.css` la pone en los campos de texto,
+  el editor de código y lo editable; en el visor, `viewer.css` en las herramientas de texto. A
+  cambio no crece si se agranda el puntero de Windows. El texto que solo se lee y copia (Ayuda,
+  mensajes) sigue con `auto`: la «I» del sistema sobre las letras y la flecha en el resto.
+* **Por acción:** botones y enlaces `pointer`; lo deshabilitado `default`; en el visor, la mano
+  (arrastrar la página), `--cursor-text` (seleccionar y marcar texto), `crosshair` (dibujar formas,
+  campos, OCR, censura), `--cursor-copy` (colocar imagen, sello, firma o sello de texto) y la
+  flecha (herramienta Puntero).
 
 ## Inicio
 

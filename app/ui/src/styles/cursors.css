@@ -1,14 +1,20 @@
 /* Cursores propios, al estilo de los de Windows (blancos con borde negro), para las acciones que
-   el sistema no trae. La flecha, la mano de los enlaces, el texto, la cruz y las flechas de
-   redimensionar son del sistema: siguen el esquema y el tamaño que eligió la persona. Para los
-   demás (mano de arrastrar, copiar, lupa, separadores) WebView2/Chromium dibuja los suyos, blancos
-   y con un borde finísimo: sobre una página blanca se pierden. Se usan con `cursor: var(--cursor-…)`;
-   la palabra del final es la de siempre, por si la imagen no se puede usar.
+   el sistema no trae. La flecha, la mano de los enlaces, la cruz y las flechas de redimensionar
+   son del sistema: siguen el esquema y el tamaño que eligió la persona. Para los demás (mano de
+   arrastrar, copiar, lupa, separadores) WebView2/Chromium dibuja los suyos, blancos y con un borde
+   finísimo: sobre una página blanca se pierden. Se usan con `cursor: var(--cursor-…)`; la palabra
+   del final es la de siempre, por si la imagen no se puede usar.
+
+   El de texto («I») sí lo trae Windows, pero el de siempre invierte el color de lo que tiene
+   debajo y sobre un gris medio desaparece: el nuestro es negro con borde blanco, visible en
+   cualquier fondo (a cambio, no crece si se agranda el puntero de Windows).
 
    SVG en línea (la CSP permite imágenes data:); el `#` va como %23. Las figuras rellenas se
    dibujan dos veces (`use`): primero con un trazo negro grueso y encima en blanco, así el borde
    queda solo por fuera. */
 :root {
+  /* Texto: seleccionar, escribir. */
+  --cursor-text: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><defs><path id='i' d='M8.5 3.5c2 0 3.5.5 3.5 2v13c0 1.5-1.5 2-3.5 2M15.5 3.5c-2 0-3.5.5-3.5 2v13c0 1.5 1.5 2 3.5 2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></defs><use href='%23i' stroke='white' stroke-width='4'/><use href='%23i' stroke='black' stroke-width='1.6'/></svg>") 12 12, text;
   /* Arrastrar (mano abierta) y arrastrando (puño). */
   --cursor-grab: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><defs><g id='h'><rect x='5.5' y='7' width='3' height='9' rx='1.5'/><rect x='8.5' y='4' width='3' height='10' rx='1.5'/><rect x='11.5' y='3.5' width='3' height='10' rx='1.5'/><rect x='14.5' y='5' width='3' height='10' rx='1.5'/><rect x='5.5' y='10.5' width='12' height='10' rx='4'/><rect x='2.3' y='10' width='3' height='7.5' rx='1.5' transform='rotate(-35 3.8 17)'/></g></defs><use href='%23h' stroke='black' stroke-width='3' stroke-linejoin='round'/><use href='%23h' fill='white'/><path d='M8.5 8.5v3.5M11.5 5.5v6.5M14.5 6.5v5.5' stroke='black' stroke-linecap='round'/></svg>") 12 12, grab;
   --cursor-grabbing: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><defs><g id='h'><rect x='6' y='8' width='3' height='7' rx='1.5'/><rect x='9' y='7.5' width='3' height='7' rx='1.5'/><rect x='12' y='7.5' width='3' height='7' rx='1.5'/><rect x='15' y='8' width='3' height='7' rx='1.5'/><rect x='5.5' y='10.5' width='12.5' height='9.5' rx='4'/><rect x='3.5' y='11' width='4' height='3' rx='1.5'/></g></defs><use href='%23h' stroke='black' stroke-width='3' stroke-linejoin='round'/><use href='%23h' fill='white'/><path d='M9 9.5v1.5M12 9v2M15 9.5v1.5' stroke='black' stroke-linecap='round'/></svg>") 12 12, grabbing;
@@ -21,3 +27,7 @@
   --cursor-col-resize: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><defs><path id='s' d='M2.5 12h7M14.5 12h7M2.5 12l3-3M2.5 12l3 3M21.5 12l-3-3M21.5 12l-3 3M10.5 5v14M13.5 5v14' fill='none' stroke-linecap='round' stroke-linejoin='round'/></defs><use href='%23s' stroke='black' stroke-width='3.5'/><use href='%23s' stroke='white' stroke-width='1.5'/></svg>") 12 12, col-resize;
   --cursor-row-resize: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><defs><path id='s' d='M12 2.5v7M12 14.5v7M12 2.5l-3 3M12 2.5l3 3M12 21.5l-3-3M12 21.5l3-3M5 10.5h14M5 13.5h14' fill='none' stroke-linecap='round' stroke-linejoin='round'/></defs><use href='%23s' stroke='black' stroke-width='3.5'/><use href='%23s' stroke='white' stroke-width='1.5'/></svg>") 12 12, row-resize;
 }
+
+/* Donde se escribe. (En el visor, las herramientas de texto: viewer.css.) */
+input:not([type]):not(:disabled), input:is([type='text'], [type='search'], [type='number'], [type='password'], [type='email'], [type='url']):not(:disabled),
+textarea:not(:disabled), [contenteditable='true'], .cm-content { cursor: var(--cursor-text); }
