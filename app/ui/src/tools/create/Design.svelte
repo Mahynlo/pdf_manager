@@ -1,7 +1,10 @@
 <!--
-  «Crear PDF», panel Diseño: el documento sin escribir código. Arriba, la estructura (la página y los
-  bloques del contenido, con los de dentro de columnas y grupos); abajo, las propiedades de lo
-  elegido. Cada cambio es una edición pequeña del código (blocks.ts, edits.ts) que el editor aplica:
+  «Crear PDF», panel Diseño: el documento sin escribir código. A la izquierda, la estructura (la
+  página y los bloques del contenido, con los de dentro de columnas y grupos); en medio, la vista
+  previa (`preview`, de Create.svelte); a la derecha, las propiedades de lo elegido, en secciones
+  plegables (Section.svelte). Los separadores cambian el ancho de las columnas (layout.ts lo
+  recuerda). En una ventana mediana, estructura y propiedades van una encima de otra; en una
+  estrecha, la estructura y, al tocar un bloque, sus propiedades («‹ Estructura» vuelve). Cada cambio es una edición pequeña del código (blocks.ts, edits.ts) que el editor aplica:
   el código sigue siendo el documento, con sus comentarios, y Ctrl+Z deshace también lo hecho aquí.
   Lo que el panel no sabe editar se edita en el código («Ver en el código»).
 -->
@@ -10,6 +13,7 @@
 </script>
 
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import Icon from '$lib/Icon.svelte';
   import { openMenu } from '$lib/menu.svelte.ts';
   import { language, t } from '$texts';
@@ -20,9 +24,12 @@
   } from './blocks.ts';
   import { replaceNode, setKey, setPath, type Change } from './edits.ts';
   import type { ImageData } from './image.ts';
+  import { px, readSizes, saveSize, type Sizes } from './layout.ts';
+  import Section from './Section.svelte';
+  import Splitter from './Splitter.svelte';
   import { entryOf, plain, type SourceNode } from './source.ts';
 
-  let { code, source, selected = $bindable(), apply, editCode, pickImage }: {
+  let { code, source, selected = $bindable(), apply, editCode, pickImage, preview }: {
     code: string;
     /** El árbol del código, o `null` si tiene un error de sintaxis. */
     source: SourceNode | null;
@@ -32,9 +39,15 @@
     /** Lleva al código, a `node` si se da. */
     editCode: (node?: SourceNode) => void;
     pickImage: () => Promise<ImageData | null>;
+    /** La vista previa, en la columna del medio. */
+    preview: Snippet;
   } = $props();
 
   const T = t.create.design;
+  const S = T.sections;
+  const R = t.create.resize;
+  const PREVIEW_MIN = 280; // px que siempre le quedan a la vista previa
+  const SPLIT = 10; // ancho de un separador (create.css)
   const F = T.fields;
   const P = T.pageFields;
   const FONTS = ['Roboto', 'Helvetica', 'Times', 'Courier'];
@@ -54,6 +67,27 @@
     const node = design.ok ? entryOf(design.root, 'styles')?.value : undefined;
     return node?.type === 'object' ? node.entries.map((entry) => entry.key) : [];
   });
+
+  // ── Distribución ────────────────────────────────────────────────────────
+
+  let root = $state<HTMLElement>();
+  let structureBox = $state<HTMLElement>();
+  let propsBox = $state<HTMLElement>();
+  let sizes = $state<Sizes>(readSizes());
+  /** En una ventana estrecha: las propiedades del bloque elegido en vez de la estructura. */
+  let detail = $state(false);
+
+  function resize(key: keyof Sizes, value: number | undefined): void {
+    sizes[key] = value;
+    saveSize(key, value);
+  }
+
+  const width = (box: HTMLElement | undefined) => box?.offsetWidth ?? 0;
+
+  function choose(selection: Selection): void {
+    selected = selection;
+    detail = true;
+  }
 
   // ── Resumen de cada bloque en la estructura ──────────────────────────────
 
@@ -152,7 +186,9 @@
       text = newBlock(kind, sample);
     }
     const at = target(kind === 'pageBreak'); // después de elegir la imagen: el código pudo cambiar
-    if (at) apply(insertBlock(code, at.parent, at.index, text), at.path);
+    if (!at) return;
+    apply(insertBlock(code, at.parent, at.index, text), at.path);
+    detail = kind !== 'pageBreak';
   }
 
   /** «Insertar imagen» de la barra, con el panel a la vista: un bloque de imagen debajo del elegido. */
@@ -346,115 +382,134 @@
 {#snippet pageProps(root: SourceNode)}
   {@const size = prop(root, 'pageSize')}
   {@const orientation = prop(root, 'pageOrientation')}
-  <label class="field">
-    <span>{P.title}</span>
-    <input class="input input--sm" type="text" value={infoText(root, 'title')}
-           oninput={(ev) => apply(setPath(code, root, ['info', 'title'], ev.currentTarget.value || undefined))} />
-  </label>
-  <label class="field">
-    <span>{P.author}</span>
-    <input class="input input--sm" type="text" value={infoText(root, 'author')}
-           oninput={(ev) => apply(setPath(code, root, ['info', 'author'], ev.currentTarget.value || undefined))} />
-  </label>
-  <div class="design__row">
+  <Section key="document" title={S.document}>
     <label class="field">
-      <span>{P.size}</span>
-      <select class="input input--sm select" value={typeof size === 'string' ? size.toUpperCase() : size === undefined ? 'A4' : 'custom'}
-              onchange={(ev) => apply(setKey(code, root, 'pageSize', ev.currentTarget.value))}>
-        {#each SIZES as name (name)}<option value={name}>{name}</option>{/each}
-        {#if typeof size === 'string' && !SIZES.includes(size.toUpperCase())}<option value={size.toUpperCase()}>{size}</option>{/if}
-        {#if size !== undefined && typeof size !== 'string'}<option value="custom" disabled>{P.custom(JSON.stringify(size))}</option>{/if}
-      </select>
+      <span>{P.title}</span>
+      <input class="input input--sm" type="text" value={infoText(root, 'title')}
+             oninput={(ev) => apply(setPath(code, root, ['info', 'title'], ev.currentTarget.value || undefined))} />
     </label>
-    <div class="field">
-      <span>{P.orientation}</span>
-      <div class="segmented">
-        {#each ['portrait', 'landscape'] as const as key (key)}
-          <button class="segmented__item" type="button" class:is-checked={(orientation ?? 'portrait') === key} aria-pressed={(orientation ?? 'portrait') === key}
-                  onclick={() => apply(setKey(code, root, 'pageOrientation', key === 'portrait' ? undefined : key))}>{P[key]}</button>
-        {/each}
-      </div>
-    </div>
-  </div>
-  {@render marginField(P.margins, prop(root, 'pageMargins'), (side, input) => setMargin(root, 'pageMargins', side, input))}
-  <div class="design__row">
-    {#if entryOf(root, 'defaultStyle') === undefined || entryOf(root, 'defaultStyle')?.value.type === 'object'}
-      {@const style = entryOf(root, 'defaultStyle')?.value}
-      {@const font = style ? prop(style, 'font') : undefined}
+    <label class="field">
+      <span>{P.author}</span>
+      <input class="input input--sm" type="text" value={infoText(root, 'author')}
+             oninput={(ev) => apply(setPath(code, root, ['info', 'author'], ev.currentTarget.value || undefined))} />
+    </label>
+  </Section>
+  <Section key="sheet" title={S.sheet}>
+    <div class="design__row">
       <label class="field">
-        <span>{P.font}</span>
-        <select class="input input--sm select" value={typeof font === 'string' ? font : 'Roboto'}
-                onchange={(ev) => apply(setPath(code, root, ['defaultStyle', 'font'], ev.currentTarget.value))}>
-          {#each FONTS as name (name)}<option value={name}>{name}</option>{/each}
-          {#if typeof font === 'string' && !FONTS.includes(font)}<option value={font}>{font}</option>{/if}
+        <span>{P.size}</span>
+        <select class="input input--sm select" value={typeof size === 'string' ? size.toUpperCase() : size === undefined ? 'A4' : 'custom'}
+                onchange={(ev) => apply(setKey(code, root, 'pageSize', ev.currentTarget.value))}>
+          {#each SIZES as name (name)}<option value={name}>{name}</option>{/each}
+          {#if typeof size === 'string' && !SIZES.includes(size.toUpperCase())}<option value={size.toUpperCase()}>{size}</option>{/if}
+          {#if size !== undefined && typeof size !== 'string'}<option value="custom" disabled>{P.custom(JSON.stringify(size))}</option>{/if}
         </select>
       </label>
-      {@render numberField(P.fontSize, style ? prop(style, 'fontSize') : undefined, (value) => apply(setPath(code, root, ['defaultStyle', 'fontSize'], value)))}
-    {/if}
-  </div>
-  {#each ['header', 'footer'] as const as key (key)}
-    {@const text = perPageText(root, key)}
-    <label class="field">
-      <span>{P[key]}</span>
-      {#if text === null}
-        <button class="btn btn--sm" type="button" onclick={() => editCode(entryOf(root, key)?.value)}><Icon name="file-code" />{T.actions.code}</button>
-      {:else}
-        <input class="input input--sm" type="text" value={text} placeholder={key === 'footer' ? '{page} / {pages}' : ''}
-               oninput={(ev) => setPerPage(root, key, ev.currentTarget.value)} />
-      {/if}
-    </label>
-  {/each}
-  <p class="design__note">{P.pageHint}</p>
+      <div class="field">
+        <span>{P.orientation}</span>
+        <div class="segmented">
+          {#each ['portrait', 'landscape'] as const as key (key)}
+            <button class="segmented__item" type="button" class:is-checked={(orientation ?? 'portrait') === key} aria-pressed={(orientation ?? 'portrait') === key}
+                    onclick={() => apply(setKey(code, root, 'pageOrientation', key === 'portrait' ? undefined : key))}>{P[key]}</button>
+          {/each}
+        </div>
+      </div>
+    </div>
+    {@render marginField(P.margins, prop(root, 'pageMargins'), (side, input) => setMargin(root, 'pageMargins', side, input))}
+  </Section>
+  {#if entryOf(root, 'defaultStyle') === undefined || entryOf(root, 'defaultStyle')?.value.type === 'object'}
+    {@const style = entryOf(root, 'defaultStyle')?.value}
+    {@const font = style ? prop(style, 'font') : undefined}
+    <Section key="defaults" title={S.defaults}>
+      <div class="design__row">
+        <label class="field">
+          <span>{P.font}</span>
+          <select class="input input--sm select" value={typeof font === 'string' ? font : 'Roboto'}
+                  onchange={(ev) => apply(setPath(code, root, ['defaultStyle', 'font'], ev.currentTarget.value))}>
+            {#each FONTS as name (name)}<option value={name}>{name}</option>{/each}
+            {#if typeof font === 'string' && !FONTS.includes(font)}<option value={font}>{font}</option>{/if}
+          </select>
+        </label>
+        {@render numberField(P.fontSize, style ? prop(style, 'fontSize') : undefined, (value) => apply(setPath(code, root, ['defaultStyle', 'fontSize'], value)))}
+      </div>
+    </Section>
+  {/if}
+  <Section key="perPage" title={S.perPage}>
+    {#each ['header', 'footer'] as const as key (key)}
+      {@const text = perPageText(root, key)}
+      <label class="field">
+        <span>{P[key]}</span>
+        {#if text === null}
+          <button class="btn btn--sm" type="button" onclick={() => editCode(entryOf(root, key)?.value)}><Icon name="file-code" />{T.actions.code}</button>
+        {:else}
+          <input class="input input--sm" type="text" value={text} placeholder={key === 'footer' ? '{page} / {pages}' : ''}
+                 oninput={(ev) => setPerPage(root, key, ev.currentTarget.value)} />
+        {/if}
+      </label>
+    {/each}
+    <p class="design__note">{P.pageHint}</p>
+  </Section>
+{/snippet}
+
+{#snippet spacing(node: SourceNode)}
+  <Section key="spacing" title={S.spacing}>{@render blockCommon(node)}</Section>
 {/snippet}
 
 {#snippet blockProps(block: Block)}
   {@const node = block.node}
   {#if block.kind === 'text'}
     {@const text = prop(node, 'text')}
-    <label class="field">
-      <span>{F.text}</span>
-      {#if typeof text === 'string'}
-        <textarea class="input design__text" rows="4" value={text} oninput={(ev) => set(node, 'text', ev.currentTarget.value)}></textarea>
-      {:else}
-        <span class="design__note">{T.richText}</span>
-      {/if}
-    </label>
-    {@render textStyle(node)}
-    {@render blockCommon(node)}
-    <label class="check"><input type="checkbox" checked={prop(node, 'tocItem') === true}
-           onchange={(ev) => set(node, 'tocItem', ev.currentTarget.checked || undefined)} />{F.tocItem}</label>
+    <Section key="content" title={S.content}>
+      <label class="field">
+        <span>{F.text}</span>
+        {#if typeof text === 'string'}
+          <textarea class="input design__text" rows="4" value={text} oninput={(ev) => set(node, 'text', ev.currentTarget.value)}></textarea>
+        {:else}
+          <span class="design__note">{T.richText}</span>
+        {/if}
+      </label>
+      <label class="check"><input type="checkbox" checked={prop(node, 'tocItem') === true}
+             onchange={(ev) => set(node, 'tocItem', ev.currentTarget.checked || undefined)} />{F.tocItem}</label>
+    </Section>
+    <Section key="format" title={S.format}>{@render textStyle(node)}</Section>
+    {@render spacing(node)}
   {:else if block.kind === 'image' || block.kind === 'svg'}
-    {#if block.kind === 'image'}
-      <button class="btn btn--sm" type="button" onclick={() => changeImage(block)}><Icon name="image" />{F.changeImage}</button>
-    {/if}
-    {@render numberField(F.width, prop(node, 'width'), (value) => set(node, 'width', value))}
-    {@render alignField(node)}
-    {@render blockCommon(node)}
+    <Section key="image" title={S.image}>
+      {#if block.kind === 'image'}
+        <button class="btn btn--sm" type="button" onclick={() => changeImage(block)}><Icon name="image" />{F.changeImage}</button>
+      {/if}
+      {@render numberField(F.width, prop(node, 'width'), (value) => set(node, 'width', value))}
+      {@render alignField(node)}
+    </Section>
+    {@render spacing(node)}
   {:else if block.kind === 'list'}
     {@const items = listItems(node)}
-    {#if items}
-      <label class="field">
-        <span>{F.items}</span>
-        <textarea class="input design__text" rows={Math.min(10, Math.max(3, items.length + 1))} value={items.join('\n')}
-                  oninput={(ev) => setItems(node, ev.currentTarget.value)}></textarea>
-      </label>
-    {:else}
-      <p class="design__note">{T.advanced}</p>
-    {/if}
-    <label class="check"><input type="checkbox" checked={entryOf(node, 'ol') !== undefined}
-           onchange={(ev) => setNumbered(node, ev.currentTarget.checked)} />{F.numbered}</label>
-    {@render numberField(F.fontSize, prop(node, 'fontSize'), (value) => set(node, 'fontSize', value))}
-    {@render colorField(node)}
-    {@render blockCommon(node)}
+    <Section key="content" title={S.content}>
+      {#if items}
+        <label class="field">
+          <span>{F.items}</span>
+          <textarea class="input design__text" rows={Math.min(10, Math.max(3, items.length + 1))} value={items.join('\n')}
+                    oninput={(ev) => setItems(node, ev.currentTarget.value)}></textarea>
+        </label>
+      {:else}
+        <p class="design__note">{T.advanced}</p>
+      {/if}
+      <label class="check"><input type="checkbox" checked={entryOf(node, 'ol') !== undefined}
+             onchange={(ev) => setNumbered(node, ev.currentTarget.checked)} />{F.numbered}</label>
+    </Section>
+    <Section key="format" title={S.format}>
+      {@render numberField(F.fontSize, prop(node, 'fontSize'), (value) => set(node, 'fontSize', value))}
+      {@render colorField(node)}
+    </Section>
+    {@render spacing(node)}
   {:else if block.kind === 'table'}
     {@const rows = tableRows(node)}
     {@const table = entryOf(node, 'table')?.value}
     {@const layout = prop(node, 'layout')}
     {#if rows && table}
-      <div class="field">
-        <span>{F.cells}</span>
+      <Section key="cells" title={S.cells}>
         <div class="design__table-wrap">
-          <table class="design__table">
+          <table class="design__table" aria-label={F.cells}>
             <tbody>
               {#each rows as row, r (r)}
                 <tr>
@@ -482,40 +537,46 @@
           <button class="btn btn--sm btn--icon" type="button" title={F.removeColumn} aria-label={F.removeColumn}
                   onclick={() => apply(removeColumn(code, node))}><Icon name="columns-2" size={14} /></button>
         </div>
-      </div>
-      <div class="design__row">
-        {@render numberField(F.headerRows, prop(table, 'headerRows'), (value) => apply(setKey(code, table, 'headerRows', value)))}
-        {#if layout === undefined || typeof layout === 'string'}
-          <label class="field">
-            <span>{F.layout}</span>
-            <select class="input input--sm select" value={layout ?? 'default'}
-                    onchange={(ev) => set(node, 'layout', ev.currentTarget.value === 'default' ? undefined : ev.currentTarget.value)}>
-              {#each LAYOUTS as key (key)}<option value={key}>{F.layouts[key]}</option>{/each}
-              {#if typeof layout === 'string' && !(LAYOUTS as readonly string[]).includes(layout)}<option value={layout}>{layout}</option>{/if}
-            </select>
-          </label>
-        {/if}
-      </div>
+      </Section>
+      <Section key="format" title={S.format}>
+        <div class="design__row">
+          {@render numberField(F.headerRows, prop(table, 'headerRows'), (value) => apply(setKey(code, table, 'headerRows', value)))}
+          {#if layout === undefined || typeof layout === 'string'}
+            <label class="field">
+              <span>{F.layout}</span>
+              <select class="input input--sm select" value={layout ?? 'default'}
+                      onchange={(ev) => set(node, 'layout', ev.currentTarget.value === 'default' ? undefined : ev.currentTarget.value)}>
+                {#each LAYOUTS as key (key)}<option value={key}>{F.layouts[key]}</option>{/each}
+                {#if typeof layout === 'string' && !(LAYOUTS as readonly string[]).includes(layout)}<option value={layout}>{layout}</option>{/if}
+              </select>
+            </label>
+          {/if}
+        </div>
+      </Section>
     {:else}
       <p class="design__note">{T.advanced}</p>
     {/if}
-    {@render blockCommon(node)}
+    {@render spacing(node)}
   {:else if block.kind === 'columns'}
-    <p class="design__note">{F.children}</p>
-    {@render numberField(F.columnGap, prop(node, 'columnGap'), (value) => set(node, 'columnGap', value))}
-    {@render blockCommon(node)}
+    <Section key="columns" title={S.columns}>
+      <p class="design__note">{F.children}</p>
+      {@render numberField(F.columnGap, prop(node, 'columnGap'), (value) => set(node, 'columnGap', value))}
+    </Section>
+    {@render spacing(node)}
   {:else if block.kind === 'stack'}
     <p class="design__note">{F.children}</p>
-    {#if node.type === 'object'}{@render blockCommon(node)}{/if}
+    {#if node.type === 'object'}{@render spacing(node)}{/if}
   {:else if block.kind === 'qr'}
     {@const value = prop(node, 'qr')}
-    <label class="field">
-      <span>{F.qr}</span>
-      <input class="input input--sm" type="text" value={typeof value === 'string' ? value : ''} oninput={(ev) => set(node, 'qr', ev.currentTarget.value)} />
-    </label>
-    {@render numberField(F.qrSize, prop(node, 'fit'), (value) => set(node, 'fit', value))}
-    {@render alignField(node)}
-    {@render blockCommon(node)}
+    <Section key="content" title={S.content}>
+      <label class="field">
+        <span>{F.qr}</span>
+        <input class="input input--sm" type="text" value={typeof value === 'string' ? value : ''} oninput={(ev) => set(node, 'qr', ev.currentTarget.value)} />
+      </label>
+      {@render numberField(F.qrSize, prop(node, 'fit'), (value) => set(node, 'fit', value))}
+      {@render alignField(node)}
+    </Section>
+    {@render spacing(node)}
   {:else if block.kind === 'pageBreak'}
     <p class="design__note">{T.kinds.pageBreak}</p>
   {:else}
@@ -523,18 +584,20 @@
   {/if}
 {/snippet}
 
-<div class="design">
-  {#if !source}
-    <p class="design__message"><Icon name="circle-alert" />{T.waiting}</p>
-  {:else if !design.ok && design.reason === 'wrap'}
-    <div class="design__message">
-      <p>{T.wrap}</p>
-      <button class="btn btn--primary btn--sm" type="button" onclick={wrap}>{T.wrapButton}</button>
-    </div>
-  {:else if !design.ok}
-    <p class="design__message"><Icon name="circle-alert" />{T.shape}</p>
-  {:else}
-    <section class="design__structure" aria-label={T.structure}>
+<div class="design" data-detail={detail} bind:this={root}
+     style:--design-structure={px(sizes.structure)} style:--design-props={px(sizes.props)}
+     style:--design-side={px(sizes.side)} style:--design-tree={px(sizes.tree)}>
+  <section class="card design__structure" aria-label={T.structure} bind:this={structureBox}>
+    {#if !source}
+      <p class="design__message"><Icon name="circle-alert" />{T.waiting}</p>
+    {:else if !design.ok && design.reason === 'wrap'}
+      <div class="design__message">
+        <p>{T.wrap}</p>
+        <button class="btn btn--primary btn--sm" type="button" onclick={wrap}>{T.wrapButton}</button>
+      </div>
+    {:else if !design.ok}
+      <p class="design__message"><Icon name="circle-alert" />{T.shape}</p>
+    {:else}
       <div class="design__tools">
         <button class="btn btn--sm" type="button" title={T.addTip} onclick={(ev) => showAdd(ev.currentTarget)}>
           <Icon name="plus" size={14} />{T.add}<Icon name="chevron-down" size={14} />
@@ -553,7 +616,7 @@
       <ul class="design__list" role="listbox" aria-label={T.structure}>
         <li>
           <button class="design__item" class:is-selected={selected === 'page'} type="button" role="option" aria-selected={selected === 'page'}
-                  onclick={() => (selected = 'page')}>
+                  onclick={() => choose('page')}>
             <Icon name="file" size={15} /><span class="design__item-kind">{T.page}</span>
           </button>
         </li>
@@ -561,7 +624,7 @@
           {@const active = samePath(Array.isArray(selected) ? selected : null, block.path)}
           <li>
             <button class="design__item" class:is-selected={active} type="button" role="option" aria-selected={active}
-                    style:padding-left={`${8 + block.path.length * 14}px`} onclick={() => (selected = block.path)}>
+                    style:padding-left={`${8 + block.path.length * 14}px`} onclick={() => choose(block.path)}>
               <Icon name={icon(block)} size={15} />
               <span class="design__item-kind">{kindLabel(block)}</span>
               <span class="design__item-text">{summary(block)}</span>
@@ -571,25 +634,48 @@
           <li class="design__note">{T.empty}</li>
         {/each}
       </ul>
-    </section>
+    {/if}
+  </section>
 
-    <section class="design__props" aria-label={current ? kindLabel(current) : selected === 'page' ? T.page : T.structure}>
-      {#if selected === 'page'}
-        <h3 class="design__title"><Icon name="file" size={16} />{T.page}</h3>
-        {@render pageProps(design.root)}
-      {:else if current}
-        <h3 class="design__title">
-          <Icon name={icon(current)} size={16} />{kindLabel(current)}
-          <button class="btn btn--sm btn--ghost design__to-code" type="button" onclick={() => editCode(current.node)}>
-            <Icon name="file-code" size={14} />{T.actions.code}
-          </button>
-        </h3>
-        {#key current.path.join('.')}
-          {@render blockProps(current)}
-        {/key}
-      {:else}
-        <p class="design__note">{T.none}</p>
-      {/if}
-    </section>
-  {/if}
+  <!-- Ventana ancha: el ancho de la estructura; mediana: el de la columna de estructura y propiedades. -->
+  <Splitter class="design__split design__split--structure" label={R.structure} min={160}
+            max={() => width(root) - width(propsBox) - PREVIEW_MIN - 2 * SPLIT} measure={() => width(structureBox)}
+            value={sizes.structure} onresize={(value) => resize('structure', value)} onreset={() => resize('structure', undefined)} />
+  <Splitter class="design__split design__split--side" label={R.side} min={260}
+            max={() => width(root) - PREVIEW_MIN - SPLIT} measure={() => width(structureBox)}
+            value={sizes.side} onresize={(value) => resize('side', value)} onreset={() => resize('side', undefined)} />
+  <Splitter class="design__split design__split--tree" rows label={R.tree} min={96}
+            max={() => (root?.offsetHeight ?? 0) - 160 - SPLIT} measure={() => structureBox?.offsetHeight ?? 0}
+            value={sizes.tree} onresize={(value) => resize('tree', value)} onreset={() => resize('tree', undefined)} />
+
+  {@render preview()}
+
+  <Splitter class="design__split design__split--props" invert label={R.props} min={240}
+            max={() => width(root) - width(structureBox) - PREVIEW_MIN - 2 * SPLIT} measure={() => width(propsBox)}
+            value={sizes.props} onresize={(value) => resize('props', value)} onreset={() => resize('props', undefined)} />
+
+  <section class="card design__props" bind:this={propsBox}
+           aria-label={current ? kindLabel(current) : selected === 'page' ? T.page : T.properties}>
+    <button class="btn btn--sm btn--ghost design__back" type="button" onclick={() => (detail = false)}>
+      <Icon name="chevron-left" size={15} />{T.back}
+    </button>
+    {#if design.ok && selected === 'page'}
+      <h3 class="design__title"><Icon name="file" size={16} />{T.page}</h3>
+      {@render pageProps(design.root)}
+    {:else if current}
+      <h3 class="design__title">
+        <Icon name={icon(current)} size={16} />{kindLabel(current)}
+        <button class="btn btn--sm btn--ghost design__to-code" type="button" onclick={() => editCode(current.node)}>
+          <Icon name="file-code" size={14} />{T.actions.code}
+        </button>
+      </h3>
+      {#key current.path.join('.')}
+        {@render blockProps(current)}
+      {/key}
+    {:else if design.ok}
+      <p class="design__note">{T.none}</p>
+    {:else}
+      <h3 class="design__title"><Icon name="sliders-horizontal" size={16} />{T.properties}</h3>
+    {/if}
+  </section>
 </div>

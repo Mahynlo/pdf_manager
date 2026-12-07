@@ -7,8 +7,9 @@ Open it from the **Create PDF with code** card on Home or from the main menu.
 
 ## The tab
 
-* **On the left, the code or the design** (the **Code | Design** switch, see below). The code colours each part, suggests pdfmake properties as you type (`Ctrl+Space` shows them) and marks errors on their line.
-* **On the right, the preview.** It updates by itself when you stop typing. It shows the first 30 pages.
+* **Code | Design:** how you edit the document, with code or with the Design panel (see below). The code colours each part, suggests pdfmake properties as you type (`Ctrl+Space` shows them) and marks errors on their line.
+* **The preview:** to the right of the code, or in the middle with the Design panel. It updates by itself when you stop typing. It shows the first 30 pages.
+* **The dividers** between panels can be dragged to resize them (or moved with the arrow keys); double-click restores the usual size. The size is remembered.
 * **File:**
   * **New blank document:** an empty A4 page, to start from scratch (with the **Design** panel you don’t need to write code).
   * **Open code…:** a `.json5` (or `.json`) file saved before.
@@ -20,7 +21,7 @@ Open it from the **Create PDF with code** card on Home or from the main menu.
 * **pdfmake reference:** opens the pdfmake documentation in the browser.
 * **Open in the viewer:** opens the PDF as a new document. Save it there with **Save as**, and annotate, sign, protect it with a password…
 
-On a phone, the code, the design and the preview are in three tabs.
+On a phone, the code, the design and the preview are in three tabs. **Design** shows the structure; tap a block and its properties fill the screen, and **‹ Structure** goes back to the list.
 
 The code is remembered on this device: it is still there when you open the tab again. If it is too big to remember (with many images), a warning asks you to save it with **Save code** so you don’t lose it.
 
@@ -30,16 +31,18 @@ The code is remembered on this device: it is still there when you open the tab a
 
 With **Design** you edit the document without writing code. It is the same document: what you change here is written into the code, and what you write in the code shows up here. Switch between them whenever you like.
 
-* **Structure** (top): the page and the blocks of the document, in order: headings, paragraphs, images, lists, tables, columns, page breaks… Blocks inside columns or a group are listed below them, indented.
+* **Structure** (left): the page and the blocks of the document, in order: headings, paragraphs, images, lists, tables, columns, page breaks… Blocks inside columns or a group are listed below them, indented.
 * **Add:** a heading, a paragraph, an image, a list, a table, columns or a page break, below the selected block. A page break always goes outside columns and groups (inside them it would do nothing).
 * **Move up, Move down, Duplicate and Delete** the selected block.
-* **Properties** (bottom), depending on the block:
+* **Properties** (right), in sections you fold by clicking their title (folded sections stay folded for other blocks), depending on the block:
   * **text:** the content, style, size, bold, italic, underline, colour and alignment;
   * **image:** replace it, its width and alignment;
   * **list:** the items (one per line) and whether it is numbered;
   * **table:** the cells, adding or removing rows and columns, header rows and borders;
   * for all of them: margins and whether it starts on a new page.
 * **Page and document:** the PDF title and author, paper size, orientation, margins, font, font size, header and footer (with `{page}` and `{pages}` for the page number).
+
+In a narrower window, the structure sits above the properties and the preview is on the right.
 
 Numbers can be written with a comma or a point (`12,5` or `12.5`). If what you type isn’t a number, the field goes back to what it had.
 

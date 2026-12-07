@@ -92,6 +92,20 @@ export default {
     shape: 'The code isn’t a pdfmake document (it has no “content”).',
     empty: 'The document is empty: add a block.',
     none: 'Choose a block in the structure to see its properties.',
+    sections: {
+      sheet: 'Sheet', document: 'Document', defaults: 'Default text', perPage: 'Header and footer',
+      content: 'Content', format: 'Appearance', spacing: 'Spacing', image: 'Image', cells: 'Cells', columns: 'Columns',
+    },
+    back: 'Structure',
+    properties: 'Properties',
+  },
+  resize: {
+    code: 'Code width',
+    structure: 'Structure width',
+    props: 'Properties width',
+    side: 'Design panel width',
+    tree: 'Structure height',
+    tip: 'Drag to resize; double-click restores the usual size',
   },
   editor: {
     label: 'Document code',

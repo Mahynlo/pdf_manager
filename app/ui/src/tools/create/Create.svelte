@@ -5,9 +5,11 @@
   El código se recuerda en este equipo (localStorage) hasta la próxima vez, y el menú «Archivo» lo
   abre y lo guarda como archivo .json5 (servicio `create` de Python, con los diálogos del sistema o
   del navegador). Si no cabe en localStorage, se avisa.
-  A la izquierda, el código o el panel Diseño (Design.svelte), que edita el mismo código sin escribirlo:
-  al cambiar de uno a otro, el bloque elegido y el cursor se siguen. En una ventana estrecha, código,
-  diseño y vista previa van en pestañas. Ver docs/web/crear-pdf.md.
+  «Código | Diseño» elige cómo se edita: el código a la izquierda y la vista previa a la derecha (el
+  separador cambia el ancho), o el panel Diseño (Design.svelte), que edita el mismo código sin
+  escribirlo y lleva la vista previa en medio. Al cambiar de uno a otro, el bloque elegido y el
+  cursor se siguen. En una ventana estrecha, código, diseño y vista previa van en pestañas. Ver
+  docs/web/crear-pdf.md.
 -->
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte';
@@ -27,8 +29,10 @@
   import type { Problem } from './definition.ts';
   import { createEditor, type CodeEditor } from './editor.ts';
   import { imageCode, imageData, type ImageData } from './image.ts';
+  import { px, readSizes, saveSize } from './layout.ts';
   import { MAX_PAGES, releasePages, renderPages } from './preview.ts';
   import { parseSource, type SourceNode } from './source.ts';
+  import Splitter from './Splitter.svelte';
   import { blank, template, TEMPLATE_KEYS } from './templates.ts';
 
   const T = t.create;
@@ -43,7 +47,11 @@
   let { tool }: { tool: Tool } = $props();
 
   let host: HTMLElement;
-  let previewBox: HTMLElement;
+  let previewBox = $state<HTMLElement>();
+  let body = $state<HTMLElement>();
+  let codeBox = $state<HTMLElement>();
+  /** El ancho del código que se arrastró (layout.ts); si no, el de siempre. */
+  let codeWidth = $state(readSizes().code);
   let editor: CodeEditor | null = null;
   let designPanel = $state<ReturnType<typeof Design>>();
   const builder = new Builder();
@@ -76,6 +84,8 @@
   let buildTimer = 0;
   let saveTimer = 0;
   let renderSerial = 0;
+  /** El ancho con el que se dibujaron las páginas: si la columna cambia mucho, se redibujan. */
+  let renderedWidth = 0;
 
   function readView(): 'code' | 'design' {
     try {
@@ -129,6 +139,11 @@
     }
   }
 
+  function resizeCode(value: number | undefined): void {
+    codeWidth = value;
+    saveSize('code', value);
+  }
+
   function changed(next: string): void {
     code = next;
     modified = file !== null && next !== savedCode;
@@ -179,6 +194,7 @@
   async function showPages(data: ArrayBuffer): Promise<void> {
     const serial = ++renderSerial;
     const width = (previewBox?.clientWidth || innerWidth) - 32;
+    renderedWidth = width;
     try {
       const rendered = await renderPages(data, Math.max(240, width), () => serial !== renderSerial);
       if (!rendered) return;
@@ -345,6 +361,26 @@
     }
   }
 
+  // Al arrastrar un separador (o cambiar de vista o de ventana), las páginas se redibujan al ancho
+  // nuevo para que no se vean borrosas.
+  $effect(() => {
+    const box = previewBox;
+    if (!box) return;
+    let timer = 0;
+    const observer = new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const width = box.clientWidth - 32;
+        if (pdf && width > 0 && Math.abs(width - renderedWidth) > 48) void showPages(pdf.data);
+      }, 250);
+    });
+    observer.observe(box);
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+    };
+  });
+
   onMount(() => {
     editor = createEditor(host, {
       doc: code,
@@ -371,6 +407,14 @@
   <ToolHeader icon={tool.icon} color={tool.color} title={T.title} subtitle={T.subtitle} />
 
   <div class="create__bar">
+    <div class="create__views segmented" role="tablist" title={T.panesTip}>
+      {#each ['code', 'design'] as const as key (key)}
+        <button class="segmented__item" class:is-checked={left === key} type="button" role="tab" aria-selected={left === key}
+                onclick={() => showView(key)}>
+          <Icon name={VIEW_ICONS[key]} size={14} />{T.panes[key]}
+        </button>
+      {/each}
+    </div>
     <button class="btn" type="button" title={T.toolbar.fileTip} onclick={(ev) => showFileMenu(ev.currentTarget)}>
       <Icon name="folder-open" />{T.toolbar.file}<Icon name="chevron-down" size={14} />
     </button>
@@ -404,32 +448,20 @@
     {/each}
   </div>
 
-  <div class="create__body">
-    <section class="card create__code" aria-label={left === 'code' ? T.editor.label : T.panes.design}>
-      <div class="create__views segmented" role="tablist" title={T.panesTip}>
-        {#each ['code', 'design'] as const as key (key)}
-          <button class="segmented__item" class:is-checked={left === key} type="button" role="tab" aria-selected={left === key}
-                  onclick={() => showView(key)}>
-            <Icon name={VIEW_ICONS[key]} size={14} />{T.panes[key]}
-          </button>
-        {/each}
+  {#snippet problemBar()}
+    {#if problem}
+      <div class="create__problem" role="alert">
+        <Icon name="circle-alert" />
+        <span class="create__problem-text">{describe(problem)}</span>
+        {#if problem.kind === 'syntax'}
+          {@const at = problem}
+          <button class="btn btn--sm" type="button" onclick={() => goToProblem(at.line, at.column)}>{T.problem.goTo}</button>
+        {/if}
       </div>
-      <div class="create__editor" bind:this={host}></div>
-      {#if left === 'design'}
-        <Design bind:this={designPanel} bind:selected {code} {source} apply={applyDesign} {editCode} {pickImage} />
-      {/if}
-      {#if problem}
-        <div class="create__problem" role="alert">
-          <Icon name="circle-alert" />
-          <span class="create__problem-text">{describe(problem)}</span>
-          {#if problem.kind === 'syntax'}
-            {@const at = problem}
-            <button class="btn btn--sm" type="button" onclick={() => goToProblem(at.line, at.column)}>{T.problem.goTo}</button>
-          {/if}
-        </div>
-      {/if}
-    </section>
+    {/if}
+  {/snippet}
 
+  {#snippet preview()}
     <section class="card create__preview" aria-label={T.panes.preview}>
       <div class="create__preview-head">
         <Icon name="eye" />
@@ -453,5 +485,22 @@
         {/each}
       </div>
     </section>
+  {/snippet}
+
+  <div class="create__body" bind:this={body} style:--create-code={px(codeWidth)}>
+    <!-- El editor sigue vivo con el panel Diseño a la vista (su historial es el del documento). -->
+    <section class="card create__code" aria-label={T.editor.label} bind:this={codeBox}>
+      <div class="create__editor" bind:this={host}></div>
+      {#if left === 'code'}{@render problemBar()}{/if}
+    </section>
+    {#if left === 'design'}
+      <Design bind:this={designPanel} bind:selected {code} {source} apply={applyDesign} {editCode} {pickImage} {preview} />
+    {:else}
+      <Splitter class="create__split" label={T.resize.code} min={280}
+                max={() => (body?.clientWidth ?? 0) - 280 - 10} measure={() => codeBox?.offsetWidth ?? 0}
+                value={codeWidth} onresize={resizeCode} onreset={() => resizeCode(undefined)} />
+      {@render preview()}
+    {/if}
   </div>
+  {#if left === 'design'}{@render problemBar()}{/if}
 </div>

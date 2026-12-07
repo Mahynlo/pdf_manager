@@ -94,6 +94,22 @@ export default {
     shape: 'El código no es un documento de pdfmake (le falta «content»).',
     empty: 'El documento está vacío: añade un bloque.',
     none: 'Elige un bloque de la estructura para ver sus propiedades.',
+    /** Las secciones plegables de las propiedades (se recuerda cuáles están abiertas). */
+    sections: {
+      sheet: 'Hoja', document: 'Documento', defaults: 'Texto por defecto', perPage: 'Encabezado y pie',
+      content: 'Contenido', format: 'Apariencia', spacing: 'Espaciado', image: 'Imagen', cells: 'Celdas', columns: 'Columnas',
+    },
+    back: 'Estructura',
+    properties: 'Propiedades',
+  },
+  /** Los separadores que cambian el tamaño de los paneles (doble clic: el tamaño de siempre). */
+  resize: {
+    code: 'Ancho del código',
+    structure: 'Ancho de la estructura',
+    props: 'Ancho de las propiedades',
+    side: 'Ancho del panel Diseño',
+    tree: 'Alto de la estructura',
+    tip: 'Arrastra para cambiar el tamaño; doble clic lo devuelve al de siempre',
   },
   editor: {
     label: 'Código del documento',

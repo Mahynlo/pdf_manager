@@ -34,7 +34,7 @@ editor (CodeMirror)  ──400 ms sin escribir──▶  Builder  ──▶  bui
 
 | Archivo | Qué hace |
 |---|---|
-| `Create.svelte` | La pestaña: barra (menú Archivo, plantillas, insertar imagen, referencia, abrir en el visor), a la izquierda el editor o el panel Diseño (selector Código / Diseño), error y vista previa; en una ventana estrecha, pestañas Código / Diseño / Vista previa. Guarda el código en `localStorage` (`create-pdf-code`), su archivo (`create-pdf-file`) y la última vista (`create-pdf-view`) |
+| `Create.svelte` | La pestaña: barra (selector Código / Diseño, menú Archivo, plantillas, insertar imagen, referencia, abrir en el visor); en Código, el editor y la vista previa con un separador entre ellos; en Diseño, el panel (que lleva la vista previa en medio). En una ventana estrecha, pestañas Código / Diseño / Vista previa. Guarda el código en `localStorage` (`create-pdf-code`), su archivo (`create-pdf-file`) y la última vista (`create-pdf-view`). Si cambia mucho el ancho de la vista previa, redibuja las páginas |
 | `editor.ts` | CodeMirror 6: números de línea, plegado, deshacer, buscar (`Ctrl+F`), llaves automáticas, sugerencias de las propiedades de pdfmake (con su explicación, del catálogo `t.create.keys`) y la marca del error. Las imágenes incrustadas (`data:image/…`) se ven como una etiqueta y el cursor las salta enteras |
 | `json5.ts` | El lenguaje JSON5 para CodeMirror: un tokenizador (`StreamLanguage`) que colorea claves, textos, números y comentarios, sangra según las llaves abiertas y pliega cada `{` o `[`. El modo de JavaScript no sirve: toma el `{` del principio por un bloque y colorea mal las claves |
 | `definition.ts` | Del código a la definición de pdfmake (`parseDefinition`): el error de sintaxis con línea y columna, una lista o un texto sueltos como contenido, las marcas de página y el rechazo de direcciones de internet. Sin dependencias de la ventana: lo prueba `tests/test_create_pdf.py` con Node |
@@ -42,7 +42,8 @@ editor (CodeMirror)  ──400 ms sin escribir──▶  Builder  ──▶  bui
 | `builder.ts` | Pide el PDF al worker. Solo vale el último pedido; si uno tarda más de 30 s, para el worker y empieza otro |
 | `preview.ts` | Dibuja las primeras 30 páginas con el motor PDFium de la app (`lib/engine.ts`, el mismo del visor) como imágenes WebP |
 | `templates.ts` | El documento en blanco (`blank`) y las plantillas (primeros pasos, carta, factura, informe con índice), escritas como JSON5 legible (`toJson5`). Sus textos están en el catálogo de cada idioma (`t.create.templates`) |
-| `Design.svelte` | El panel Diseño: la estructura (página y bloques), Añadir / Subir / Bajar / Duplicar / Eliminar y las propiedades del elegido. Ver «El panel Diseño» |
+| `Design.svelte` | El panel Diseño: la estructura (página y bloques), Añadir / Subir / Bajar / Duplicar / Eliminar, la vista previa en medio y las propiedades del elegido, en secciones plegables (`Section.svelte`). Ver «El panel Diseño» |
+| `Splitter.svelte`, `layout.ts` | Los separadores que cambian el tamaño de los paneles (ratón, flechas del teclado; doble clic vuelve al de siempre) y lo que se recuerda: los tamaños (`create-pdf-sizes`) y las secciones plegadas (`create-pdf-sections`) |
 | `source.ts` | Un lector de JSON5 propio que guarda la posición de cada valor en el texto (`parseSource`), y `toJson5` para escribir valores |
 | `edits.ts` | Las ediciones pequeñas del código: poner o quitar una clave, insertar, quitar o cambiar de sitio un elemento de una lista. Devuelven los trozos que cambian (`Change`) |
 | `blocks.ts` | El documento como bloques (`readDesign`: tipo de cada bloque, los de dentro de columnas y grupos, el bloque del cursor) y las operaciones del panel sobre ellos (celdas, filas, columnas, elementos de lista, bloques nuevos) |
@@ -72,6 +73,18 @@ Menú **Archivo**: nuevo documento en blanco, abrir código, guardar código (`C
 ## El panel Diseño
 
 El código sigue siendo el documento: el panel lo lee y lo cambia, nunca guarda nada aparte.
+
+- **Distribución:**
+  - ventana ancha (desde 1100 px): estructura | vista previa | propiedades, de 260 y 340 px por
+    defecto; los separadores las cambian y la vista previa nunca baja de 280 px;
+  - mediana (840–1099 px): la estructura encima de las propiedades a la izquierda (separador para
+    el alto) y la vista previa a la derecha;
+  - estrecha: pestañas; en Diseño, la estructura y, al tocar o añadir un bloque, sus propiedades a
+    toda la pantalla, con «‹ Estructura» para volver.
+
+  Las propiedades van en secciones plegables (Contenido, Apariencia, Espaciado; en la página,
+  Documento, Hoja, Texto por defecto y Encabezado y pie). Empiezan abiertas; las plegadas se
+  recuerdan para todos los bloques.
 
 - **Leer:** `source.ts` lee el código con posiciones (la librería json5 no las da) y `blocks.ts`
   saca la página (las claves del objeto principal) y los bloques de `content`, con los de dentro de
@@ -133,7 +146,8 @@ Nada de esto se carga al arrancar: solo al abrir la pestaña.
 - Recorridos e2e con Playwright, fuera de pytest y sin añadirlo como dependencia
   ([tests/e2e](../../tests/e2e/README.md)):
   - `crear_pdf_web.py`: el editor, los errores, las plantillas, las imágenes, el visor y el móvil;
-  - `crear_pdf_diseno_web.py`: el panel Diseño;
+  - `crear_pdf_diseno_web.py`: el panel Diseño y su distribución en los tres anchos (separadores,
+    teclado, doble clic, tamaños y secciones recordados, móvil con lista y detalle);
   - `crear_pdf_usuario_web.py`: como una persona: un documento desde cero con cada control del
     panel, el PDF leído con PDFium (texto, metadatos, tamaño, fuente), las plantillas, abrir y
     guardar el código y el aviso de almacenamiento lleno;

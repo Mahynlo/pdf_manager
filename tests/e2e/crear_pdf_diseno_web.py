@@ -179,6 +179,79 @@ with sync_playwright() as p:
     check("recuerda la vista Diseño", page.locator(".design").is_visible())
     ctx.close()
 
+    # Distribución en una ventana ancha: estructura | vista previa | propiedades, con separadores.
+    ctx, page = new_page(b, width=1440, height=900)
+    page.goto(URL + "/crear")
+    page.locator(".create .cm-editor").wait_for(timeout=120_000)
+    view(page, "Diseño")
+    pick(page, 1)
+
+    def box(selector):
+        return page.locator(selector).bounding_box()
+
+    s, v, pr = box(".design__structure"), box(".design .create__preview"), box(".design__props")
+    check("ancha: estructura, vista previa y propiedades en columnas", s["x"] < v["x"] < pr["x"] and abs(s["y"] - pr["y"]) < 2, (s, v, pr))
+    check("ancha: anchos de siempre", abs(s["width"] - 260) < 2 and abs(pr["width"] - 340) < 2, (s["width"], pr["width"]))
+
+    def drag(selector, dx=0, dy=0):
+        b0 = box(selector)
+        x, y = b0["x"] + b0["width"] / 2, b0["y"] + b0["height"] / 2
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + dx, y + dy, steps=6)
+        page.mouse.up()
+        page.wait_for_timeout(100)
+
+    drag(".design__split--structure", dx=60)
+    drag(".design__split--props", dx=-80)
+    check("ancha: arrastrar cambia los anchos", abs(box(".design__structure")["width"] - 320) < 3 and abs(box(".design__props")["width"] - 420) < 3,
+          (box(".design__structure")["width"], box(".design__props")["width"]))
+    drag(".design__split--props", dx=-2000)
+    check("ancha: la vista previa nunca baja de 280 px", box(".design .create__preview")["width"] >= 279, box(".design .create__preview"))
+    drag(".design__split--props", dx=2000)
+    check("ancha: las propiedades no bajan de 240 px", abs(box(".design__props")["width"] - 240) < 2, box(".design__props")["width"])
+    page.locator(".design__split--structure").focus()
+    page.keyboard.press("ArrowLeft")
+    check("ancha: el separador se mueve con el teclado", abs(box(".design__structure")["width"] - 304) < 3, box(".design__structure")["width"])
+    page.locator(".design__section-title", has_text="Espaciado").click()
+    check("ancha: una sección se pliega", not page.locator(".design__props .field", has_text="Márgenes").is_visible())
+    page.wait_for_timeout(500)
+    page.reload()
+    page.locator(".create .design").wait_for(timeout=60_000)
+    pick(page, 2)
+    check("ancha: recuerda los anchos al volver", abs(box(".design__structure")["width"] - 304) < 3 and abs(box(".design__props")["width"] - 240) < 3,
+          (box(".design__structure")["width"], box(".design__props")["width"]))
+    check("ancha: recuerda la sección plegada, en otro bloque", not page.locator(".design__props .field", has_text="Márgenes").is_visible()
+          and page.locator(".design__props textarea").is_visible())
+    page.locator(".design__section-title", has_text="Espaciado").click()
+    page.locator(".design__split--structure").dblclick()
+    page.locator(".design__split--props").dblclick()
+    check("ancha: doble clic vuelve al ancho de siempre", abs(box(".design__structure")["width"] - 260) < 2 and abs(box(".design__props")["width"] - 340) < 2)
+    page.screenshot(path=OUT / "diseno-ancha.png")
+    view(page, "Código")
+    code_box = box(".create__code")
+    drag(".create__split", dx=-150)
+    check("código: el separador cambia el ancho del código", abs(box(".create__code")["width"] - (code_box["width"] - 150)) < 3, box(".create__code"))
+    page.wait_for_timeout(800)
+    width = page.evaluate("document.querySelector('.create__page').naturalWidth")
+    check("código: la vista previa se redibuja al ancho nuevo", width > box(".create__pages")["width"] - 60, (width, box(".create__pages")))
+    page.locator(".create__split").dblclick()
+    ctx.close()
+
+    # Ventana mediana: estructura encima de las propiedades, la vista previa a la derecha.
+    ctx, page = new_page(b, width=1000, height=760)
+    page.goto(URL + "/crear")
+    page.locator(".create .cm-editor").wait_for(timeout=120_000)
+    view(page, "Diseño")
+    pick(page, 1)
+    s, v, pr = box(".design__structure"), box(".design .create__preview"), box(".design__props")
+    check("mediana: estructura encima de las propiedades", abs(s["x"] - pr["x"]) < 2 and s["y"] < pr["y"] and v["x"] > s["x"] + s["width"], (s, v, pr))
+    height = s["height"]
+    drag(".design__split--tree", dy=100)
+    check("mediana: el separador cambia el alto de la estructura", abs(box(".design__structure")["height"] - (height + 100)) < 3, box(".design__structure"))
+    page.locator(".design__split--tree").dblclick()
+    ctx.close()
+
     # Móvil, en inglés: tres pestañas y sin desborde.
     ctx, page = new_page(b, locale="en-US", width=390, height=800)
     page.goto(URL + "/crear")
@@ -188,13 +261,25 @@ with sync_playwright() as p:
     page.locator(".create__tab", has_text="Design").click()
     page.wait_for_timeout(300)
     check("móvil: panel en inglés", page.locator(".design__item").first.inner_text().strip() == "Page and document")
+    check("móvil: primero la estructura, sin propiedades", page.locator(".design__structure").is_visible() and not page.locator(".design__props").is_visible())
     pick(page, 1)
+    check("móvil: tocar un bloque abre sus propiedades a toda la pantalla",
+          page.locator(".design__props").is_visible() and not page.locator(".design__structure").is_visible())
     over = page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
     check("móvil: sin desborde horizontal", over <= 0, over)
     page.screenshot(path=OUT / "diseno-movil.png")
+    page.locator(".design__back", has_text="Structure").click()
+    check("móvil: «‹ Structure» vuelve a la lista, con el bloque elegido",
+          page.locator(".design__structure").is_visible() and page.locator(".design__item.is-selected").count() == 1)
+    page.locator(".design__tools button", has_text="Add").click()
+    page.locator(".menu__item", has_text="Paragraph").click()
+    page.wait_for_timeout(300)
+    check("móvil: un bloque nuevo abre sus propiedades", page.locator(".design__props textarea").is_visible())
+    check("móvil: sin separadores", page.locator(".splitter").evaluate_all("els => els.every(e => !e.offsetWidth)"))
     page.locator(".create__tab", has_text="Preview").click()
     page.wait_for_timeout(300)
-    check("móvil: vista previa", page.locator(".create__preview").is_visible() and not page.locator(".design").is_visible())
+    check("móvil: vista previa", page.locator(".create__preview").is_visible() and not page.locator(".design__structure").is_visible()
+          and not page.locator(".design__props").is_visible())
     ctx.close()
     b.close()
 

@@ -1,11 +1,12 @@
-/* Herramienta Crear PDF (tools/create/Create.svelte): editor de código y vista previa. */
+/* Herramienta Crear PDF (tools/create/Create.svelte): editor de código o panel Diseño, y vista previa. */
 .create {
   height: 100%;
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 12px;
   padding: 18px 20px;
 }
+.create > * { flex: none; }
 .create__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .create__bar > .spacer { flex: 1; }
 .create__bar > a.btn { color: inherit; text-decoration: none; }
@@ -14,12 +15,15 @@
 .create__file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .create__tabs { display: none; }
 
+/* Vista Código: código | separador | vista previa (--create-code: el ancho arrastrado). */
 .create__body {
+  flex: 1 1 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, var(--create-code, 52%)) 10px minmax(280px, 1fr);
   min-height: 0;
 }
+.create[data-left='design'] .create__body { display: flex; }
+.create[data-left='design'] .create__code { display: none; }
 .create__code, .create__preview { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 
 /* ── Editor (CodeMirror) ─────────────────────────────────────────────────── */
@@ -79,6 +83,7 @@
   font-size: 13px;
 }
 .create__problem-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.create > .create__problem { border: 1px solid var(--border-light); border-radius: var(--radius); } /* Diseño: debajo de las columnas */
 
 /* ── Vista previa ────────────────────────────────────────────────────────── */
 .create__preview-head {
@@ -108,20 +113,47 @@
 .create__page { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 4px var(--shadow), 0 0 0 1px var(--border-light); transition: opacity var(--speed); }
 .create__empty { margin: auto; color: var(--text-muted); text-align: center; }
 
-/* ── Código | Diseño ─────────────────────────────────────────────────────── */
-.create__views { flex: none; align-self: flex-start; margin: 8px 10px; }
-.create__views .segmented__item { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; }
-.create[data-left='design'] .create__editor { display: none; }
+/* ── Separadores (Splitter.svelte) ───────────────────────────────────────── */
+.splitter { position: relative; min-width: 0; min-height: 0; cursor: col-resize; touch-action: none; }
+.splitter::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 32px;
+  border-radius: 2px;
+  background: var(--border);
+  transform: translate(-50%, -50%);
+  transition: background var(--speed), height var(--speed), width var(--speed);
+}
+.splitter:hover::after, .splitter:focus-visible::after, .splitter.is-dragging::after { height: calc(100% - 12px); background: var(--accent); }
+.splitter:focus-visible { outline: none; }
+.splitter--rows { cursor: row-resize; }
+.splitter--rows::after { width: 32px; height: 3px; }
+.splitter--rows:hover::after, .splitter--rows:focus-visible::after, .splitter--rows.is-dragging::after { width: calc(100% - 12px); height: 3px; }
 
-/* ── Panel Diseño (Design.svelte) ────────────────────────────────────────── */
+/* ── Código | Diseño (en la barra) ───────────────────────────────────────── */
+.create__views { flex: none; }
+.create__views .segmented__item { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; }
+
+/* ── Panel Diseño (Design.svelte): estructura | vista previa | propiedades ── */
 .design {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(140px, 38%) minmax(0, 1fr);
-  border-top: 1px solid var(--border-light);
+  grid-template-columns: minmax(160px, var(--design-structure, 260px)) 10px minmax(280px, 1fr) 10px minmax(240px, var(--design-props, 340px));
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'structure split-a preview split-b props';
 }
+.design__structure { grid-area: structure; }
+.design > .create__preview { grid-area: preview; }
+.design__props { grid-area: props; }
+.design__split--structure { grid-area: split-a; }
+.design__split--props { grid-area: split-b; }
+.design__split--side, .design__split--tree, .design__back { display: none; }
+
 .design__message {
   margin: auto;
   max-width: 340px;
@@ -134,7 +166,7 @@
   text-align: center;
 }
 .design__message p { margin: 0; }
-.design__structure { display: flex; flex-direction: column; min-height: 0; border-bottom: 1px solid var(--border-light); }
+.design__structure { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .design__tools { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--border-light); }
 .design__tools > .spacer { flex: 1; }
 .design__list { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 4px 0; list-style: none; }
@@ -160,15 +192,46 @@
 .design__item-kind { flex: none; font-weight: 600; white-space: nowrap; }
 .design__item-text { flex: 1; min-width: 0; overflow: hidden; color: var(--text-secondary); white-space: nowrap; text-overflow: ellipsis; }
 
-.design__props { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px 14px 18px; }
-.design__title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; }
+.design__props { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 18px; }
+.design__title { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 14px; }
 .design__to-code { margin-left: auto; font-weight: 400; }
 .design__props .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 12.5px; color: var(--text-secondary); }
 .design__props .field > span:first-child { font-weight: 600; }
 .design__props .check { font-size: 13px; color: var(--text-primary); }
-.design__props > .btn { align-self: flex-start; }
+.design__props > .btn, .design__section-body > .btn { align-self: flex-start; }
+
+/* Secciones plegables (Section.svelte). */
+.design__section { border-top: 1px solid var(--border-light); }
+.design__section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.design__section-title::-webkit-details-marker { display: none; }
+.design__section-title::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 2px 0 3px;
+  border-right: 1.5px solid var(--text-muted);
+  border-bottom: 1.5px solid var(--text-muted);
+  transform: rotate(-45deg);
+  transition: transform var(--speed);
+}
+.design__section[open] > .design__section-title::before { transform: rotate(45deg); }
+.design__section-title:hover { color: var(--accent); }
+.design__section-body { display: flex; flex-direction: column; gap: 12px; padding: 2px 0 14px; }
+
 .design__text { min-height: 72px; resize: vertical; font: inherit; font-size: 13px; line-height: 1.45; padding: 6px 8px; }
-.design__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+.design__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; align-items: end; }
 .design__checks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .design__margin { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .design__margin label { display: flex; flex-direction: column; gap: 2px; text-align: center; }
@@ -183,9 +246,21 @@
 .design__table td { padding: 2px; }
 .design__table .input { min-width: 90px; }
 
+/* ── Ventana mediana: estructura encima de las propiedades, la vista previa a la derecha ── */
+@media (min-width: 840px) and (max-width: 1099.98px) {
+  .design {
+    grid-template-columns: minmax(260px, var(--design-side, 44%)) 10px minmax(280px, 1fr);
+    grid-template-rows: minmax(96px, var(--design-tree, 38%)) 10px minmax(0, 1fr);
+    grid-template-areas: 'structure split-a preview' 'tree split-a preview' 'props split-a preview';
+  }
+  .design__split--structure, .design__split--props { display: none; }
+  .design__split--side { display: block; grid-area: split-a; }
+  .design__split--tree { display: block; grid-area: tree; }
+}
+
 /* ── Ventana estrecha: código, diseño y vista previa en pestañas ──────────── */
 @media (max-width: 839.98px) {
-  .create { grid-template-rows: auto auto auto minmax(0, 1fr); padding: 12px; gap: 10px; }
+  .create { padding: 12px; gap: 10px; }
   .create__tabs { display: flex; gap: 4px; padding: 3px; border-radius: var(--radius); background: var(--bg-subtle); }
   .create__tab {
     flex: 1;
@@ -204,9 +279,16 @@
   }
   .create__tab.is-active { background: var(--bg-card); color: var(--accent); box-shadow: 0 1px 3px var(--shadow); }
   .create__body { grid-template-columns: minmax(0, 1fr); }
+  .create__split, .design__split { display: none !important; }
   .create[data-pane='left'] .create__preview, .create[data-pane='preview'] .create__code { display: none; }
   .create .create__views { display: none; }
-  .design { border-top: 0; }
   .create__bar > .spacer { display: none; }
   .create__bar > .btn--primary { flex: 1 1 100%; }
+
+  /* Diseño: la estructura y, al tocar un bloque, sus propiedades a toda la pantalla. */
+  .design { display: flex; flex-direction: column; }
+  .design > * { flex: 1; min-height: 0; }
+  .design[data-detail='false'] .design__props, .design[data-detail='true'] .design__structure { display: none; }
+  .create[data-pane='preview'] .design__structure, .create[data-pane='preview'] .design__props { display: none; }
+  .design__props > .design__back { display: inline-flex; align-self: flex-start; margin: -4px 0 0 -6px; }
 }
