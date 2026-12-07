@@ -11,6 +11,9 @@ uv run python -m app.main --debug    # con herramientas de desarrollo (F12)
 uv run pytest tests/test_app_backend.py tests/test_web_architecture.py
 ```
 
+Las pruebas e2e (recorridos con Playwright en Edge, fuera de `pytest` y sin añadir Playwright como
+dependencia) están en [tests/e2e](../../tests/e2e/README.md).
+
 ## Documentos
 
 | Documento | Contenido |

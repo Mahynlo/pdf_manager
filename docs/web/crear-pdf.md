@@ -100,6 +100,16 @@ Nada de esto se carga al arrancar: solo al abrir la pestaña.
 `pdfmake`, `json5` y los paquetes de CodeMirror (`@codemirror/*`, `@lezer/highlight`), todos MIT, en
 `app/ui/package.json`. Las licencias están en Configuración → Acerca de (`tools/settings/licenses.ts`).
 
+## Pruebas
+
+- `tests/test_create_pdf.py` y `tests/test_create_design.py` (pytest, con Node): la definición, el
+  lector de JSON5 con posiciones, las ediciones del panel y los bloques.
+- Recorridos e2e con Playwright, fuera de pytest y sin añadirlo como dependencia
+  ([tests/e2e](../../tests/e2e/README.md)):
+  - `crear_pdf_web.py`: el editor, los errores, las plantillas, las imágenes, el visor y el móvil;
+  - `crear_pdf_diseno_web.py`: el panel Diseño;
+  - `crear_pdf_escritorio.py`: WebView2 con la CSP real, sobre la app aislada.
+
 ## Pendiente
 
 - Guardar y abrir el código como archivo (`.json5`), además de recordarlo en el equipo.
