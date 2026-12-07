@@ -10,6 +10,7 @@ import Splash from './shell/Splash.svelte';
 import { language, rememberLanguage, systemLanguage, t } from '$texts';
 // Estilos globales (tokens.css: colores del tema; el resto, por área de la app).
 import './styles/tokens.css';
+import './styles/cursors.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/shell.css';

@@ -113,10 +113,10 @@
   display: flex;
   overflow: auto;
   background: var(--bg-canvas);
-  cursor: grab;
+  cursor: var(--cursor-grab);
   outline: none;
 }
-.pdf-canvas.is-panning { cursor: grabbing; user-select: none; }
+.pdf-canvas.is-panning { cursor: var(--cursor-grabbing); user-select: none; }
 .pdf-canvas.is-night { background: #121212; }
 /* Contenido de EmbedPDF (PdfPages.svelte). margin: auto lo centra cuando es más pequeño
    que la vista sin impedir el scroll. */
@@ -367,7 +367,7 @@
 .pdf-canvas[data-tool="text"], .pdf-canvas[data-tool="callout"], .pdf-canvas[data-tool="note"],
 .pdf-canvas[data-tool="area-ocr"], .pdf-canvas[data-tool="redact"],
 .pdf-canvas[data-tool^="form-"] { cursor: crosshair; }
-.pdf-canvas[data-tool="image"], .pdf-canvas[data-tool="place-text"] { cursor: copy; }
+.pdf-canvas[data-tool="image"], .pdf-canvas[data-tool="place"], .pdf-canvas[data-tool="place-text"] { cursor: var(--cursor-copy); }
 .pdf-canvas[data-tool="pointer"] { cursor: default; }
 /* Encima de la página (y de sus anotaciones): las marcas. */
 .pdf-page__marks { position: absolute; inset: 0; z-index: 2; pointer-events: none; }

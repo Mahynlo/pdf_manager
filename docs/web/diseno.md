@@ -45,6 +45,23 @@ En [`styles/base.css`](../../app/ui/src/styles/base.css):
   `--radius-lg` 12 px (tarjetas, iconos), `--radius-xl` 16 px (zonas grandes como «Abrir un documento»).
 * **Sombras:** `--shadow-1` en reposo, `--shadow-2` al pasar por encima y en menús y diálogos.
 
+## Cursores
+
+* **Los del sistema** (`default`, `pointer`, `text`, `crosshair`, `move`, `*-resize` de bordes,
+  `not-allowed`, `wait`) se usan tal cual: Windows los dibuja con el esquema y el tamaño de puntero
+  que eligió la persona.
+* **Los demás** van con los nuestros, de
+  [`styles/cursors.css`](../../app/ui/src/styles/cursors.css): `var(--cursor-grab)`,
+  `--cursor-grabbing`, `--cursor-copy`, `--cursor-zoom-in`, `--cursor-zoom-out`,
+  `--cursor-col-resize` y `--cursor-row-resize`. Windows no trae esos cursores, y WebView2/Chromium
+  dibuja los suyos, blancos y con un borde finísimo: sobre una página blanca se pierden. Los
+  nuestros son SVG de 24 px al estilo de Windows (blancos con borde negro marcado), con la palabra
+  de siempre como respaldo. Un cursor nuevo de esa lista se añade allí, no con la palabra suelta.
+* **Por acción:** botones y enlaces `pointer`; lo deshabilitado `default`; texto que se puede
+  copiar `auto`; en el visor, la mano (arrastrar la página), `text` (seleccionar y marcar texto),
+  `crosshair` (dibujar formas, campos, OCR, censura), `--cursor-copy` (colocar imagen, sello,
+  firma o sello de texto) y la flecha (herramienta Puntero).
+
 ## Inicio
 
 [`shell/Home.svelte`](../../app/ui/src/shell/Home.svelte) y el bloque «Inicio» de

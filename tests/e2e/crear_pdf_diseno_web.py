@@ -202,6 +202,15 @@ with sync_playwright() as p:
         page.mouse.up()
         page.wait_for_timeout(100)
 
+    # El cursor de los separadores es el nuestro (cursors.css), no el blanco de Chromium, y la CSP lo deja cargar.
+    cursor = page.locator(".design__split--structure").evaluate("""async el => {
+      const c = getComputedStyle(el).cursor;
+      const url = c.match(/url\\("(.*?)"\\)/s)?.[1];
+      const width = await new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = url; });
+      return { own: c.startsWith('url(') && c.trim().endsWith('col-resize'), width };
+    }""")
+    check("ancha: el separador usa el cursor propio", cursor["own"] and cursor["width"] == 24, cursor)
+
     drag(".design__split--structure", dx=60)
     drag(".design__split--props", dx=-80)
     check("ancha: arrastrar cambia los anchos", abs(box(".design__structure")["width"] - 320) < 3 and abs(box(".design__props")["width"] - 420) < 3,
