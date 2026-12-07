@@ -228,3 +228,32 @@ def test_documents_without_a_list_are_wrapped(code, wrapped):
 def test_margins():
     assert _run("return [B.marginOf(5), B.marginOf([1, 2]), B.marginOf([1, 2, 3, 4]), B.marginOf('x')];") == [
         [5, 5, 5, 5], [1, 2, 1, 2], [1, 2, 3, 4], None]
+
+
+# ── Números de los campos del panel ─────────────────────────────────────────
+
+@pytest.mark.parametrize(("text", "negative", "expected"), [
+    ("12", False, 12),
+    ("12,5", False, 12.5),  # en español, con coma: antes el campo de número del navegador daba 125
+    ("12.5", False, 12.5),
+    (" 0,75 ", False, 0.75),
+    (",5", False, 0.5),
+    ("7,", False, 7),
+    ("", False, "vacío"),
+    ("   ", False, "vacío"),
+    ("abc", False, None),
+    ("12abc", False, None),
+    ("1.000,5", False, None),  # separador de miles: ambiguo, mejor no adivinar
+    ("1e3", False, None),
+    ("-5", False, None),
+    ("-5", True, -5),
+    ("-2,5", True, -2.5),
+])
+def test_parse_number(text, negative, expected):
+    got = _run(f"const v = B.parseNumber({json.dumps(text)}, {json.dumps(negative)}); return v === undefined ? 'vacío' : v;")
+    assert got == expected
+
+
+def test_format_number_uses_the_language_decimal():
+    assert _run("return [B.formatNumber(12.5, ','), B.formatNumber(12.5, '.'), B.formatNumber(3, ','),"
+                " B.formatNumber(undefined, ','), B.formatNumber('x', ',')];") == ["12,5", "12.5", "3", "", ""]

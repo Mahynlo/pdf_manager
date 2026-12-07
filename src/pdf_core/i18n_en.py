@@ -23,6 +23,8 @@ MESSAGES: dict[str, str] = {
     "Imágenes ({})": "Images ({})",
     "Archivos de Texto (*.txt)": "Text files (*.txt)",
     "Datos JSON (*.json)": "JSON data (*.json)",
+    "Código de pdfmake (*.json5)": "pdfmake code (*.json5)",
+    "Código de pdfmake (*.json5;*.json)": "pdfmake code (*.json5;*.json)",
     # ── Documentos y visor ───────────────────────────────────────────────────
     "No se encontró el archivo: {}": "File not found: {}",
     "No es una imagen: {}": "Not an image: {}",
@@ -51,6 +53,9 @@ MESSAGES: dict[str, str] = {
     "No se pudieron extraer las imágenes: {}": "Couldn't extract the images: {}",
     "No se puede escribir ahí la imagen.": "The image can't be written there.",
     "No se pudo guardar {}: {}": "Couldn't save {}: {}",
+    "El código no es válido.": "The code isn't valid.",
+    "{} es demasiado grande para abrirlo aquí.": "{} is too big to open here.",
+    "{} no es un archivo de texto (UTF-8).": "{} isn't a text file (UTF-8).",
     "El documento ya no está abierto.": "The document is no longer open.",
     "El texto de las páginas no llegó completo": "The text of the pages didn't arrive complete",
     "No se pudo mover la página": "Couldn't move the page",

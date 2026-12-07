@@ -62,6 +62,7 @@ const TYPES: Record<string, PickerType> = {
   pdf: { description: t.common.fileTypes.pdf, accept: { 'application/pdf': ['.pdf'] } },
   txt: { description: t.common.fileTypes.txt, accept: { 'text/plain': ['.txt'] } },
   json: { description: t.common.fileTypes.json, accept: { 'application/json': ['.json'] } },
+  json5: { description: t.common.fileTypes.json5, accept: { 'text/plain': ['.json5'] } },
   // Las que dibuja la ventana: el diálogo «Imágenes a PDF» (documents.py IMAGE_SUFFIXES)
   images: {
     description: t.common.fileTypes.images,
@@ -214,6 +215,31 @@ export async function pickPdfs(multiple: boolean, images = false): Promise<strin
     input.multiple = multiple;
   });
   return chosen.map((file) => adopt(file));
+}
+
+/**
+ * Elige el código de «Crear PDF» (.json5 o .json): su ruta, o ninguna. No va a los recientes de
+ * Inicio (`adopt` los recuerda): solo se guarda el permiso para volver a escribirlo en esta visita.
+ */
+export async function pickCode(): Promise<string[]> {
+  await restored;
+  if (window.showOpenFilePicker) {
+    try {
+      const [handle] = await window.showOpenFilePicker({ multiple: false, types: [{ description: TYPES.json5.description, accept: { 'text/plain': ['.json5', '.json'] } }] });
+      const path = `${newFolder()}/${handle.name}`;
+      files.set(path, { handle });
+      return [path];
+    } catch (err) {
+      if (cancelled(err)) return [];
+    }
+  }
+  const [file] = await chooseFiles((input) => {
+    input.accept = '.json5,.json';
+  });
+  if (!file) return [];
+  const path = `${newFolder()}/${file.name}`;
+  files.set(path, { content: file });
+  return [path];
 }
 
 /** PDF e imágenes soltados en la ventana: sus rutas. Hay que llamarla durante el evento: luego `dataTransfer` queda vacío. */

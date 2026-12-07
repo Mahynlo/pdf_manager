@@ -34,6 +34,8 @@ _IMAGES = ";".join(f"*{suffix}" for suffix in IMAGE_SUFFIXES)
 DOCUMENT_TYPES = (f"PDF e imágenes (*.pdf;{_IMAGES})", *PDF_TYPES, f"Imágenes ({_IMAGES})")
 TEXT_TYPES = ("Archivos de Texto (*.txt)",)
 JSON_TYPES = ("Datos JSON (*.json)",)
+CODE_TYPES = ("Código de pdfmake (*.json5)",)
+CODE_OPEN_TYPES = ("Código de pdfmake (*.json5;*.json)",)
 _DWMWA_USE_IMMERSIVE_DARK_MODE = 20
 
 
@@ -199,6 +201,10 @@ class WebviewHost:
         result = self.window.create_file_dialog(webview.FileDialog.OPEN, file_types=_localized(PDF_TYPES))
         return result[0] if result else None
 
+    def pick_code(self) -> str | None:
+        result = self.window.create_file_dialog(webview.FileDialog.OPEN, file_types=_localized(CODE_OPEN_TYPES))
+        return result[0] if result else None
+
     def pick_folder(self) -> str | None:
         result = self.window.create_file_dialog(webview.FileDialog.FOLDER)
         return result[0] if result else None
@@ -214,6 +220,9 @@ class WebviewHost:
 
     def save_json(self, suggested_path: str) -> str | None:
         return self._save_dialog(suggested_path, JSON_TYPES)
+
+    def save_code(self, suggested_path: str) -> str | None:
+        return self._save_dialog(suggested_path, CODE_TYPES)
 
     def _save_dialog(self, suggested_path: str, file_types: tuple[str, ...]) -> str | None:
         suggested = Path(suggested_path)

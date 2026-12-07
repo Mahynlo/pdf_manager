@@ -9,6 +9,12 @@ Se abre desde la tarjeta **Crear PDF con código** de Inicio o desde el menú pr
 
 * **A la izquierda, el código o el diseño** (el selector **Código | Diseño**, ver más abajo). El código colorea cada parte, sugiere las propiedades de pdfmake mientras escribes (`Ctrl+Espacio` las muestra) y marca los errores en su línea.
 * **A la derecha, la vista previa.** Se actualiza sola al dejar de escribir. Muestra las primeras 30 páginas.
+* **Archivo:**
+  * **Nuevo documento en blanco:** una página A4 vacía, para empezar desde cero (con el panel **Diseño** no hace falta escribir código).
+  * **Abrir código…:** un archivo `.json5` (o `.json`) guardado antes.
+  * **Guardar código** (`Ctrl+S`): guarda el código como archivo `.json5`, para seguir editándolo otro día o pasárselo a alguien. La primera vez pregunta dónde; después guarda en el mismo archivo. **Guardar código como…** (`Ctrl+Shift+S`) guarda una copia con otro nombre.
+
+  El nombre del archivo aparece en la barra; con un **•** delante, tiene cambios sin guardar en el archivo.
 * **Plantillas:** primeros pasos, carta, factura e informe con índice. Cargar una sustituye el código; `Ctrl+Z` lo recupera.
 * **Insertar imagen:** elige una imagen y se escribe en el código donde está el cursor (con el panel Diseño a la vista, se añade debajo del bloque elegido). En el editor se ve como una etiqueta («🖼 imagen · 34 KB») en vez de su texto, que es muy largo.
 * **Referencia de pdfmake:** abre la documentación de pdfmake en el navegador.
@@ -16,14 +22,16 @@ Se abre desde la tarjeta **Crear PDF con código** de Inicio o desde el menú pr
 
 En el móvil, el código, el diseño y la vista previa van en tres pestañas.
 
-El código se recuerda en este equipo: al volver a abrir la pestaña sigue ahí.
+El código se recuerda en este equipo: al volver a abrir la pestaña sigue ahí. Si es demasiado grande para recordarlo (con muchas imágenes), un aviso pide guardarlo con **Guardar código** para no perderlo.
+
+> **Consejo:** Nuevo, Abrir y las plantillas sustituyen el código; `Ctrl+Z` lo recupera.
 
 ## El panel Diseño
 
 Con **Diseño** el documento se edita sin escribir código. Es el mismo documento: lo que cambias aquí se escribe en el código, y lo que escribes en el código aparece aquí. Puedes pasar de uno a otro cuando quieras.
 
 * **Estructura** (arriba): la página y los bloques del documento, en orden: títulos, párrafos, imágenes, listas, tablas, columnas, saltos de página… Los bloques de dentro de unas columnas o de un grupo van debajo, con sangría.
-* **Añadir:** un título, un párrafo, una imagen, una lista, una tabla, columnas o un salto de página, debajo del bloque elegido.
+* **Añadir:** un título, un párrafo, una imagen, una lista, una tabla, columnas o un salto de página, debajo del bloque elegido. Un salto de página va siempre fuera de las columnas y los grupos (dentro no haría nada).
 * **Subir, Bajar, Duplicar y Eliminar** el bloque elegido.
 * **Propiedades** (abajo), según el bloque:
   * **texto:** el contenido, el estilo, el tamaño, negrita, cursiva, subrayado, color y alineación;
@@ -32,6 +40,8 @@ Con **Diseño** el documento se edita sin escribir código. Es el mismo document
   * **tabla:** las celdas, añadir o quitar filas y columnas, las filas de encabezado y los bordes;
   * en todos: los márgenes y si empieza en una página nueva.
 * **Página y documento:** el título y el autor del PDF, el tamaño del papel, la orientación, los márgenes, la fuente, el tamaño de letra, el encabezado y el pie (con `{page}` y `{pages}` para el número de página).
+
+Los números se escriben con coma o con punto (`12,5` o `12.5`). Si lo escrito no es un número, el campo vuelve a lo que tenía.
 
 Al cambiar de **Código** a **Diseño** queda elegido el bloque donde estaba el cursor; al volver, el bloque elegido aparece seleccionado en el código. **Ctrl+Z** (en el código) deshace también lo hecho en el panel.
 

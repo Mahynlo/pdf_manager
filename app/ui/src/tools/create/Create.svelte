@@ -2,7 +2,9 @@
   «Crear PDF»: el documento se escribe como código de pdfmake (JSON5, editor.ts) y la vista previa
   se rehace al dejar de escribir (builder.ts hace el PDF en un worker; preview.ts dibuja sus páginas
   con el motor PDFium de la app). «Abrir en el visor» lo abre como documento nuevo: allí se guarda.
-  El código se recuerda en este equipo (localStorage) hasta la próxima vez.
+  El código se recuerda en este equipo (localStorage) hasta la próxima vez, y el menú «Archivo» lo
+  abre y lo guarda como archivo .json5 (servicio `create` de Python, con los diálogos del sistema o
+  del navegador). Si no cabe en localStorage, se avisa.
   A la izquierda, el código o el panel Diseño (Design.svelte), que edita el mismo código sin escribirlo:
   al cambiar de uno a otro, el bloque elegido y el cursor se siguen. En una ventana estrecha, código,
   diseño y vista previa van en pestañas. Ver docs/web/crear-pdf.md.
@@ -11,10 +13,11 @@
   import { onDestroy, onMount, tick } from 'svelte';
   import ToolHeader from '$lib/components/ToolHeader.svelte';
   import Icon from '$lib/Icon.svelte';
+  import { call } from '$lib/api.ts';
   import { pickImageFiles } from '$lib/images/pick.ts';
   import { openMenu } from '$lib/menu.svelte.ts';
   import { setStatus, toast } from '$lib/ui.ts';
-  import { t } from '$texts';
+  import { t, tip } from '$texts';
   import { shell } from '../../shell/shell.svelte.ts';
   import type { Tool } from '../../shell/tools.ts';
   import { blockAt, blockAtPosition, readDesign } from './blocks.ts';
@@ -26,11 +29,12 @@
   import { imageCode, imageData, type ImageData } from './image.ts';
   import { MAX_PAGES, releasePages, renderPages } from './preview.ts';
   import { parseSource, type SourceNode } from './source.ts';
-  import { template, TEMPLATE_KEYS } from './templates.ts';
+  import { blank, template, TEMPLATE_KEYS } from './templates.ts';
 
   const T = t.create;
   const DRAFT = 'create-pdf-code';
   const VIEW = 'create-pdf-view'; // código o diseño, la última vez
+  const FILE = 'create-pdf-file'; // el archivo .json5 del código: { name, path, saved }
   const BUILD_DELAY = 400; // ms sin escribir antes de rehacer la vista previa
   const SAVE_DELAY = 1000;
   const DOCS = 'https://pdfmake.github.io/docs/';
@@ -44,7 +48,19 @@
   let designPanel = $state<ReturnType<typeof Design>>();
   const builder = new Builder();
 
-  let code = $state.raw(readDraft() ?? template('welcome'));
+  /** El archivo .json5 del código (`path` lo da Python; en el navegador, una ruta de la ventana). */
+  interface CodeFile { name: string; path: string }
+
+  const draft = readDraft() ?? template('welcome');
+  const remembered = readFile();
+  let code = $state.raw(draft);
+  let file = $state.raw<CodeFile | null>(remembered?.file ?? null);
+  /** El código tal como está en el archivo (null: no se sabe, tras cerrar con cambios). */
+  let savedCode: string | null = remembered?.saved ? draft : null;
+  /** El código tiene cambios que no están en su archivo. */
+  let modified = $state(remembered !== null && !remembered.saved);
+  /** Ya se avisó de que el código no cabe en localStorage (hasta que vuelva a caber). */
+  let draftWarned = false;
   /** A la izquierda: el código o el panel Diseño. */
   let left = $state<'code' | 'design'>(readView());
   /** En una ventana estrecha: lo de la izquierda o la vista previa. */
@@ -77,17 +93,45 @@
     }
   }
 
+  function readFile(): { file: CodeFile; saved: boolean } | null {
+    try {
+      const value = JSON.parse(localStorage.getItem(FILE) ?? 'null');
+      if (typeof value?.name !== 'string' || typeof value?.path !== 'string') return null;
+      return { file: { name: value.name, path: value.path }, saved: value.saved === true };
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Recuerda el código y su archivo en este equipo. Si el código no cabe (imágenes muy grandes) se
+   * queda el de antes, y se avisa una vez si no está a salvo en su archivo.
+   */
   function saveDraft(): void {
     clearTimeout(saveTimer);
+    let stored = false;
     try {
       localStorage.setItem(DRAFT, code);
+      stored = true;
     } catch {
-      // Sin almacenamiento, o el código no cabe (imágenes muy grandes): no se recuerda.
+      // sin almacenamiento, o no cabe
+    }
+    try {
+      if (file) localStorage.setItem(FILE, JSON.stringify({ ...file, saved: stored && !modified }));
+      else localStorage.removeItem(FILE);
+    } catch {
+      // sin almacenamiento
+    }
+    if (stored) draftWarned = false;
+    else if (!draftWarned && (!file || modified)) {
+      draftWarned = true;
+      toast(T.draftTooBig, 'warning', 10_000);
     }
   }
 
   function changed(next: string): void {
     code = next;
+    modified = file !== null && next !== savedCode;
     if (left === 'design') source = parseSource(next);
     clearTimeout(buildTimer);
     buildTimer = window.setTimeout(refresh, BUILD_DELAY);
@@ -204,15 +248,69 @@
     }
   }
 
+  /**
+   * Cambia todo el código (una plantilla, el documento en blanco, un archivo abierto); Ctrl+Z lo
+   * deshace. Queda unido a `linked`, o a ningún archivo: «Guardar código» preguntará dónde.
+   */
+  function replaceCode(text: string, linked: CodeFile | null, message: string): void {
+    const next = text.replace(/\r\n?/g, '\n'); // como lo deja el editor: si no, un archivo de Windows siempre tendría cambios
+    file = linked;
+    savedCode = linked ? next : null;
+    editor?.replaceAll(next);
+    modified = false;
+    selected = null;
+    saveDraft();
+    toast(message);
+  }
+
   function showTemplates(anchor: Element): void {
     openMenu(anchor, TEMPLATE_KEYS.map((key) => ({
       label: T.templates[key].name,
-      onSelect: () => {
-        editor?.replaceAll(template(key));
-        selected = null;
-        toast(T.templateLoaded(T.templates[key].name));
-      },
+      onSelect: () => replaceCode(template(key), null, T.templateLoaded(T.templates[key].name)),
     })));
+  }
+
+  function showFileMenu(anchor: Element): void {
+    openMenu(anchor, [
+      { label: T.file.blank, icon: 'file-plus', onSelect: () => replaceCode(blank(), null, T.file.blankDone) },
+      { label: T.file.open, icon: 'folder-open', onSelect: openCode },
+      'separator',
+      { label: tip(T.file.save), icon: 'save', onSelect: () => saveCode(false) },
+      { label: tip(T.file.saveAs), icon: 'save', onSelect: () => saveCode(true) },
+    ]);
+  }
+
+  async function openCode(): Promise<void> {
+    try {
+      const opened = await call<{ path: string; name: string; text: string } | null>('create.open_code');
+      if (opened) replaceCode(opened.text, { name: opened.name, path: opened.path }, T.file.opened(opened.name));
+    } catch (err) {
+      toast((err as Error).message, 'danger');
+    }
+  }
+
+  /** «Guardar código»: en su archivo, o pregunta dónde si no tiene. Con `ask`, «Guardar código como…». */
+  async function saveCode(ask: boolean): Promise<void> {
+    const text = code;
+    const name = file?.name ?? pdf?.title ?? T.untitled;
+    try {
+      const saved = await call<{ path: string; name: string } | null>('create.save_code', text, name, ask ? null : file?.path ?? null);
+      if (!saved) return;
+      file = { name: saved.name, path: saved.path };
+      savedCode = text;
+      modified = code !== text;
+      saveDraft();
+      setStatus(T.file.saved(saved.name));
+    } catch (err) {
+      toast((err as Error).message, 'danger');
+    }
+  }
+
+  /** Ctrl+S y Ctrl+Shift+S guardan el código (el shell da las teclas a la pestaña activa). */
+  export function onKey(ev: KeyboardEvent): boolean {
+    if (!ev.ctrlKey || ev.altKey || ev.key.toLowerCase() !== 's') return false;
+    void saveCode(ev.shiftKey);
+    return true;
   }
 
   async function insertImages(): Promise<void> {
@@ -239,7 +337,7 @@
       return;
     }
     if (!pdf) return;
-    const name = `${pdf.title ?? T.untitled}.pdf`;
+    const name = `${pdf.title ?? file?.name.replace(/\.json5?$/i, '') ?? T.untitled}.pdf`;
     try {
       if (await shell.openCreated(name, pdf.data)) setStatus(T.opened(name));
     } catch (err) {
@@ -273,6 +371,9 @@
   <ToolHeader icon={tool.icon} color={tool.color} title={T.title} subtitle={T.subtitle} />
 
   <div class="create__bar">
+    <button class="btn" type="button" title={T.toolbar.fileTip} onclick={(ev) => showFileMenu(ev.currentTarget)}>
+      <Icon name="folder-open" />{T.toolbar.file}<Icon name="chevron-down" size={14} />
+    </button>
     <button class="btn" type="button" title={T.toolbar.templatesTip} onclick={(ev) => showTemplates(ev.currentTarget)}>
       <Icon name="file-text" />{T.toolbar.templates}<Icon name="chevron-down" size={14} />
     </button>
@@ -283,6 +384,11 @@
       <Icon name="book-open" />{T.toolbar.docs}
     </a>
     <span class="spacer"></span>
+    {#if file}
+      <span class="create__file" title={modified ? `${file.path}\n${T.file.modified}` : file.path}>
+        <Icon name="file-code" size={14} /><span class="create__file-name">{modified ? '• ' : ''}{file.name}</span>
+      </span>
+    {/if}
     <button class="btn btn--primary" type="button" title={T.toolbar.openTip} onclick={openInViewer}>
       <Icon name="eye" />{T.toolbar.open}
     </button>

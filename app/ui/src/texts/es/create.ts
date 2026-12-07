@@ -4,6 +4,8 @@ export default {
   title: 'Crear PDF',
   subtitle: 'Escribe el documento como código de pdfmake y míralo mientras escribes.',
   toolbar: {
+    file: 'Archivo',
+    fileTip: 'Empezar en blanco, abrir o guardar el código del documento (.json5)',
     templates: 'Plantillas',
     templatesTip: 'Empezar con un ejemplo (Ctrl+Z vuelve al código anterior)',
     image: 'Insertar imagen',
@@ -117,6 +119,19 @@ export default {
     timeout: 'El documento tarda demasiado en crearse. Prueba con menos páginas o imágenes más pequeñas.',
     goTo: 'Ir al error',
   },
+  /** Menú «Archivo»: el código del documento como archivo .json5. */
+  file: {
+    blank: 'Nuevo documento en blanco',
+    open: 'Abrir código…',
+    save: { label: 'Guardar código', shortcut: 'Ctrl+S' },
+    saveAs: { label: 'Guardar código como…', shortcut: 'Ctrl+Shift+S' },
+    modified: 'Tiene cambios sin guardar en el archivo',
+    blankDone: 'Documento en blanco. Ctrl+Z vuelve al código anterior.',
+    opened: (name: string) => `Código abierto: ${name}. Ctrl+Z vuelve al código anterior.`,
+    saved: (name: string) => `Código guardado: ${name}`,
+  },
+  /** El código no cabe en el almacenamiento de la ventana (localStorage). */
+  draftTooBig: 'El código es demasiado grande para recordarlo en este equipo: guárdalo con «Archivo → Guardar código» para no perderlo al cerrar.',
   imageFailed: (name: string) => `No se pudo leer la imagen ${name}.`,
   opened: (name: string) => `Abierto en el visor: ${name}`,
   untitled: 'Documento',

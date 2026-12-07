@@ -7,7 +7,7 @@ documento como una definición de [pdfmake](https://pdfmake.github.io/docs/), o 
 [Imágenes a PDF](imagenes-pdf.md)): allí se guarda con «Guardar como».
 
 Todo pasa en la ventana, igual en el escritorio y en el navegador: Python no interviene hasta abrirlo
-en el visor. La guía para el usuario es `src/assets/ayuda/06_CREAR PDF CON CODIGO.md`.
+en el visor, salvo para abrir y guardar el código como archivo (ver «El código como archivo»). La guía para el usuario es `src/assets/ayuda/06_CREAR PDF CON CODIGO.md`.
 
 ## El código: JSON5, nunca JavaScript
 
@@ -34,14 +34,14 @@ editor (CodeMirror)  ──400 ms sin escribir──▶  Builder  ──▶  bui
 
 | Archivo | Qué hace |
 |---|---|
-| `Create.svelte` | La pestaña: barra (plantillas, insertar imagen, referencia, abrir en el visor), a la izquierda el editor o el panel Diseño (selector Código / Diseño), error y vista previa; en una ventana estrecha, pestañas Código / Diseño / Vista previa. Guarda el código en `localStorage` (`create-pdf-code`) y la última vista (`create-pdf-view`) |
+| `Create.svelte` | La pestaña: barra (menú Archivo, plantillas, insertar imagen, referencia, abrir en el visor), a la izquierda el editor o el panel Diseño (selector Código / Diseño), error y vista previa; en una ventana estrecha, pestañas Código / Diseño / Vista previa. Guarda el código en `localStorage` (`create-pdf-code`), su archivo (`create-pdf-file`) y la última vista (`create-pdf-view`) |
 | `editor.ts` | CodeMirror 6: números de línea, plegado, deshacer, buscar (`Ctrl+F`), llaves automáticas, sugerencias de las propiedades de pdfmake (con su explicación, del catálogo `t.create.keys`) y la marca del error. Las imágenes incrustadas (`data:image/…`) se ven como una etiqueta y el cursor las salta enteras |
 | `json5.ts` | El lenguaje JSON5 para CodeMirror: un tokenizador (`StreamLanguage`) que colorea claves, textos, números y comentarios, sangra según las llaves abiertas y pliega cada `{` o `[`. El modo de JavaScript no sirve: toma el `{` del principio por un bloque y colorea mal las claves |
 | `definition.ts` | Del código a la definición de pdfmake (`parseDefinition`): el error de sintaxis con línea y columna, una lista o un texto sueltos como contenido, las marcas de página y el rechazo de direcciones de internet. Sin dependencias de la ventana: lo prueba `tests/test_create_pdf.py` con Node |
 | `build.worker.ts` | pdfmake en un worker: escribir no se traba con un documento largo. Registra las fuentes y prohíbe descargar nada (`setUrlAccessPolicy(() => false)`) |
 | `builder.ts` | Pide el PDF al worker. Solo vale el último pedido; si uno tarda más de 30 s, para el worker y empieza otro |
 | `preview.ts` | Dibuja las primeras 30 páginas con el motor PDFium de la app (`lib/engine.ts`, el mismo del visor) como imágenes WebP |
-| `templates.ts` | Las plantillas (primeros pasos, carta, factura, informe con índice), escritas como JSON5 legible (`toJson5`). Sus textos están en el catálogo de cada idioma (`t.create.templates`) |
+| `templates.ts` | El documento en blanco (`blank`) y las plantillas (primeros pasos, carta, factura, informe con índice), escritas como JSON5 legible (`toJson5`). Sus textos están en el catálogo de cada idioma (`t.create.templates`) |
 | `Design.svelte` | El panel Diseño: la estructura (página y bloques), Añadir / Subir / Bajar / Duplicar / Eliminar y las propiedades del elegido. Ver «El panel Diseño» |
 | `source.ts` | Un lector de JSON5 propio que guarda la posición de cada valor en el texto (`parseSource`), y `toJson5` para escribir valores |
 | `edits.ts` | Las ediciones pequeñas del código: poner o quitar una clave, insertar, quitar o cambiar de sitio un elemento de una lista. Devuelven los trozos que cambian (`Change`) |
@@ -49,6 +49,25 @@ editor (CodeMirror)  ──400 ms sin escribir──▶  Builder  ──▶  bui
 | `image.ts` | «Insertar imagen»: la imagen como `{ image: 'data:…', width }`. pdfmake solo lee PNG y JPEG: las demás se convierten, y las de más de 2000 px se reducen. Un SVG va como `{ svg: '…' }` |
 
 Mientras el código tiene un error, la vista previa se queda con el último PDF correcto, atenuada.
+
+## El código como archivo
+
+Menú **Archivo**: nuevo documento en blanco, abrir código, guardar código (`Ctrl+S`) y guardar como
+(`Ctrl+Shift+S`). El código se guarda como `.json5` en UTF-8.
+
+- **Python** (`app/backend/services/create.py`, servicio `create`): `open_code` y `save_code`, con los
+  diálogos del Host (`pick_code`, `save_code`): los nativos en el escritorio y los de la ventana en
+  el navegador (`pickCode` y `pickSave` en `lib/browser/files.ts`; sin selector de archivos, guardar
+  descarga el archivo).
+- **«Guardar» sin diálogo** solo escribe en un archivo elegido en un diálogo de esta sesión: la
+  ventana no puede pedir escribir en una ruta cualquiera. Tras reiniciar, la primera vez vuelve a
+  preguntar (sugiriendo la carpeta y el nombre de antes).
+- **La marca de cambios** (`•` delante del nombre) compara el código con el guardado. Los finales
+  de línea se igualan a `
+` al abrir, como hace el editor: si no, un archivo de Windows (CRLF)
+  siempre tendría cambios.
+- **El borrador** sigue en `localStorage`. Si no cabe (unos 5 MB, con imágenes grandes), se queda el
+  anterior y se avisa una vez, salvo que el código ya esté guardado en su archivo.
 
 ## El panel Diseño
 
@@ -62,6 +81,12 @@ El código sigue siendo el documento: el panel lo lee y lo cambia, nunca guarda 
   transacción más (`CodeEditor.apply`): solo cambia el trozo de lo editado, los comentarios y el
   formato del resto quedan, y `Ctrl+Z` lo deshace. Un texto suelto (`'Hola'`) que recibe otra
   propiedad pasa a ser `{ text: 'Hola', … }`.
+- **Números:** los campos numéricos son de texto (`inputmode="decimal"`) y aceptan coma o punto
+  (`parseNumber`): el `type="number"` del navegador convertía «12,5» en 125 con el teclado en
+  español. Lo que no es un número no cambia nada.
+- **Bloques nuevos:** van debajo del elegido; un salto de página, fuera de columnas y grupos. Un
+  encabezado o pie nuevo lleva el estilo de las plantillas (centrado y separado del borde: un texto
+  suelto, pdfmake lo pega a la esquina de la hoja); sin texto, se quita.
 - **Seguir al usuario:** al pasar de Código a Diseño se elige el bloque del cursor
   (`blockAtPosition`); al volver, el bloque elegido queda seleccionado en el código.
 - **Cuándo espera:** con un error de sintaxis el panel no muestra nada que editar. Si el contenido no
@@ -103,16 +128,21 @@ Nada de esto se carga al arrancar: solo al abrir la pestaña.
 ## Pruebas
 
 - `tests/test_create_pdf.py` y `tests/test_create_design.py` (pytest, con Node): la definición, el
-  lector de JSON5 con posiciones, las ediciones del panel y los bloques.
+  lector de JSON5 con posiciones, las ediciones del panel, los bloques y los números.
+- `tests/test_create_service.py`: abrir y guardar el código (escritorio y navegador).
 - Recorridos e2e con Playwright, fuera de pytest y sin añadirlo como dependencia
   ([tests/e2e](../../tests/e2e/README.md)):
   - `crear_pdf_web.py`: el editor, los errores, las plantillas, las imágenes, el visor y el móvil;
   - `crear_pdf_diseno_web.py`: el panel Diseño;
+  - `crear_pdf_usuario_web.py`: como una persona: un documento desde cero con cada control del
+    panel, el PDF leído con PDFium (texto, metadatos, tamaño, fuente), las plantillas, abrir y
+    guardar el código y el aviso de almacenamiento lleno;
   - `crear_pdf_escritorio.py`: WebView2 con la CSP real, sobre la app aislada.
 
 ## Pendiente
 
-- Guardar y abrir el código como archivo (`.json5`), además de recordarlo en el equipo.
+- Llevar el código dentro del PDF (un adjunto, `files` de pdfmake) para volver a editarlo sin el
+  `.json5`. Sin decidir.
 - Fuentes propias.
 - JavaScript, aislado (ver arriba).
 - Panel Diseño: elegir un bloque haciendo clic en la vista previa (pdfmake da la posición donde

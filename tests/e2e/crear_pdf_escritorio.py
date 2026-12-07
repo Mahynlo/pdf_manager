@@ -30,11 +30,22 @@ with sync_playwright() as p:
     if page is None:
         raise SystemExit("No hay ventana en el puerto 42011 (¿es la app aislada?)")
     watch(page)
+    page.locator(".tab", has_text="Inicio").first.wait_for(timeout=120_000)
+    page.locator(".tab", has_text="Inicio").first.click()  # por si la app aislada viene de otra prueba
     page.locator(".home-card").first.wait_for(timeout=120_000)
     csp = page.evaluate("document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]')?.content || ''")
     check("CSP sin unsafe-eval", "script-src 'self' 'wasm-unsafe-eval'" in csp, csp[:80])
     page.locator(".home-card", has_text="Crear PDF con código").click()
+    page.locator(".create__views .segmented__item", has_text="Código").click(timeout=60_000)  # recuerda la última vista
     page.locator(".create .cm-editor").wait_for(timeout=60_000)
+    # El servicio «create» está en el escritorio: un código que no es texto se rechaza antes del
+    # diálogo nativo (que no se puede automatizar: se prueba a mano).
+    reply = page.evaluate("() => window.pywebview.api.call('create.save_code', [123, 'x'])")
+    check("servicio create: rechaza sin abrir diálogos", reply.get("ok") is False and reply["error"]["code"] == "bad_code", reply)
+    page.locator(".create__bar button", has_text="Archivo").click()
+    labels = [x.strip() for x in page.locator(".menu__item").all_inner_texts()]
+    check("menú Archivo", labels == ["Nuevo documento en blanco", "Abrir código…", "Guardar código (Ctrl+S)", "Guardar código como… (Ctrl+Shift+S)"], labels)
+    page.keyboard.press("Escape")
     page.wait_for_function("() => document.querySelectorAll('.create__page').length >= 1", timeout=60_000)
     check("vista previa en el escritorio", page.locator(".create__page").count() >= 1)
     page.get_by_role("button", name="Plantillas").click()

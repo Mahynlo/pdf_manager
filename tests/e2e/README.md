@@ -28,6 +28,7 @@ Después, desde la raíz del repo:
 ```powershell
 uv run --with playwright python tests/e2e/crear_pdf_web.py
 uv run --with playwright python tests/e2e/crear_pdf_diseno_web.py
+uv run --with playwright python tests/e2e/crear_pdf_usuario_web.py
 ```
 
 Opciones de los dos scripts:
@@ -42,6 +43,7 @@ puede rellenar.
 | Script | Qué recorre |
 |---|---|
 | `crear_pdf_web.py` | «Crear PDF» con código: colores del editor, errores con línea y columna, imágenes de internet rechazadas, fuentes, sugerencias, plantillas, insertar imagen, abrir en el visor, recordar el código y el móvil en inglés |
+| `crear_pdf_usuario_web.py` | Como una persona: un documento en blanco hecho solo con el panel Diseño tocando cada control, el PDF guardado desde el visor y leído con PDFium (texto, metadatos, tamaño de página, fuente, encabezado), cada plantilla editada, abrir y guardar el código (Ctrl+S, la marca de cambios, recargar, un archivo que no es texto) y el aviso de almacenamiento lleno |
 | `crear_pdf_diseno_web.py` | El panel Diseño: estructura, editar textos (solo cambia ese trozo del código), negrita y color, añadir, mover, duplicar y eliminar bloques, lista, tabla, página, imagen, `Ctrl+Z`, el seguimiento entre cursor y bloque, comentarios intactos, error de sintaxis, «Convertir» y el móvil |
 
 ## Escritorio
@@ -61,8 +63,9 @@ uv run --with playwright python tests/e2e/crear_pdf_escritorio.py
 
 Al terminar, cierra la ventana aislada.
 
-`crear_pdf_escritorio.py` comprueba tres cosas en WebView2, con la CSP real:
+`crear_pdf_escritorio.py` comprueba en WebView2, con la CSP real:
 
+- el servicio `create` de Python está conectado (sin abrir sus diálogos nativos) y el menú Archivo;
 - la plantilla del informe sale en 4 páginas;
 - un cambio de título hecho en el panel Diseño llega al código;
 - el PDF se abre en el visor.

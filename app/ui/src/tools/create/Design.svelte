@@ -12,10 +12,10 @@
 <script lang="ts">
   import Icon from '$lib/Icon.svelte';
   import { openMenu } from '$lib/menu.svelte.ts';
-  import { t } from '$texts';
+  import { language, t } from '$texts';
   import {
-    addColumn, addRow, blockAt, cellText, duplicateBlock, flatten, insertBlock, listItems, marginOf, moveBlock,
-    newBlock, prop, readDesign, removeBlock, removeColumn, removeRow, renameKey, samePath, setCell, setProp,
+    addColumn, addRow, blockAt, cellText, duplicateBlock, flatten, formatNumber, insertBlock, listItems, marginOf, moveBlock,
+    newBlock, parseNumber, prop, readDesign, removeBlock, removeColumn, removeRow, renameKey, samePath, setCell, setProp,
     tableRows, wrapChanges, type Block, type BlockKind,
   } from './blocks.ts';
   import { replaceNode, setKey, setPath, type Change } from './edits.ts';
@@ -38,6 +38,7 @@
   const F = T.fields;
   const P = T.pageFields;
   const FONTS = ['Roboto', 'Helvetica', 'Times', 'Courier'];
+  const DECIMAL = language === 'es' ? ',' : '.'; // los números se muestran como se escriben en cada idioma
   const SIZES = ['A3', 'A4', 'A5', 'LETTER', 'LEGAL'];
   const ALIGNS = ['left', 'center', 'right', 'justify'] as const;
   const LAYOUTS = ['default', 'lightHorizontalLines', 'headerLineOnly', 'noBorders'] as const;
@@ -122,10 +123,15 @@
     { kind: 'pageBreak', icon: 'separator-horizontal', label: T.kinds.pageBreak },
   ];
 
-  /** Dónde va un bloque nuevo: debajo del elegido, o al final del documento. */
-  function target(): { parent: SourceNode; index: number; path: number[] } | null {
+  /**
+   * Dónde va un bloque nuevo: debajo del elegido, o al final del documento. Con `top`, fuera de
+   * columnas y grupos (debajo del bloque que contiene al elegido): un salto de página dentro de una
+   * columna no hace nada.
+   */
+  function target(top = false): { parent: SourceNode; index: number; path: number[] } | null {
     if (!design.ok) return null;
-    if (current) return { parent: current.parent, index: current.index + 1, path: [...current.path.slice(0, -1), current.index + 1] };
+    const after = top && current && current.path.length > 1 ? blockAt(design.blocks, current.path.slice(0, 1)) : current;
+    if (after) return { parent: after.parent, index: after.index + 1, path: [...after.path.slice(0, -1), after.index + 1] };
     const items = design.content.type === 'array' ? design.content.items.length : 0;
     return { parent: design.content, index: items, path: [items] };
   }
@@ -145,7 +151,7 @@
       const sample = kind === 'heading' ? S.heading : kind === 'list' ? S.item : kind === 'table' ? S.cell : kind === 'columns' ? S.column : S.text;
       text = newBlock(kind, sample);
     }
-    const at = target(); // después de elegir la imagen: el código pudo cambiar
+    const at = target(kind === 'pageBreak'); // después de elegir la imagen: el código pudo cambiar
     if (at) apply(insertBlock(code, at.parent, at.index, text), at.path);
   }
 
@@ -174,18 +180,26 @@
   // ── Editar propiedades ──────────────────────────────────────────────────
 
   const set = (node: SourceNode, key: string, value: unknown) => apply(setProp(code, node, key, value));
-  const number = (text: string): number | undefined => {
-    const value = parseFloat(text.replace(',', '.'));
-    return Number.isFinite(value) ? value : undefined;
-  };
+
+  /**
+   * Lo escrito en un campo numérico (coma o punto): vacío quita la propiedad; algo que no es un
+   * número (o negativo sin `negative`) no cambia nada y el campo vuelve a lo que había.
+   */
+  function commitNumber(input: HTMLInputElement, previous: unknown, negative: boolean, done: (value: number | undefined) => void): void {
+    const value = parseNumber(input.value, negative);
+    if (value === null) input.value = formatNumber(previous, DECIMAL);
+    else done(value);
+  }
   const hex = (value: unknown) => (typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '#000000');
 
-  function setMargin(node: SourceNode, key: string, side: number, text: string): void {
-    const now = marginOf(prop(node, key)) ?? [0, 0, 0, 0];
-    const next = [...now];
-    next[side] = number(text) ?? 0;
-    const value = next.every((n) => n === 0) ? undefined : next;
-    apply(setProp(code, node, key, value));
+  function setMargin(node: SourceNode, key: string, side: number, input: HTMLInputElement): void {
+    const margin = marginOf(prop(node, key));
+    const now = margin ?? [0, 0, 0, 0];
+    commitNumber(input, margin ? now[side] : undefined, true, (typed) => {
+      const next = [...now];
+      next[side] = typed ?? 0;
+      apply(setProp(code, node, key, next.every((n) => n === 0) ? undefined : next));
+    });
   }
 
   async function changeImage(block: Block): Promise<void> {
@@ -225,30 +239,37 @@
     return text?.type === 'string' ? text.value : null;
   }
 
+  /**
+   * Cambia el texto del encabezado o el pie. Uno nuevo lleva el estilo de las plantillas (centrado,
+   * pequeño y separado del borde: un texto suelto, pdfmake lo pega a la esquina de la hoja); sin
+   * texto, se quita.
+   */
   function setPerPage(root: SourceNode, key: 'header' | 'footer', text: string): void {
     const value = entryOf(root, key)?.value;
-    if (value?.type === 'object') apply(setKey(code, value, 'text', text));
-    else apply(setKey(code, root, key, text || undefined));
+    if (!text) apply(setKey(code, root, key, undefined));
+    else if (value?.type === 'object') apply(setKey(code, value, 'text', text));
+    else if (value) apply(setKey(code, root, key, text));
+    else apply(setKey(code, root, key, { text, alignment: 'center', fontSize: 9, color: '#64748B', margin: [0, 20, 0, 0] }));
   }
 </script>
 
 {#snippet numberField(label: string, value: unknown, onchange: (value: number | undefined) => void)}
   <label class="field">
     <span>{label}</span>
-    <input class="input input--sm" type="number" min="0" step="any" value={typeof value === 'number' ? value : ''}
-           onchange={(ev) => onchange(number(ev.currentTarget.value))} />
+    <input class="input input--sm" type="text" inputmode="decimal" value={formatNumber(value, DECIMAL)}
+           onchange={(ev) => commitNumber(ev.currentTarget, value, false, onchange)} />
   </label>
 {/snippet}
 
-{#snippet marginField(label: string, value: unknown, onside: (side: number, text: string) => void)}
+{#snippet marginField(label: string, value: unknown, onside: (side: number, input: HTMLInputElement) => void)}
   {@const margin = marginOf(value)}
   <div class="field">
     <span>{label}</span>
     <div class="design__margin">
       {#each F.sides as side, i (side)}
         <label>
-          <input class="input input--sm" type="number" step="any" value={margin ? margin[i] : ''} aria-label={`${label}: ${side}`}
-                 onchange={(ev) => onside(i, ev.currentTarget.value)} />
+          <input class="input input--sm" type="text" inputmode="decimal" value={margin ? formatNumber(margin[i], DECIMAL) : ''}
+                 aria-label={`${label}: ${side}`} onchange={(ev) => onside(i, ev.currentTarget)} />
           <small>{side}</small>
         </label>
       {/each}
@@ -312,7 +333,7 @@
 {/snippet}
 
 {#snippet blockCommon(node: SourceNode)}
-  {@render marginField(F.margin, prop(node, 'margin'), (side, text) => setMargin(node, 'margin', side, text))}
+  {@render marginField(F.margin, prop(node, 'margin'), (side, input) => setMargin(node, 'margin', side, input))}
   <label class="check"><input type="checkbox" checked={prop(node, 'pageBreak') === 'before'}
          onchange={(ev) => set(node, 'pageBreak', ev.currentTarget.checked ? 'before' : undefined)} />{F.pageBreakBefore}</label>
 {/snippet}
@@ -355,7 +376,7 @@
       </div>
     </div>
   </div>
-  {@render marginField(P.margins, prop(root, 'pageMargins'), (side, text) => setMargin(root, 'pageMargins', side, text))}
+  {@render marginField(P.margins, prop(root, 'pageMargins'), (side, input) => setMargin(root, 'pageMargins', side, input))}
   <div class="design__row">
     {#if entryOf(root, 'defaultStyle') === undefined || entryOf(root, 'defaultStyle')?.value.type === 'object'}
       {@const style = entryOf(root, 'defaultStyle')?.value}

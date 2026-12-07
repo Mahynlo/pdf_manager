@@ -133,6 +133,24 @@ export function marginOf(value: unknown): [number, number, number, number] | nul
   return null;
 }
 
+/**
+ * Un número de un campo del panel: con coma o con punto decimal (en español se escribe «12,5»).
+ * `undefined` si el campo está vacío (quitar la propiedad); `null` si no es un número válido (o es
+ * negativo sin `negative`): entonces no se cambia nada.
+ */
+export function parseNumber(text: string, negative = false): number | undefined | null {
+  const clean = text.trim();
+  if (!clean) return undefined;
+  if (!/^-?(\d+([.,]\d*)?|[.,]\d+)$/.test(clean)) return null;
+  const value = Number(clean.replace(',', '.'));
+  return Number.isFinite(value) && (negative || value >= 0) ? value : null;
+}
+
+/** Un número para mostrarlo en un campo, con el separador decimal del idioma (`decimal`). */
+export function formatNumber(value: unknown, decimal: string): string {
+  return typeof value === 'number' && Number.isFinite(value) ? String(value).replace('.', decimal) : '';
+}
+
 /** Las filas de una tabla, si son una lista de listas. */
 export function tableRows(node: SourceNode): SourceNode[] | null {
   const body = entryOf(entryOf(node, 'table')?.value, 'body')?.value;

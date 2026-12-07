@@ -7,6 +7,7 @@ from app.backend.host import Host
 from app.backend.rpc import Registry
 from app.backend.services.ai import AiService
 from app.backend.services.app_service import AppService
+from app.backend.services.create import CreateService
 from app.backend.services.documents import DocumentService
 from app.backend.services.extract import ExtractService
 from app.backend.services.help import HelpService
@@ -35,6 +36,7 @@ def build_registry(host: Host, settings: Settings, download_ocr_models: bool = T
     services: dict[str, object] = {
         "ai": AiService(viewer),
         "app": AppService(host, settings),
+        "create": CreateService(host),
         "documents": documents,
         "extract": ExtractService(host, documents, models=ocr_models),
         "help": HelpService(),

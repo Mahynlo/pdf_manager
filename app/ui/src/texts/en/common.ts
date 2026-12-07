@@ -11,6 +11,7 @@ export default {
     pdf: 'PDF files',
     txt: 'Text files',
     json: 'JSON data',
+    json5: 'pdfmake code',
     images: 'Images',
     pdfAndImages: 'PDF and images',
   },

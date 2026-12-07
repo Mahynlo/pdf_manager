@@ -80,6 +80,12 @@ class FakeHost:
     def save_json(self, suggested_path: str) -> str | None:
         return self.save_pdf(suggested_path)
 
+    def save_code(self, suggested_path: str) -> str | None:
+        return self.save_pdf(suggested_path)
+
+    def pick_code(self) -> str | None:
+        return self.picks[0] if self.picks else None
+
     def read_file(self, path: str) -> bytes:
         return Path(path).read_bytes()
 

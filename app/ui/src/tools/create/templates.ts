@@ -13,6 +13,11 @@ export function template(name: TemplateKey): string {
   return `${COMMENT}\n${toJson5(BUILD[name]())}\n`;
 }
 
+/** El código de un documento en blanco: la página y el contenido vacío, para empezar desde cero. */
+export function blank(): string {
+  return `${COMMENT}\n{\n  pageSize: 'A4',\n  pageMargins: [50, 50, 50, 50],\n  content: [],\n}\n`;
+}
+
 const COMMENT = '// pdfmake: https://pdfmake.github.io/docs/';
 
 const BUILD: Record<TemplateKey, () => unknown> = {
