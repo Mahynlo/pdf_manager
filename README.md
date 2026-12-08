@@ -28,7 +28,7 @@
 ![El visor de PDF](docs/web/imagenes/visor.png)
 
 > [!NOTE]
-> **Versión web 0.1.30-beta-web: segunda versión de pruebas (beta).** La interfaz ahora usa tecnología web
+> **Versión 0.2.0-beta-web: primera versión de pruebas (beta) de la 0.2.0.** La interfaz ahora usa tecnología web
 > (Svelte) dentro de una ventana de escritorio (pywebview + WebView2), con el backend en Python. Todo
 > el trabajo con PDF usa un solo motor, PDFium (licencia Apache/BSD). **La última versión estable
 > sigue siendo la 0.1.28** (Flet), que queda en la rama `Flet`. Ver [docs/README.md](docs/README.md).
@@ -174,10 +174,11 @@ como archivo `.json5`, y el documento se abre en el visor para guardarlo como PD
 
 ## Qué está en fase de pruebas
 
-La 0.1.30-beta-web es la **segunda versión de pruebas** (la primera fue la 0.1.29-web). Funciona en
-general y pasa las pruebas automáticas, pero cambió mucho por dentro: el visor ahora es dueño del
-documento y PyMuPDF se sustituyó por PDFium. Para trabajo importante, usa la 0.1.28 o guarda una
-copia del PDF antes de editarlo.
+La 0.2.0-beta-web es la **primera versión de pruebas de la 0.2.0** (antes hubo la 0.1.29-web y las
+0.1.30 beta). La app cambió tanto desde la 0.1.28 (otra interfaz, un solo motor de PDF, versión para
+navegador, formularios, Crear PDF con código, español e inglés) que deja la serie 0.1. Funciona en
+general y pasa las pruebas automáticas, pero le falta uso real. Para trabajo importante, usa la 0.1.28
+o guarda una copia del PDF antes de editarlo.
 
 Qué conviene probar con uso real:
 
@@ -194,7 +195,7 @@ Qué conviene probar con uso real:
 | **Crear PDF con código (beta)** | Las plantillas, el panel Diseño (añadir, mover y cambiar bloques; deshacer), abrir y guardar el `.json5` con los diálogos de Windows, imágenes grandes, documentos largos (la vista previa muestra 30 páginas), la ventana estrecha y el PDF abierto en otro lector |
 | **Asistente IA** | Con Gemini u OpenAI (clave de API) o con una IA local (Ollama, LM Studio). Sin proveedor responde en modo básico |
 | **Combinar, Extraer y Seguridad** | Los diálogos de Windows para elegir archivos y carpetas, el progreso y los PDF que generan |
-| **Sistema** | Instalar sobre la 0.1.29-web, «Abrir con», arrastrar PDF desde el Explorador, varias pestañas y reordenarlas, ventana pequeña |
+| **Sistema** | Instalar sobre la 0.1.30-beta.2-web, cambiar el idioma en Ajustes, «Abrir con», arrastrar PDF desde el Explorador, varias pestañas y reordenarlas, ventana pequeña |
 
 Limitaciones conocidas:
 
@@ -265,7 +266,7 @@ detalles en [docs/web/svelte.md](docs/web/svelte.md).
 ```
 
 El instalador necesita Inno Setup 6. En GitHub lo genera el workflow `build-web.yml` al subir una
-etiqueta `v*-web` (por ejemplo `v0.1.30-beta-web`). Detalle en
+etiqueta `v*-web` (por ejemplo `v0.2.0-beta-web`). Detalle en
 [docs/web/instalador.md](docs/web/instalador.md).
 
 ## Versiones

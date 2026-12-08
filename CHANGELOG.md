@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.2.0-beta-web] - 2026-12-08
+
+Primera versión de pruebas de la **0.2.0**. La app cambió tanto desde la 0.1.28 (otra interfaz, otro
+motor de PDF, versión para navegador y herramientas nuevas) que deja la serie 0.1. **La última
+versión estable sigue siendo la 0.1.28** (Flet). Qué conviene probar y cómo avisar de un fallo: ver
+el [README](README.md#qué-está-en-fase-de-pruebas).
+
+### Added
+- **Crear PDF con código (beta)**: escribe un documento como código de pdfmake (JSON5) o ármalo con el panel **Diseño** sin escribir código, con la vista previa al lado. Trae plantillas, imágenes, tablas, listas, columnas, índice y QR; el código se abre y se guarda como `.json5` y el resultado se abre en el visor. Los paneles se redimensionan y en el móvil el panel Diseño pasa a lista y detalle. Está en beta: lleva la etiqueta «Beta» en la app.
+- **Formularios**: rellenar los campos de un PDF, crear campos nuevos (texto, casillas, opciones, listas) y cambiar sus propiedades, con su propia barra y panel; exportar e importar los datos.
+- **Idiomas**: español e inglés en toda la app, la Ayuda y el instalador (en **Ajustes → Apariencia → Idioma**).
+- **Ajustes nuevos**: tema según el sistema, zoom, modo de vista y miniaturas al abrir un documento, y la sección «Acerca de» con las licencias de terceros.
+- **Imágenes**: exportar páginas como imágenes, e insertar y ajustar páginas de imagen en un PDF abierto desde «Imágenes a PDF».
+- **Anotaciones**: barra de anotaciones con estilo (color, grosor, relleno) y crear un sello propio a partir de las anotaciones seleccionadas.
+- **Menús del visor**: «Páginas», «Exportar» y «Vista» en la barra superior y como submenús en el menú principal (más cómodo en el móvil); menú contextual con clic derecho y texto que se puede seleccionar y copiar.
+
+### Changed
+- **Cursores** propios para arrastrar, colocar, ampliar, redimensionar y seleccionar texto, visibles sobre la página blanca (los de WebView2 eran blancos y se perdían).
+- Iconos en lugar de emojis en toda la interfaz, y mejoras en el diálogo de imágenes, el panel de formularios y la ventana estrecha.
+
+### Security
+- `ws` actualizado a 8.23.1 (aviso GHSA-37g9-w4hg-h9qr). Solo lo usa Pyodide fuera del navegador; no iba dentro de la app.
+
+### Documentation
+- Guías de Ayuda nuevas (Formularios, Crear PDF con código) y en inglés; README reorganizado; `docs/web/crear-pdf.md` y la sección de cursores en `docs/web/diseno.md`.
+
 ## [0.1.30-beta.2-web] - 2026-11-20
 
 ### Added
