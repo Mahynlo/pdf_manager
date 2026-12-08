@@ -375,7 +375,7 @@ class Shell {
         items.push('separator');
         section = tool.section ?? 0;
       }
-      items.push({ label: tool.menuLabel, icon: tool.icon, onSelect: () => this.open(tool.key) });
+      items.push({ label: tool.menuLabel, icon: tool.icon, beta: tool.beta, onSelect: () => this.open(tool.key) });
     }
     items.push('separator', { label: T.brand.theme, icon: 'moon', onSelect: this.toggleTheme });
     return items;

@@ -16,6 +16,8 @@ export interface MenuOption {
   checked?: boolean;
   disabled?: boolean;
   onSelect?: () => unknown;
+  /** Etiqueta «Beta» (herramienta en pruebas). */
+  beta?: boolean;
   /** Sus opciones sustituyen a las del menú (la primera vuelve atrás): para menús largos en el móvil. */
   submenu?: () => MenuItem[];
   /** La opción «volver» de un submenú (la pone Menu.svelte). */

@@ -52,6 +52,10 @@ export default {
     jobs: (list: string) => `The work in progress will be cancelled:\n\n${list}`,
     question: 'Close the application anyway?',
   },
+  beta: {
+    label: 'Beta',
+    tip: 'In testing: not fully tested yet and it may have bugs. Save your work often.',
+  },
   home: {
     title: 'Home',
     local: 'Everything is processed on your device',

@@ -4,6 +4,8 @@ Escribe un documento como código de **pdfmake**, o créalo con el panel **Dise�
 
 Se abre desde la tarjeta **Crear PDF con código** de Inicio o desde el menú principal.
 
+> **Beta:** esta herramienta es nueva y todavía no está probada del todo; por eso lleva la etiqueta **Beta**. Guarda el código a menudo (**Archivo → Guardar**) y revisa el PDF en el visor antes de usarlo. Si algo falla, avísanos (ver «Cómo avisar de un fallo» en el README del proyecto) con el código que lo provoca.
+
 
 ## La pestaña
 

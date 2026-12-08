@@ -9,6 +9,26 @@ documento como una definición de [pdfmake](https://pdfmake.github.io/docs/), o 
 Todo pasa en la ventana, igual en el escritorio y en el navegador: Python no interviene hasta abrirlo
 en el visor, salvo para abrir y guardar el código como archivo (ver «El código como archivo»). La guía para el usuario es `src/assets/ayuda/06_CREAR PDF CON CODIGO.md`.
 
+## Estado: beta
+
+La herramienta está **en beta**: funciona y pasa las e2e (`tests/e2e/crear_pdf_*`), pero le falta uso
+real. Lo marca `beta: true` en su entrada de [`shell/tools.ts`](../../app/ui/src/shell/tools.ts), que
+pone la etiqueta «Beta» ([`BetaBadge.svelte`](../../app/ui/src/lib/components/BetaBadge.svelte), con
+su explicación al pasar el ratón; textos en `t.shell.beta`) en la tarjeta de Inicio, en el menú de la
+marca y en la cabecera de la herramienta. Para quitarla basta con borrar `beta: true`, y actualizar
+esta sección, el README («Qué está en fase de pruebas») y la guía de Ayuda.
+
+Antes de quitarla conviene probar con uso real:
+
+- abrir y guardar el `.json5` con los diálogos de Windows (no se automatizan en las e2e);
+- documentos largos (la vista previa muestra 30 páginas) e imágenes grandes;
+- el panel Diseño con documentos escritos a mano (estructuras que el panel no conoce);
+- la ventana estrecha y el móvil (versión web);
+- el PDF resultante abierto en otro lector.
+
+Pendiente de decidir o hacer: elegir un bloque haciendo clic en la vista previa, fuentes propias,
+incrustar el código en el PDF para volver a editarlo.
+
 ## El código: JSON5, nunca JavaScript
 
 pdfmake recibe un objeto de JavaScript, y algunas partes pueden ser funciones (el encabezado o el pie

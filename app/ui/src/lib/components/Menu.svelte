@@ -1,6 +1,7 @@
 <!-- Menú emergente abierto con openMenu()/openMenuAt() (ver menu.svelte.ts). -->
 <script lang="ts">
   import Icon from '../Icon.svelte';
+  import BetaBadge from './BetaBadge.svelte';
   import { closeMenu, menu, type MenuItem, type MenuOption } from '../menu.svelte.ts';
 
   let el = $state<HTMLDivElement>();
@@ -68,6 +69,7 @@
           {#if item.color}<span class="menu__swatch" style:--swatch={item.color}></span>
           {:else if item.icon}<Icon name={item.icon} />{:else}<span class="menu__spacer"></span>{/if}
           <span class="ellipsis">{item.label}</span>
+          {#if item.beta}<BetaBadge />{/if}
           {#if item.submenu}<span class="menu__more"><Icon name="chevron-right" size={14} /></span>{/if}
         </button>
       {/if}

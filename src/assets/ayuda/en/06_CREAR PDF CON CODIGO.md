@@ -4,6 +4,8 @@ Write a document as **pdfmake** code, or build it with the **Design** panel with
 
 Open it from the **Create PDF with code** card on Home or from the main menu.
 
+> **Beta:** this tool is new and not fully tested yet, which is why it carries the **Beta** label. Save the code often (**File → Save**) and check the PDF in the viewer before using it. If something goes wrong, report it on the project's GitHub page (Issues) with the code that causes it.
+
 
 ## The tab
 

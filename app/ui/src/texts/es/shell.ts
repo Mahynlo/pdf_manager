@@ -59,6 +59,11 @@ export default {
     jobs: (list: string) => `Se cancelarán los trabajos en curso:\n\n${list}`,
     question: '¿Cerrar la aplicación de todos modos?',
   },
+  /** Herramientas en pruebas (`beta` en shell/tools.ts): la etiqueta y su explicación. */
+  beta: {
+    label: 'Beta',
+    tip: 'En pruebas: todavía no está probada del todo y puede tener fallos. Guarda tu trabajo a menudo.',
+  },
   home: {
     title: 'Inicio',
     local: 'Todo se procesa en tu equipo',

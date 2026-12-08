@@ -58,6 +58,7 @@
 | [Combinar PDF](#combinar-pdf) | Unir varios PDF eligiendo y ordenando las páginas |
 | [Extraer](#extraer) | Sacar de muchos PDF las páginas que mencionan algo |
 | [Seguridad](#seguridad) | Poner o quitar contraseñas y permisos |
+| [Crear PDF con código](#crear-pdf-con-código-beta) | Escribir un documento con código (pdfmake) o con el panel Diseño, viéndolo mientras tanto (beta) |
 
 ### Inicio
 
@@ -160,6 +161,17 @@ encontradas.
 
 ![Seguridad](docs/web/imagenes/seguridad.png)
 
+### Crear PDF con código (beta)
+
+Escribe un documento como código de [pdfmake](https://pdfmake.github.io/docs/) (formato JSON5, nunca
+JavaScript) o ármalo con el panel **Diseño** sin escribir código, con la vista previa al lado.
+Trae plantillas, imágenes, tablas, listas, columnas, índice y códigos QR. El código se abre y se guarda
+como archivo `.json5`, y el documento se abre en el visor para guardarlo como PDF, anotarlo o firmarlo.
+
+> [!WARNING]
+> Crear PDF está **en beta**: es nueva y todavía no está probada del todo. En la app lleva la etiqueta
+> «Beta». Guarda el código a menudo («Archivo → Guardar») y revisa el PDF en el visor antes de usarlo.
+
 ## Qué está en fase de pruebas
 
 La 0.1.30-beta-web es la **segunda versión de pruebas** (la primera fue la 0.1.29-web). Funciona en
@@ -179,6 +191,7 @@ Qué conviene probar con uso real:
 | **OCR** | Página, área y documento entero en escaneos reales; corregir orientación; buscar y exportar el texto reconocido |
 | **Imágenes a PDF** | Fotos del móvil (verticales y apaisadas), capturas, PNG con transparencia y SVG; orientación automática y a mano; insertar y ajustar páginas en un PDF abierto; exportar páginas como imágenes y abrir el PDF guardado en otro lector |
 | **Imprimir** | Distintas impresoras y «Microsoft Print to PDF», con anotaciones y páginas giradas |
+| **Crear PDF con código (beta)** | Las plantillas, el panel Diseño (añadir, mover y cambiar bloques; deshacer), abrir y guardar el `.json5` con los diálogos de Windows, imágenes grandes, documentos largos (la vista previa muestra 30 páginas), la ventana estrecha y el PDF abierto en otro lector |
 | **Asistente IA** | Con Gemini u OpenAI (clave de API) o con una IA local (Ollama, LM Studio). Sin proveedor responde en modo básico |
 | **Combinar, Extraer y Seguridad** | Los diálogos de Windows para elegir archivos y carpetas, el progreso y los PDF que generan |
 | **Sistema** | Instalar sobre la 0.1.29-web, «Abrir con», arrastrar PDF desde el Explorador, varias pestañas y reordenarlas, ventana pequeña |

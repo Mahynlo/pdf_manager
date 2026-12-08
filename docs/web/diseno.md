@@ -67,6 +67,14 @@ En [`styles/base.css`](../../app/ui/src/styles/base.css):
   campos, OCR, censura), `--cursor-copy` (colocar imagen, sello, firma o sello de texto) y la
   flecha (herramienta Puntero).
 
+## Herramientas en beta
+
+Una herramienta que todavía está en pruebas lleva `beta: true` en
+[`shell/tools.ts`](../../app/ui/src/shell/tools.ts). Así sale la etiqueta «Beta»
+([`BetaBadge.svelte`](../../app/ui/src/lib/components/BetaBadge.svelte), clase `.beta-badge`: píldora
+en mayúsculas con los colores de aviso `--warning`/`--warning-bg`) en su tarjeta de Inicio, en el menú
+de la marca y en su cabecera, con la explicación al pasar el ratón. Hoy: Crear PDF con código.
+
 ## Inicio
 
 [`shell/Home.svelte`](../../app/ui/src/shell/Home.svelte) y el bloque «Inicio» de

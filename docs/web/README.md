@@ -46,7 +46,7 @@ dependencia) están en [tests/e2e](../../tests/e2e/README.md).
 - **Inicio**: abrir un documento (o soltarlo), herramientas y archivos recientes con su tamaño.
 - **Combinar, Seguridad y Extraer**: completas, con trabajos en segundo plano, contraseñas y progreso.
 - **Ajustes y Ayuda**: tema, recientes, registro de diagnóstico, atajos y manuales.
-- **Crear PDF**: un documento escrito como código de pdfmake (JSON5) o con el panel Diseño, con vista
+- **Crear PDF** (beta): un documento escrito como código de pdfmake (JSON5) o con el panel Diseño, con vista
   previa al escribir, plantillas e imágenes; se abre en el visor para guardarlo (ver [crear-pdf.md](crear-pdf.md)).
 - **Visor de PDF** (páginas dibujadas por EmbedPDF, ver [embedpdf.md](embedpdf.md)):
   - Lectura: zoom, modos de vista, navegación, miniaturas, índice, modo noche.
@@ -80,6 +80,9 @@ dependencia) están en [tests/e2e](../../tests/e2e/README.md).
 ### Pendiente
 
 - **Pruebas de la 0.1.30-beta-web** (segunda versión de pruebas): uso real del visor, ahora dueño del documento, y del instalador antes de sacar una versión estable.
+- **Crear PDF con código**: en beta (etiqueta «Beta» en Inicio, el menú y su cabecera); falta uso real
+  del panel Diseño, de abrir y guardar el `.json5` con los diálogos de Windows y de documentos largos.
+  Pendiente también: elegir un bloque haciendo clic en la vista previa. Ver [crear-pdf.md](crear-pdf.md#estado-beta).
 - **Asistente IA con agente**: en fase de pruebas, no está probado del todo. Sin un proveedor
   configurado (clave de API o IA local) responde en modo básico.
 - **En pruebas con uso real**: censura con marcas, deshacer las operaciones de página, anotaciones,

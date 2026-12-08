@@ -28,6 +28,7 @@ export interface Tool {
   color: string;
   card?: Card; // sin tarjeta no sale en Inicio
   section?: number; // grupo en el menú de la marca (separador entre grupos)
+  beta?: boolean; // en pruebas: etiqueta «Beta» en Inicio, el menú y su cabecera
   load: Loader;
 }
 
@@ -47,6 +48,7 @@ export interface HomeCard {
   card: Card;
   tool?: string;
   action?: HomeAction['action'];
+  beta?: boolean;
 }
 
 export const TOOLS: Tool[] = [
@@ -63,7 +65,7 @@ export const TOOLS: Tool[] = [
     load: () => import('../tools/security/Security.svelte'),
   },
   {
-    key: 'create', ...T.create, icon: 'file-code', color: 'var(--c-violet)',
+    key: 'create', ...T.create, icon: 'file-code', color: 'var(--c-violet)', beta: true,
     load: () => import('../tools/create/Create.svelte'),
   },
   {

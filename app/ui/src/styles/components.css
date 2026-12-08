@@ -119,6 +119,9 @@
 .tool-page { min-height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 16px 20px; }
 .tool-header { display: flex; align-items: center; gap: 16px; }
 .tool-header .title { font-size: 22px; font-weight: 700; }
+/* Etiqueta «Beta» (BetaBadge.svelte): herramienta en pruebas. */
+.beta-badge { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--warning-bg); color: var(--warning); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.6; vertical-align: middle; text-transform: uppercase; white-space: nowrap; }
+.menu__item .beta-badge { margin-left: auto; }
 .tool-header__icon {
   flex: none;
   display: grid;

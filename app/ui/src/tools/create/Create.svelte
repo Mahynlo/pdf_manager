@@ -404,7 +404,7 @@
 </script>
 
 <div class="create" data-pane={pane} data-left={left}>
-  <ToolHeader icon={tool.icon} color={tool.color} title={T.title} subtitle={T.subtitle} />
+  <ToolHeader icon={tool.icon} color={tool.color} title={T.title} subtitle={T.subtitle} beta={tool.beta} />
 
   <div class="create__bar">
     <div class="create__views segmented" role="tablist" title={T.panesTip}>
