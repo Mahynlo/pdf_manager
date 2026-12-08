@@ -6,19 +6,24 @@ Cómo se publica una versión y cómo se escribe `CHANGELOG.md` sin hacerlo a ma
 
 ```powershell
 uv run python installer/changelog.py preview   # qué entraría en la próxima versión
-# 1. subir APP_VERSION en app/__init__.py (p. ej. "0.1.31-beta-web")
+# 1. subir APP_VERSION en app/__init__.py (p. ej. "0.2.1-beta-web")
 uv run python installer/changelog.py add       # añade su sección a CHANGELOG.md
 # 2. revisar la sección (se puede retocar a mano) y subirla con el cambio de versión
-git tag -a v0.1.31-beta-web -m "Versión web 0.1.31 beta"
-git push origin v0.1.31-beta-web                # GitHub compila y publica la Release
+git tag -a v0.2.1-beta-web -m "Versión web 0.2.1 beta"
+git push origin v0.2.1-beta-web                 # GitHub compila y publica la Release
 ```
 
 ## Nombres de versión
 
 | Versión | Qué es | Release en GitHub |
 |---|---|---|
-| `X.Y.Z-beta-web` (p. ej. `0.1.30-beta-web`) | De pruebas | *Pre-release*: GitHub no la muestra como la última |
-| `X.Y.Z-web` (p. ej. `0.1.31-web`) | Estable | Versión normal (*Latest*) |
+| `X.Y.Z-beta-web` (p. ej. `0.2.0-beta-web`) | De pruebas | *Pre-release*: GitHub no la muestra como la última |
+| `X.Y.Z-beta.N-web` (p. ej. `0.2.0-beta.2-web`) | Más pruebas de la misma versión | *Pre-release* |
+| `X.Y.Z-web` (p. ej. `0.2.0-web`) | Estable | Versión normal (*Latest*) |
+
+**Numeración:** `Y` sube con un cambio grande para quien usa la app, `Z` con mejoras y arreglos. La
+0.2.0 empezó con la 0.2.0-beta-web: desde la 0.1.28 la app cambió de interfaz, de motor de PDF y ganó
+la versión de navegador, formularios, Crear PDF y los dos idiomas, y el `0.1` ya no lo reflejaba.
 
 Lo decide el propio nombre: el workflow marca como *pre-release* toda versión que lleve `-beta`. La
 etiqueta es siempre `v` + `APP_VERSION`, y tiene que acabar en `-web` para que se dispare el workflow.
@@ -28,10 +33,10 @@ coincide con APP_VERSION») y no se publica nada. Se arregla así: corregir `APP
 la sección de `CHANGELOG.md`), hacer commit, borrar la etiqueta y volver a crearla sobre el commit nuevo:
 
 ```powershell
-git tag -d v0.1.30-beta-web                     # borrarla en local
-git push origin :refs/tags/v0.1.30-beta-web     # borrarla en GitHub
-git tag -a v0.1.30-beta-web -m "Versión web 0.1.30 beta"
-git push origin v0.1.30-beta-web
+git tag -d v0.2.0-beta-web                      # borrarla en local
+git push origin :refs/tags/v0.2.0-beta-web      # borrarla en GitHub
+git tag -a v0.2.0-beta-web -m "Versión web 0.2.0 beta"
+git push origin v0.2.0-beta-web
 ```
 
 ## Qué pasa en cada paso

@@ -1,7 +1,7 @@
 # Versión web
 
 Interfaz en **Svelte** (`app/ui`, compilada con Vite) y backend en **Python**, unidos por pywebview
-(WebView2 en Windows). El visor dibuja los PDF con **EmbedPDF** (motor PDFium en el navegador). Es la versión que se publica desde la 0.1.29-web; la 0.1.30-beta-web es la segunda versión de pruebas y la última estable sigue siendo la 0.1.28,
+(WebView2 en Windows). El visor dibuja los PDF con **EmbedPDF** (motor PDFium en el navegador). Es la versión que se publica desde la 0.1.29-web; la 0.2.0-beta-web es la primera versión de pruebas de la 0.2.0 y la última estable sigue siendo la 0.1.28,
 la última de Flet (ya descartada). Las funciones se trajeron desde la versión Qt, ya retirada.
 
 ```
@@ -79,7 +79,7 @@ dependencia) están en [tests/e2e](../../tests/e2e/README.md).
 
 ### Pendiente
 
-- **Pruebas de la 0.1.30-beta-web** (segunda versión de pruebas): uso real del visor, ahora dueño del documento, y del instalador antes de sacar una versión estable.
+- **Pruebas de la 0.2.0-beta-web** (primera versión de pruebas de la 0.2.0): uso real del visor, los formularios, Crear PDF, los dos idiomas y el instalador antes de sacar la 0.2.0-web estable.
 - **Crear PDF con código**: en beta (etiqueta «Beta» en Inicio, el menú y su cabecera); falta uso real
   del panel Diseño, de abrir y guardar el `.json5` con los diálogos de Windows y de documentos largos.
   Pendiente también: elegir un bloque haciendo clic en la vista previa. Ver [crear-pdf.md](crear-pdf.md#estado-beta).
