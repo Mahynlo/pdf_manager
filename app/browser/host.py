@@ -86,6 +86,10 @@ class BrowserHost:
     def pick_pdf(self) -> str | None:
         return next(iter(self._copy(self._pick(multiple=False))), None)
 
+    def pick_code(self) -> str | None:
+        value, _ = self._ask("pick", {"multiple": False, "code": True})
+        return next(iter(value), None)
+
     def pick_folder(self) -> str | None:
         return self._folder(output=False)
 
@@ -105,6 +109,12 @@ class BrowserHost:
 
     def save_text(self, suggested_path: str) -> str | None:
         return self._save(suggested_path, "txt")
+
+    def save_json(self, suggested_path: str) -> str | None:
+        return self._save(suggested_path, "json")
+
+    def save_code(self, suggested_path: str) -> str | None:
+        return self._save(suggested_path, "json5")
 
     def _save(self, suggested_path: str, kind: str) -> str | None:
         path, _ = self._ask("save", {"name": Path(suggested_path).name, "kind": kind})

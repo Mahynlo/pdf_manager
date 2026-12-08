@@ -11,7 +11,7 @@
   import { onMount } from 'svelte';
   import Dialog from '$lib/components/Dialog.svelte';
   import Icon from '$lib/Icon.svelte';
-  import { t } from '$texts';
+  import { locale, t } from '$texts';
   import {
     imagesPdf, layout, loadImages, releaseImages, rotatedSize,
     type ImagePage, type Orientation, type PageOptions, type Rotation, type SourceImage,
@@ -68,7 +68,7 @@
   function describe(item: Item): string {
     const [width, height] = rotatedSize(item.image, item.rotation);
     const sheet = layout(width, height, pageOptions(item));
-    const cm = (points: number) => (Math.round(points * CM * 10) / 10).toLocaleString('es');
+    const cm = (points: number) => (Math.round(points * CM * 10) / 10).toLocaleString(locale);
     const shape = sheet.width > sheet.height ? T.landscape : T.portrait;
     return T.pageInfo(T.paperShort[options.paper], shape, cm(sheet.width), cm(sheet.height));
   }

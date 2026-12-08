@@ -76,7 +76,7 @@
   padding: 8px 4px 6px;
   border: 1px solid transparent;
   border-radius: var(--radius);
-  cursor: grab;
+  cursor: var(--cursor-grab);
   transition: background var(--speed), border-color var(--speed), opacity var(--speed);
 }
 .tile:hover { background: var(--bg-hover); }

@@ -3,6 +3,7 @@
      de abrir solo lo indica. -->
 <script lang="ts">
   import Icon from '$lib/Icon.svelte';
+  import BetaBadge from '$lib/components/BetaBadge.svelte';
   import RecentFiles from './RecentFiles.svelte';
   import { shell } from './shell.svelte.ts';
   import { homeCards, type HomeCard } from './tools.ts';
@@ -56,7 +57,7 @@
               <span class="home-card__icon" aria-hidden="true"><Icon name={item.icon} size={22} /></span>
               <span class="home-card__go" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
             </span>
-            <span class="home-card__title">{item.card.title}</span>
+            <span class="home-card__title">{item.card.title}{#if item.beta}<BetaBadge />{/if}</span>
             <span class="home-card__text">{item.card.text}</span>
           </button>
         {/each}

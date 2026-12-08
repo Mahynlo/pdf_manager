@@ -40,7 +40,7 @@ Es una firma **visual** (un trazo o una imagen), como firmar a mano un papel esc
 
 ## ¿Cómo deshago un cambio?
 
-`Ctrl+Z` deshace y `Ctrl+Y` rehace: anotaciones, sellos, firmas y cambios de páginas, mientras el documento siga abierto.
+`Ctrl+Z` deshace y `Ctrl+Y` rehace: anotaciones, sellos, firmas, lo que rellenas en un formulario y cambios de páginas, mientras el documento siga abierto.
 
 ## Cerré sin guardar, ¿perdí los cambios?
 
@@ -49,6 +49,10 @@ Si cierras una pestaña con cambios, la aplicación te pregunta antes si quieres
 ## Los emojis desaparecen al guardar o al abrir el PDF en otro programa
 
 La letra que usa el PDF para el texto libre no tiene emojis: según el lector, se ven o no. Para que se vean siempre, usa letras y signos normales, o inserta una imagen.
+
+## ¿Cómo cambio el idioma?
+
+En **Configuración → Apariencia → Idioma**: español o inglés. El idioma cambia la próxima vez que abras la aplicación. El instalador también lo pregunta.
 
 ## La aplicación no hace algo que esperaba
 

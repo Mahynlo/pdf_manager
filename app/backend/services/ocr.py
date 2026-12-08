@@ -25,6 +25,7 @@ from app import PROJECT_ROOT
 from app.backend.host import Host
 from app.backend.rpc import UserError, exposed
 from app.backend.services.viewer import ViewerService
+from pdf_core.i18n import tr
 from pdf_core.ocr import kind_of, mode_of
 from pdf_core.page_ranges import select_pages
 from pdf_core.pdf import Rect
@@ -96,7 +97,7 @@ class OcrService:
                 "text": self._viewer.text_of(entry, index).text,
                 "segments": len(boxes),
                 "boxes": boxes,
-                "kind": PAGE_KINDS[kind_of(bool(page.text().strip()), images)],
+                "kind": tr(PAGE_KINDS[kind_of(bool(page.text().strip()), images)]),
                 "ocr": bool(ocr),
             }
 
@@ -126,8 +127,8 @@ class OcrService:
             "boxes": [list(w[:4]) for w in words],
             "words": words,
             "elapsed_ms": elapsed_ms,
-            "mode": MODE_LABELS.get(mode, mode),
-            "kind": PAGE_KINDS[kind_of(lines > 0, bool(facts.get("images")))],
+            "mode": tr(MODE_LABELS.get(mode, mode)),
+            "kind": tr(PAGE_KINDS[kind_of(lines > 0, bool(facts.get("images")))]),
         }
 
     @exposed

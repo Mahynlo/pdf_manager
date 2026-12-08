@@ -20,9 +20,11 @@ Qué puedes hacer con Extraer PDFs, cómo abrir tus documentos y dónde está ca
 |---|---|---|
 | Leer un PDF, ir a una página, ampliar, girar o reordenar páginas | El visor | [Visor de PDF](ayuda:visor) |
 | Resaltar, subrayar, escribir, dibujar, sellar o firmar | Botón **Anotar** del visor | [Anotar, sellos y firmas](ayuda:anotar) |
+| Rellenar un formulario, crear campos o guardar sus datos | Botón **Formularios** del visor | [Formularios](ayuda:formularios) |
 | Buscar una palabra, leer el texto de un escaneo o tapar datos | Panel lateral del visor | [Buscar, OCR y censura](ayuda:buscar) |
 | Preguntar sobre el documento o resumirlo | Panel lateral del visor | [Asistente IA](ayuda:asistente) |
 | Convertir fotos en un PDF o guardar páginas como imagen | Tarjeta **Imágenes a PDF** | [Imágenes a PDF](ayuda:imagenes) |
+| Escribir un PDF nuevo (carta, factura, informe) como código | Tarjeta **Crear PDF con código** | [Crear PDF con código](ayuda:crear) |
 | Sacar de muchos PDF las páginas que mencionan algo | Tarjeta **Extraer texto de PDF** | [Extraer texto de PDF](ayuda:extraer) |
 | Unir varios PDF en uno | Tarjeta **Combinar PDFs** | [Combinar PDFs](ayuda:combinar) |
 | Poner o quitar una contraseña | Tarjeta **Gestión de Seguridad** | [Seguridad](ayuda:seguridad) |
@@ -49,9 +51,11 @@ Cada PDF se abre en su propia pestaña. Si eliges varias imágenes a la vez, se 
 
 > **Importante:** Un documento con **censura** aplicada solo se puede guardar como copia, para que el original no se pierda.
 
-## Tema claro u oscuro
+## Tema e idioma
 
-Cambia el tema con el botón de la luna (arriba a la derecha) o desde el menú de la aplicación. El **modo noche** del visor, en cambio, solo oscurece las páginas del PDF (ver [Visor de PDF](ayuda:visor)).
+Cambia entre claro y oscuro con el botón de la luna (arriba a la derecha) o desde el menú de la aplicación. En **Configuración → Apariencia** puedes elegir además **Según el sistema**, para que siga el tema de Windows (o del navegador), y el **idioma**: español o inglés. El idioma cambia la próxima vez que abras la aplicación.
+
+El **modo noche** del visor, en cambio, solo oscurece las páginas del PDF (ver [Visor de PDF](ayuda:visor)).
 
 ## Más ayuda
 

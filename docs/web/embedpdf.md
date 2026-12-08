@@ -105,7 +105,8 @@ al cerrar la pestaña. Las pestañas ocultas no colocan sus páginas hasta que s
 - `RenderLayer` dibuja la página entera a 1 px por punto como fondo: se ve enseguida al desplazarse.
 - `TilingLayer` dibuja encima, en mosaicos de 768 px, solo la parte a la vista y a la resolución del zoom.
   Así, a mucho zoom no se rasteriza la página entera. Antes había un tope de 12 MP por página.
-- Ambos con las anotaciones no editables y los formularios (`withAnnotations`, `withForms`), en WebP.
+- Ambos sin las anotaciones ni los campos de formulario (`withAnnotations`, `withForms`: los dibuja la
+  capa de anotaciones encima, ver «Formularios»), en WebP. Las miniaturas sí los llevan dibujados.
 - Las miniaturas salen del mismo documento (`canvas.thumbnails`).
 
 **Medidas** (PDF de 43 MB y 120 páginas con fotos, en la app):
@@ -336,6 +337,90 @@ errores de JavaScript.
 
 **Retirado:** `services/annotation_store.py`, `pdf_core/annotations.py` y las llamadas
 `viewer.add_annotations`, `update_annotations`, `delete_annotations`, `reorder_annotations`, `undo` y `redo`.
+
+### Formularios (hechos): `plugin-form`
+
+Los campos de formulario (texto, casilla, botón de opción, lista desplegable y lista) los dibuja la
+capa de anotaciones con los dibujantes del complemento de formularios. Antes salían pintados en la
+imagen de la página y no se podían rellenar. Tienen su propia sección, aparte de «Anotar»:
+
+- **Barra «Formularios»** (botón en la barra superior; en el móvil, en la de abajo;
+  `toolbars/FormsBar.svelte`): el modo **Rellenar** / **Editar campos**, las cinco herramientas para
+  crear campos, «Crear varios seguidos», campo anterior y siguiente (orden de tabulación del
+  documento: `selectPreviousField` / `selectNextField`) y el botón del panel. Es una de las dos: abrir
+  «Anotar» la cierra, y al revés.
+- **Panel «Formularios»** del lateral (`forms/FormsPanel.svelte`; en el móvil se abre desde la
+  barra): el modo y las herramientas de crear; la **lista de campos** (tipo, nombre, valor, página,
+  obligatorio, solo lectura; con filtro si hay más de seis y un resumen «N de M con valor»): un clic
+  lleva al campo y lo deja listo para escribir o, en «Editar campos», lo selecciona; las
+  **propiedades** del campo seleccionado (`forms/FieldProperties.svelte`); y los **datos**.
+
+**Rellenar:** con cualquier herramienta salvo el puntero y las de crear, los campos están bloqueados
+como anotaciones (`LOCKED` en `embed.ts`: categoría `form`), y el complemento los dibuja como
+controles que se rellenan (`renderLocked`). Cada cambio lo escribe en el PDF de EmbedPDF y lo apunta
+en el historial: Ctrl+Z / Ctrl+Y lo deshacen y rehacen. Ese cambio no pasa por los avisos de las
+anotaciones: `annotations.ts` escucha `onFieldValueChange` para marcar la pestaña con cambios sin
+guardar, rehacer la miniatura y avisar al panel. Guardar lo saca el motor, como las anotaciones.
+
+**Editar campos y crearlos:** «Editar campos» es el puntero; con él y con las herramientas de crear
+(`TOOLS.FORM_*` en `canvas.ts`: `formTextField`, `formCheckbox`, `formRadioButton`, `formCombobox`,
+`formListbox`) los campos se desbloquean (`FORM_DESIGN`) y se seleccionan, mueven, redimensionan y
+borran como las demás anotaciones. Clic o arrastrar crea el campo y se pasa a «Editar campos» con él
+seleccionado y sus propiedades en el panel; con «Crear varios seguidos» (`forms/state.svelte.ts`) la
+herramienta sigue (Esc termina). En la barra de la selección, «Propiedades del campo» y el doble clic
+abren el panel.
+
+Cada campo nuevo nace con un nombre legible y libre en su documento: «Texto 1», «Casilla 1»,
+«Opcion 1», «Desplegable 1», «Lista 1» (`nameNewFields` en `forms/fields.ts` envuelve lo que crea
+cada herramienta; el complemento le ponía `TextField_1a2b3c4d`). Los nombres van sin tildes ni otros
+caracteres fuera de ASCII ni puntos (`fieldName`): el motor 2.15.1 guarda mal los demás («Opción»
+quedaba «OpciÃ³n» en el PDF).
+
+**Propiedades** (`forms/FieldProperties.svelte`, la lógica en `forms/fields.ts`), por secciones como
+en los editores de formularios; cada cambio se aplica enseguida:
+
+| Sección | Tipos | Qué tiene |
+|---|---|---|
+| Campo | todos | nombre; Obligatorio, Solo lectura, No exportar |
+| Texto | texto | Longitud máxima (vacía = sin límite), Multilínea, Contraseña, Un carácter por casilla (solo con longitud máxima; quita multilínea y contraseña) |
+| Opciones | desplegable, lista | una fila por opción (cambiarla, ×), «Añadir opción»; Selección múltiple (lista) o Permitir escribir (desplegable) |
+| Botones | opción | «Los botones con el mismo valor se activan a la vez», «Mantener uno activado» (fijo), los botones del grupo (ir a uno, ×), «Añadir botón» (a la derecha del último, o debajo si no cabe) y «Duplicar grupo» (copia los botones en un grupo nuevo «Opcion N») |
+| Estilo | texto, casilla, opción, listas | los botones de estilo de las anotaciones (color del borde, relleno, grosor y, si tiene texto, tamaño de letra) |
+
+En una casilla se ve su valor al marcarla. Los indicadores (`FLAGS` en `fields.ts`) se cambian con
+`updateAnnotation` (se deshacen con Ctrl+Z). Los botones de acción y las firmas no los actualiza el
+motor de EmbedPDF: ahí la sección «Campo» la escribe el motor de la app (`AppNative.setFieldFlags`,
+`FPDFAnnot_SetFormFieldFlags`; no se deshace). La longitud máxima no se puede quitar del PDF (y 0
+impediría escribir): «sin límite» guarda 32767 (`NO_LIMIT`). «Exportar datos…» omite los campos «No
+exportar» (`exportableValues`). Los botones nuevos se crean de uno en uno y se espera a que el motor los
+haya escrito (`written` en `annotations.ts`) antes de unirlos al grupo con `shareField`.
+
+El nombre se cambia con `renameField` (no se deshace). Si el nombre nuevo es el de otro campo del mismo
+tipo, pregunta si unirlos (`shareField`): así se agrupan los botones de opción; en un PDF los campos
+con el mismo nombre son el mismo campo y comparten el valor.
+
+**Datos:** «Exportar datos…» guarda los valores (nombre → valor) en un `.json` junto al PDF: los da
+el visor (`FormFields.exportData`) y los escribe Python (`viewer.save_form_data`, que comprueba que
+sean un objeto de textos; `Host.save_json`: el diálogo nativo en escritorio, el selector o la descarga
+en el navegador). «Importar datos…» lee un `.json` en la ventana y rellena con `setFormValues` los
+campos que existen y se pueden cambiar (avisa de los que no). «Vaciar formulario» borra texto,
+casillas y botones de opción (las listas conservan su opción: el motor no deja una sin elegir). Las
+dos cosas se deshacen.
+
+**Lo que no hace (aún):** los campos sin borde (`/BS` con ancho 0, habituales en formularios
+dibujados en el contenido de la página) no se ven en «Editar campos» (el complemento los dibuja con
+su borde); se encuentran con la lista del panel. Botones de acción y firmas no se crean (solo se
+cambian sus indicadores); las firmas digitales y el JavaScript de los formularios no se tocan.
+
+Con EmbedPDF 2.15.1 tampoco se puede (haría falta EmbedPDF 3.x o escribir los objetos del PDF a mano):
+
+- **Información sobre herramientas (`/TU`), valor predeterminado (`/DV`) y valor de exportación de
+  cada opción:** van en el diccionario del campo, y el motor solo llega al del widget
+  (`FPDFAnnot_GetLinkedAnnot` solo devuelve objetos `/Type /Annot`).
+- **Valor de cada botón de opción:** el motor le pone el id de la anotación; el panel muestra «Botón N»
+  y el valor en la descripción emergente.
+- **Quitar «Mantener uno activado»:** el motor fuerza `NoToggleToOff` en los botones de opción.
+- **Desplegable sin opción elegida:** no deja vaciarlo.
 
 ### Sellos y firmas (hechos): `plugin-stamp` y `plugin-signature`
 
@@ -840,7 +925,7 @@ En `app/ui/package.json`, con versiones fijas (todas iguales, 2.15.1):
 - `@embedpdf/models`: geometría (`transformRect`);
 - los complementos `document-manager`, `viewport`, `scroll`, `spread`, `rotate`, `render`, `zoom`,
   `tiling`, `interaction-manager`, `selection`, `search`, `annotation`, `history`, `redaction`,
-  `stamp` y `signature` (`export` se quitó: las copias las saca el motor de la app);
+  `stamp`, `signature` y `form` (`export` se quitó: las copias las saca el motor de la app);
 - `@embedpdf/default-stamps` 0.0.1 (MIT): los sellos estándar, con su manifiesto en español.
 
 Y `svelte` fijado en 5.51.0 (ver «Anotaciones y sellos»).
@@ -855,6 +940,21 @@ PDFium entero (unos 140 KB), que solo usa el worker.
 
 ## Fallos de EmbedPDF que se esquivan
 
+- **Dibujantes de los campos de formulario (`plugin-form` 2.15.1):** los apunta, en un contexto de
+  Svelte, una utilidad que monta la raíz `<EmbedPDF>`; las páginas del visor se montan fuera de ella
+  (`embed.ts`). `PdfPages.svelte` da ese contexto (`provideRendererRegistry`) y monta la utilidad
+  (`FormPluginPackage.autoMountElements()`).
+- **Nombres de campo con tildes (motor 2.15.1):** `EPDFAnnot_SetFormFieldName` guarda mal los caracteres
+  fuera de ASCII («Opción» → «OpciÃ³n» en el PDF), y entonces el complemento no los reconoce al unir
+  campos. `fieldName` (`forms/fields.ts`) los quita de los nombres nuevos y de los que se escriben.
+- **Enter que confirmaba la pregunta siguiente:** al aplicar el nombre con Enter, si ya existía se
+  abría la pregunta «¿Unir?» con el foco en «Unir» en la misma pulsación, y el `keypress` la aceptaba.
+  `FieldProperties.svelte` hace `preventDefault` del Enter.
+- **Valores de campo que se cruzan (`plugin-form` 2.15.1):** cada tecla escribe el valor con una serie
+  de lecturas y escrituras asíncronas en el motor; escribiendo deprisa se cruzaban y el PDF se quedaba
+  con un valor anterior, aunque en la página se viera el último («Ana Pér» en vez de «Ana Pérez»).
+  `ViewerFormPackage` (`embed.ts`) los hace de uno en uno, y `Annotations.commit` espera a que estén
+  escritos (`formWrites`) antes de sacar una copia (guardar, imprimir, Python).
 - **Mosaicos repetidos (`plugin-tiling` 2.15.1):** al volver a un zoom antes de que acaben los mosaicos del otro, crea
   unos con el mismo id que los de respaldo. La lista de Svelte falla con `each_key_duplicate` y el visor deja de
   responder. `ViewerTilingPackage` (`canvas/embed.ts`) los quita; hay que revisarlo al actualizar EmbedPDF.
@@ -880,6 +980,10 @@ Al cambiar las páginas de un documento abierto (operaciones de página), que Em
 - **El giro de una página cargada vale 0:** con la rotación normalizada, `FPDFPage_GetRotation` no da el
   giro real; `AppNative` lo lee del diccionario de la página (`EPDF_GetPageRotationByIndex`).
 - **`extractText` de una página vacía** devuelve caracteres sin sentido (en el motor de EmbedPDF).
+- **Indicadores de botones de acción y firmas:** `updateAnnotation` no los cambia (el motor responde
+  que no); `AppNative.setFieldFlags` los escribe con `FPDFAnnot_SetFormFieldFlags`.
+- **`commit` vuelve antes de escribir la anotación creada:** unir un botón recién creado fallaba con
+  «annotation not found»; `written(id)` en `annotations.ts` espera al aviso `committed` de la creación.
 
 Al sacar copias del documento:
 

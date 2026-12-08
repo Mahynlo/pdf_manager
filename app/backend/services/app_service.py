@@ -12,8 +12,9 @@ import pypdfium2
 
 from app import LOG_FILE
 from app.backend.host import Host
-from app.backend.rpc import exposed
-from app.backend.settings import Settings
+from app.backend.rpc import UserError, exposed
+from app.backend.settings import LANGUAGES, THEMES, Settings, valid
+from pdf_core.i18n import set_language, tr
 
 LOG_TAIL_BYTES = 256 * 1024  # el visor de registro muestra solo el final del archivo
 QUIT_REQUESTED = "app:quit-requested"  # se cerró la ventana con documentos sin guardar
@@ -39,12 +40,28 @@ class AppService:
 
     @exposed
     def settings(self) -> dict[str, Any]:
-        return {"dark_theme": self._settings.dark_theme}
+        return self._settings.preferences()
 
     @exposed
-    def set_theme(self, dark: bool) -> None:
-        self._settings.set("dark_theme", bool(dark))
-        self._host.apply_theme(bool(dark))
+    def set_theme(self, theme: str, dark: bool) -> None:
+        """``theme``: claro, oscuro o según el sistema; ``dark``: el que se ve (barra de título)."""
+        if theme not in THEMES or not isinstance(dark, bool):
+            raise UserError(f"Tema no válido: {theme!r}", "bad_preference")
+        self._settings.update({"theme": theme, "dark_theme": dark})
+        self._host.apply_theme(dark)
+
+    @exposed
+    def use_language(self, value: str) -> None:
+        """El idioma que muestra la ventana: los mensajes de Python salen en el mismo."""
+        if value not in LANGUAGES:
+            raise UserError(f"Idioma no válido: {value!r}", "bad_preference")
+        set_language(value)
+
+    @exposed
+    def set_preference(self, key: str, value: Any) -> None:
+        if not valid(key, value):
+            raise UserError(f"Preferencia no válida: {key!r} = {value!r}", "bad_preference")
+        self._settings.set(key, value)
 
     @exposed
     def ready(self) -> None:
@@ -84,7 +101,7 @@ class AppService:
                 f.seek(max(0, self._log_file.stat().st_size - LOG_TAIL_BYTES))
                 return f.read().decode("utf-8", errors="replace").replace("\r\n", "\n")
         except FileNotFoundError:
-            return "No hay registro de depuración disponible."
+            return tr("No hay registro de depuración disponible.")
 
     @exposed
     def open_url(self, url: str) -> None:

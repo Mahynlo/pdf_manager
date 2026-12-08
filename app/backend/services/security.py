@@ -13,6 +13,7 @@ from typing import Any
 from app.backend.host import Host
 from app.backend.rpc import UserError, exposed
 from app.backend.services.documents import DocumentService
+from pdf_core.i18n import tr
 from pdf_core.security import PDFSecurityError, PDFSecurityInfo, PDFSecurityManager, password_problem
 
 # Permisos que se pueden conceder al proteger (clave del motor, texto de la casilla).
@@ -56,8 +57,8 @@ class SecurityService:
         """Permisos y niveles rápidos para construir el formulario «Proteger»."""
         presets = PDFSecurityManager.get_default_permissions()
         return {
-            "permissions": [{"key": k, "label": label} for k, label in PERMISSIONS],
-            "presets": [{"key": k, "label": label, "values": presets[k]} for k, label in PRESETS],
+            "permissions": [{"key": k, "label": tr(label)} for k, label in PERMISSIONS],
+            "presets": [{"key": k, "label": tr(label), "values": presets[k]} for k, label in PRESETS],
             "default_preset": DEFAULT_PRESET,
         }
 
@@ -85,7 +86,7 @@ class SecurityService:
         return {
             "protected": info.is_protected,
             "encryption": info.encryption_method if info.is_encrypted else None,
-            "permissions": [{"label": text, "allowed": ok} for text, ok in info.permission_items()],
+            "permissions": [{"label": tr(text), "allowed": ok} for text, ok in info.permission_items()],
         }
 
     @exposed

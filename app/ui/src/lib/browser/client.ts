@@ -4,7 +4,7 @@ import { runTask } from '$lib/engine-tasks.ts';
 import { engine } from '$lib/engine.ts';
 import { t } from '$texts';
 import {
-  droppedPdfs, fileSize, fileUrl, pickFolder, pickPdfs, pickSave, readFiles, writeBack, writeFile, type FileData,
+  droppedPdfs, fileSize, fileUrl, pickFolder, pickCode, pickPdfs, pickSave, readFiles, writeBack, writeFile, type FileData,
 } from './files.ts';
 import type { OnnxReply, OnnxRequest } from './onnx-worker.ts';
 import {
@@ -70,7 +70,7 @@ async function serve(kind: string, json: string, data: Uint8Array | null): Promi
   const request = JSON.parse(json);
   try {
     if (kind === 'pick') {
-      answer(await pickPdfs(request.multiple, request.images));
+      answer(request.code ? await pickCode() : await pickPdfs(request.multiple, request.images));
     } else if (kind === 'folder') {
       answer(await pickFolder(request.output));
     } else if (kind === 'read') {

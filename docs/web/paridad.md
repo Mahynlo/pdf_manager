@@ -62,11 +62,28 @@ Lista de todo lo que hacía la versión Qt, ya retirada, y su estado en la versi
 | Confirmar antes de cerrar con una extracción en curso | ✅ | |
 | Liberar el modelo de OCR tras 12 s sin uso | ✅ | |
 
+## Crear PDF
+
+Nuevo: no existía en Qt. Ver [crear-pdf.md](crear-pdf.md).
+
+| Función | Estado | Notas |
+|---|---|---|
+| Editor de código (JSON5) con colores, sugerencias de pdfmake y errores en su línea | ✅ | CodeMirror 6 |
+| Vista previa al dejar de escribir | ✅ | Las primeras 30 páginas, con el motor PDFium de la app |
+| Plantillas: primeros pasos, carta, factura, informe con índice | ✅ | En los dos idiomas |
+| Insertar imagen | ✅ | Dentro del código; nada se descarga de internet |
+| Abrir en el visor (documento nuevo, se guarda allí) | ✅ | |
+| Guardar y abrir el código como archivo | ❌ | Se recuerda en el equipo (`localStorage`) |
+| JavaScript (funciones de pdfmake) | ❌ | Por seguridad; `{page}` y `{pages}` para el número de página |
+
 ## Ajustes
 
 | Función | Estado | Notas |
 |---|---|---|
-| Tema de la aplicación (sincronizado con el botón de la cabecera) | ✅ | |
+| Tema de la aplicación (sincronizado con el botón de la cabecera) | ✅ | Claro, oscuro o «según el sistema» (sigue al de Windows o del navegador al momento) |
+| Idioma: español o inglés | ✅ | Nuevo: no existía en Qt. Se aplica al volver a abrir; ver [idiomas.md](idiomas.md) |
+| Visor de PDF: zoom, modo de vista y miniaturas al abrir | ✅ | Nuevo. En el móvil siempre ajusta al ancho y sin miniaturas |
+| Acerca de: versión, enlaces y licencias de terceros | ✅ | Nuevo |
 | Historial de recientes: vaciar | ✅ | Inicio se actualiza al momento |
 | Registro de diagnóstico y versión de motores | ✅ | Registro propio de la app: `~/.pdf_manager/app.log` |
 | Atajos de teclado | ✅ | Los del visor funcionan a medida que se migran sus funciones |
@@ -99,6 +116,7 @@ Lista de todo lo que hacía la versión Qt, ya retirada, y su estado en la versi
 | Texto libre (editable en la página, doble clic), notas adhesivas, sellos rápidos y leyendas guardadas (gestor) | ✅ | Leyendas en el mismo archivo que Qt y Flet |
 | Puntero de objetos y edición de anotaciones: mover, redimensionar, color, relleno, grosor, tamaño de letra, duplicar (Ctrl+D), orden, borrar (Supr), flechas | ✅ | «Traer al frente» y «Enviar al fondo» en la barra de propiedades (con las imágenes no: no se pueden volver a crear). Nuevo: girar formas y texto, mover los extremos de una flecha; grosor de 0,5 a 100 pt, color personalizado con «Aplicar», estilo recordado por herramienta y «Crear sello» en figuras y trazos (Duplicar, solo en figuras y trazos; `Ctrl+D` en todas). Varias se seleccionan con Ctrl+clic |
 | Leyendas y sellos guardados | ✅ | Ver «Texto libre, notas…»; también «Gestionar Leyendas y Sellos…» en el menú ⋮ |
+| Formularios: rellenar campos (texto, casilla, opción, listas), crear campos, sus propiedades y los datos | ✅ | Nuevo con EmbedPDF (`plugin-form`), en su propia sección: barra «Formularios» (Rellenar / Editar campos, crear, crear varios seguidos, campo anterior y siguiente) y panel lateral (lista de campos, propiedades por tipo como en los editores de formularios, exportar/importar datos en .json y vaciar). Ver «Formularios» en `embedpdf.md` |
 | OCR: página actual, por lotes, área, métricas; copiar y guardar TXT | ✅ | Panel «OCR» del lateral derecho (su icono en la barra vertical). El texto reconocido se puede seleccionar, buscar y exportar; el modelo se libera tras 12 s sin uso. Al girar una página se descarta su OCR (ya no coincide con lo que se ve) |
 | Censura: términos, patrones (DNI, correos, tarjetas…), perfiles, vista previa, aplicar | ✅ | Pestaña «Censura»; también desde la barra de la selección y desde «Buscar». Con EmbedPDF, cada coincidencia es una marca en la página que se revisa, se mueve, se borra o se deshace; nuevo: «Marcar» un texto o un área a mano. Incluye el texto de OCR (y al censurar se borran también esas palabras). Un documento censurado solo se guarda como copia (`_censurado.pdf`). «Aa» distingue mayúsculas de verdad (en Qt no tenía efecto en frases) |
 | Imprimir: rango, orden inverso, intercalar, vista previa | ✅ | Menú ⋮ y Ctrl+P: el diálogo de WebView2 (vista previa, impresora, copias, páginas, pares/impares, orientación, color, márgenes, escala, doble cara) con el PDF y sus anotaciones, en vectorial. Sin orden inverso ni orientación automática por página (estaban en el diálogo propio retirado) |

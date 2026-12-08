@@ -121,6 +121,9 @@ muestra ahí mismo.
 
 - Un `null` de JavaScript llega a Python como `JsNull`, no como `None`, y es verdadero para `is not None`.
 - IDBFS no guarda enlaces simbólicos: uno en `/home/pyodide` rompe el arranque siguiente.
+- `/home/pyodide` se copia a IndexedDB 1 s después de la última llamada (`persistSoon`, `worker.ts`);
+  cada llamada reinicia esa espera. Las que cambian preferencias (`PERSIST_NOW`) se guardan al
+  momento: si no, recargar justo después de elegir el idioma las perdía.
 - onnxruntime-web crea sus hilos cargando su propio script. Si Vite lo empaqueta, cada hilo arranca
   `onnx-worker` y el OCR se cuelga, **solo en producción**. Por eso `onnx/` va copiado aparte
   (`wasmPaths`). Vite sigue emitiendo una copia de su `.wasm` en `assets/`, que nadie pide.

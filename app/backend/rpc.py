@@ -11,6 +11,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from typing import Any, TypeVar
+from pdf_core.i18n import tr, translate
 
 log = logging.getLogger(__name__)
 
@@ -57,10 +58,10 @@ class Registry:
         try:
             return {"ok": True, "value": func(*(args or []))}
         except UserError as ex:
-            return _failure(ex.code, str(ex))
+            return _failure(ex.code, translate(str(ex)))
         except Exception as ex:  # el frontend nunca debe quedarse sin respuesta
             log.exception("Fallo en %s", method)
-            return _failure("internal", f"Error inesperado: {ex}")
+            return _failure("internal", tr("Error inesperado: {}", translate(str(ex))))
 
 
 class Api:

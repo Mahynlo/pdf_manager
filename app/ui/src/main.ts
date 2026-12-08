@@ -1,14 +1,16 @@
-// Arranque de la interfaz: estilos, tema guardado y componente raíz.
+// Arranque de la interfaz: estilos, idioma y tema guardados, y componente raíz.
 import { mount, unmount } from 'svelte';
 import App from './App.svelte';
 import { call } from './lib/api.ts';
 import { listenEngineTasks } from './lib/engine.ts';
+import { loadPreferences } from './lib/prefs.svelte.ts';
 import type { AppSettings } from './lib/types.ts';
 import { theme } from './lib/theme.svelte.ts';
 import Splash from './shell/Splash.svelte';
-import { t } from '$texts';
+import { language, rememberLanguage, systemLanguage, t } from '$texts';
 // Estilos globales (tokens.css: colores del tema; el resto, por área de la app).
 import './styles/tokens.css';
+import './styles/cursors.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/shell.css';
@@ -17,6 +19,7 @@ import './styles/security.css';
 import './styles/extract.css';
 import './styles/settings.css';
 import './styles/help.css';
+import './styles/create.css';
 import './styles/viewer.css';
 import './styles/style-panels.css';
 import './styles/images.css';
@@ -27,7 +30,8 @@ const BACKEND_HINT_MS = 4000;
 // En la versión de navegador, Python tarda unos segundos en arrancar.
 let splash: { fail(message: string): void } | null = null;
 
-async function boot(): Promise<void> {
+/** Arranca la interfaz; `false` si en vez de eso vuelve a cargar la página (otro idioma). */
+async function boot(): Promise<boolean> {
   let hint: ReturnType<typeof setTimeout> | undefined;
   if (import.meta.env.MODE === 'browser') {
     theme.restore();
@@ -41,13 +45,25 @@ async function boot(): Promise<void> {
   }
   const settings = await call<AppSettings>('app.settings');
   clearTimeout(hint);
+  // El idioma guardado (o el elegido al instalar) manda sobre el de esta carga, que se eligió sin
+  // saberlo (texts/index.ts): si no coincide, se vuelve a cargar con él antes de mostrar nada.
+  // La primera vez se guarda el del sistema, para que Python hable el mismo.
+  const wanted = settings.language ?? systemLanguage();
+  if (!settings.language) await call('app.set_preference', 'language', wanted);
+  if (wanted !== language && rememberLanguage(wanted)) {
+    location.reload();
+    return false;
+  }
+  await call('app.use_language', language);
   if (splash) void unmount(splash);
   splash = null;
   document.body.textContent = '';
-  theme.init(settings.dark_theme);
+  theme.init(settings);
+  loadPreferences(settings);
   // En <body>: base.css lo maqueta en columna (cabecera, vistas, barra de estado).
   mount(App, { target: document.body });
   listenEngineTasks();
+  return true;
 }
 
 // La ventana se crea oculta y se muestra con app.ready, ya con el tema aplicado
@@ -57,5 +73,8 @@ boot()
     console.error(err);
     if (splash) splash.fail(err.message);
     else document.body.textContent = t.shell.boot.failed(err.message);
+    return true;
   })
-  .finally(() => call('app.ready'));
+  .then((shown) => {
+    if (shown) call('app.ready');
+  });

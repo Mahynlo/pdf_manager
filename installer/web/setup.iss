@@ -9,6 +9,10 @@
 ;  Los modelos de OCR son un componente aparte, marcado por defecto. Sin él, la app los
 ;  descarga la primera vez que se usa el OCR (src/pdf_core/ocr/models.py).
 ;  Las imágenes del asistente (images\) las genera installer\web\make_images.py.
+;
+;  Idiomas: español e inglés. El asistente pregunta cuál al empezar (propone el de Windows) y
+;  lo deja en {app}\defaults.ini: es el idioma de la app hasta que se elija otro en
+;  Configuración (app/backend/settings.py). Ver docs/web/idiomas.md.
 ; ============================================================
 
 #define MyAppName        "Extraer PDFs"
@@ -55,46 +59,79 @@ PrivilegesRequired=admin
 MinVersion=10.0
 
 [Languages]
-Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+; El nombre es el código que guarda defaults.ini (y el que lee la app): «es» o «en».
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
 #if Pos("beta", MyAppVersion) > 0
-WelcomeLabel2=Se instalará [name/ver] en el equipo.%n%nVisualiza, anota, censura, combina y protege archivos PDF, y reconoce el texto de los escaneados (OCR).%n%nEsta es una versión de pruebas (beta): si algo falla, avísanos en GitHub. Para trabajo importante, guarda una copia de tus PDF antes de editarlos.
+es.WelcomeLabel2=Se instalará [name/ver] en el equipo.%n%nVisualiza, anota, censura, combina y protege archivos PDF, y reconoce el texto de los escaneados (OCR).%n%nEsta es una versión de pruebas (beta): si algo falla, avísanos en GitHub. Para trabajo importante, guarda una copia de tus PDF antes de editarlos.
+en.WelcomeLabel2=This will install [name/ver] on your computer.%n%nView, annotate, redact, merge and protect PDF files, and recognize the text of scans (OCR).%n%nThis is a test (beta) version: if something fails, let us know on GitHub. For important work, keep a copy of your PDFs before editing them.
 #else
-WelcomeLabel2=Se instalará [name/ver] en el equipo.%n%nVisualiza, anota, censura, combina y protege archivos PDF, y reconoce el texto de los escaneados (OCR).
+es.WelcomeLabel2=Se instalará [name/ver] en el equipo.%n%nVisualiza, anota, censura, combina y protege archivos PDF, y reconoce el texto de los escaneados (OCR).
+en.WelcomeLabel2=This will install [name/ver] on your computer.%n%nView, annotate, redact, merge and protect PDF files, and recognize the text of scans (OCR).
 #endif
-SelectComponentsLabel2=Elige qué instalar. Los modelos de OCR permiten reconocer texto sin conexión; si no los instalas, se descargarán de internet (unos 38 MB) la primera vez que uses el OCR.
+es.SelectComponentsLabel2=Elige qué instalar. Los modelos de OCR permiten reconocer texto sin conexión; si no los instalas, se descargarán de internet (unos 38 MB) la primera vez que uses el OCR.
+en.SelectComponentsLabel2=Choose what to install. The OCR models let you recognize text offline; if you don't install them, they'll be downloaded from the internet (about 38 MB) the first time you use OCR.
+
+[CustomMessages]
+es.TypeFull=Completa (recomendada): incluye los modelos de OCR
+en.TypeFull=Full (recommended): includes the OCR models
+es.TypeCompact=Compacta: los modelos de OCR se descargan al usarlo por primera vez
+en.TypeCompact=Compact: the OCR models are downloaded the first time you use it
+es.TypeCustom=Personalizada
+en.TypeCustom=Custom
+es.ComponentOcr=Modelos de OCR (reconocer texto sin conexión)
+en.ComponentOcr=OCR models (recognize text offline)
+es.TaskAssoc=Abrir archivos PDF con %1 (agrega a «Abrir con»)
+en.TaskAssoc=Open PDF files with %1 (adds it to “Open with”)
+es.GroupAssoc=Asociación de archivos:
+en.GroupAssoc=File association:
+es.PdfDocument=Documento PDF (%1)
+en.PdfDocument=PDF document (%1)
+es.AppDescription=Visualiza, anota, censura, combina y aplica OCR a archivos PDF
+en.AppDescription=View, annotate, redact, merge and run OCR on PDF files
 
 [Types]
-Name: "full";    Description: "Completa (recomendada): incluye los modelos de OCR"
-Name: "compact"; Description: "Compacta: los modelos de OCR se descargan al usarlo por primera vez"
-Name: "custom";  Description: "Personalizada"; Flags: iscustom
+Name: "full";    Description: "{cm:TypeFull}"
+Name: "compact"; Description: "{cm:TypeCompact}"
+Name: "custom";  Description: "{cm:TypeCustom}"; Flags: iscustom
 
 [Components]
-Name: "app"; Description: "{#MyAppName}";                                Types: full compact custom; Flags: fixed
-Name: "ocr"; Description: "Modelos de OCR (reconocer texto sin conexión)"; Types: full
+Name: "app"; Description: "{#MyAppName}";       Types: full compact custom; Flags: fixed
+Name: "ocr"; Description: "{cm:ComponentOcr}"; Types: full
 
 [Tasks]
-Name: "desktopicon"; Description: "Crear acceso directo en el &escritorio"; GroupDescription: "Accesos directos:"; Flags: unchecked
-Name: "assocpdf";    Description: "Abrir archivos PDF con {#MyAppName} (agrega a 'Abrir con')"; GroupDescription: "Asociación de archivos:"
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "assocpdf";    Description: "{cm:TaskAssoc,{#MyAppName}}"; GroupDescription: "{cm:GroupAssoc}"
 
 [Files]
 ; La app sin los modelos de OCR (los diccionarios *.txt, pequeños, sí van siempre)
 Source: "{#MyAppSourceDir}\*"; DestDir: "{app}"; Excludes: "{#OcrModelsDir}\*.onnx"; Flags: ignoreversion recursesubdirs createallsubdirs; Components: app
 Source: "{#MyAppSourceDir}\{#OcrModelsDir}\*.onnx"; DestDir: "{app}\{#OcrModelsDir}"; Flags: ignoreversion; Components: ocr
 
+[INI]
+; El idioma elegido en el asistente: el de la app hasta que se cambie en Configuración.
+Filename: "{app}\defaults.ini"; Section: "app"; Key: "language"; String: "{language}"
+
+[UninstallDelete]
+Type: files; Name: "{app}\defaults.ini"
+
 [InstallDelete]
+; El acceso para desinstalar se llama según el idioma: se quita el de una instalación en el otro
+Type: files; Name: "{group}\Desinstalar {#MyAppName}.lnk"; Languages: en
+Type: files; Name: "{group}\Uninstall {#MyAppName}.lnk"; Languages: es
 ; Al reinstalar sin el componente, se quitan los modelos de una instalación anterior completa
 Type: files; Name: "{app}\{#OcrModelsDir}\*.onnx"; Components: not ocr
 
 [Icons]
 Name: "{group}\{#MyAppName}";             Filename: "{app}\{#MyAppExeName}"
-Name: "{group}\Desinstalar {#MyAppName}"; Filename: "{uninstallexe}"
+Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{commondesktop}\{#MyAppName}";     Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Registry]
 ; ── ProgID: el exe recibe la ruta como argumento (no necesita launcher) ─────
-Root: HKCR; Subkey: "{#MyAppProgID}";                      ValueType: string; ValueName: ""; ValueData: "Documento PDF (Extraer PDFs)"; Flags: uninsdeletekey
+Root: HKCR; Subkey: "{#MyAppProgID}";                      ValueType: string; ValueName: ""; ValueData: "{cm:PdfDocument,{#MyAppName}}"; Flags: uninsdeletekey
 Root: HKCR; Subkey: "{#MyAppProgID}\DefaultIcon";          ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
 Root: HKCR; Subkey: "{#MyAppProgID}\shell\open\command";   ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 
@@ -107,7 +144,7 @@ Root: HKCR; Subkey: "Applications\{#MyAppExeName}\SupportedTypes";         Value
 ; ── Capacidades (Configuración → Aplicaciones predeterminadas) ─────────────
 Root: HKLM; Subkey: "Software\{#MyAppName} Web";                                        Flags: uninsdeletekey
 Root: HKLM; Subkey: "Software\{#MyAppName} Web\Capabilities";   ValueType: string; ValueName: "ApplicationName";        ValueData: "{#MyAppName}"
-Root: HKLM; Subkey: "Software\{#MyAppName} Web\Capabilities";   ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Visualiza, anota, censura, combina y aplica OCR a archivos PDF"
+Root: HKLM; Subkey: "Software\{#MyAppName} Web\Capabilities";   ValueType: string; ValueName: "ApplicationDescription"; ValueData: "{cm:AppDescription}"
 Root: HKLM; Subkey: "Software\{#MyAppName} Web\Capabilities\FileAssociations"; ValueType: string; ValueName: ".pdf"; ValueData: "{#MyAppProgID}"
 Root: HKLM; Subkey: "Software\RegisteredApplications";          ValueType: string; ValueName: "{#MyAppName} Web";       ValueData: "Software\{#MyAppName} Web\Capabilities"; Flags: uninsdeletevalue
 
@@ -115,4 +152,4 @@ Root: HKLM; Subkey: "Software\RegisteredApplications";          ValueType: strin
 Root: HKCR; Subkey: ".pdf\OpenWithProgids"; ValueType: string; ValueName: "{#MyAppProgID}"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assocpdf
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Ejecutar {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent

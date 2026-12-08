@@ -11,6 +11,9 @@ uv run python -m app.main --debug    # con herramientas de desarrollo (F12)
 uv run pytest tests/test_app_backend.py tests/test_web_architecture.py
 ```
 
+Las pruebas e2e (recorridos con Playwright en Edge, fuera de `pytest` y sin añadir Playwright como
+dependencia) están en [tests/e2e](../../tests/e2e/README.md).
+
 ## Documentos
 
 | Documento | Contenido |
@@ -23,7 +26,9 @@ uv run pytest tests/test_app_backend.py tests/test_web_architecture.py
 | [svelte.md](svelte.md) | La interfaz en Svelte (`app/ui`): estructura, compilación y cómo escribir componentes |
 | [embedpdf.md](embedpdf.md) | Migración del visor a EmbedPDF paso a paso: plan, estado y cómo está hecho cada paso |
 | [imagenes-pdf.md](imagenes-pdf.md) | Imágenes en el visor: el PDF que se escribe con ellas, el documento nuevo sin archivo, insertar y ajustar páginas, exportar páginas como imágenes |
+| [crear-pdf.md](crear-pdf.md) | Crear PDF con código: pdfmake en un worker, el editor (CodeMirror), el panel Diseño (editar sin escribir código), la vista previa y por qué el código es JSON5 y no JavaScript |
 | [navegador.md](navegador.md) | La app en un navegador: el mismo Python en wasm (Pyodide) |
+| [idiomas.md](idiomas.md) | Español e inglés: cómo se elige el idioma, los catálogos de la interfaz, los mensajes de Python, la Ayuda y el instalador |
 | [ayuda.md](ayuda.md) | La Ayuda: cómo se escriben las guías (título, índice, teclas, recuadros, enlaces) y cómo se regeneran sus capturas |
 | [diseno.md](diseno.md) | Paleta de colores, tipografía, medidas y cómo es la pantalla de Inicio |
 | [responsive.md](responsive.md) | Adaptación a cada pantalla: cortes, reglas y cómo comprobarlo |
@@ -41,6 +46,8 @@ uv run pytest tests/test_app_backend.py tests/test_web_architecture.py
 - **Inicio**: abrir un documento (o soltarlo), herramientas y archivos recientes con su tamaño.
 - **Combinar, Seguridad y Extraer**: completas, con trabajos en segundo plano, contraseñas y progreso.
 - **Ajustes y Ayuda**: tema, recientes, registro de diagnóstico, atajos y manuales.
+- **Crear PDF** (beta): un documento escrito como código de pdfmake (JSON5) o con el panel Diseño, con vista
+  previa al escribir, plantillas e imágenes; se abre en el visor para guardarlo (ver [crear-pdf.md](crear-pdf.md)).
 - **Visor de PDF** (páginas dibujadas por EmbedPDF, ver [embedpdf.md](embedpdf.md)):
   - Lectura: zoom, modos de vista, navegación, miniaturas, índice, modo noche.
   - Páginas: rotar, mover (también arrastrando miniaturas), duplicar, insertar, eliminar y extraer.
@@ -73,6 +80,9 @@ uv run pytest tests/test_app_backend.py tests/test_web_architecture.py
 ### Pendiente
 
 - **Pruebas de la 0.1.30-beta-web** (segunda versión de pruebas): uso real del visor, ahora dueño del documento, y del instalador antes de sacar una versión estable.
+- **Crear PDF con código**: en beta (etiqueta «Beta» en Inicio, el menú y su cabecera); falta uso real
+  del panel Diseño, de abrir y guardar el `.json5` con los diálogos de Windows y de documentos largos.
+  Pendiente también: elegir un bloque haciendo clic en la vista previa. Ver [crear-pdf.md](crear-pdf.md#estado-beta).
 - **Asistente IA con agente**: en fase de pruebas, no está probado del todo. Sin un proveedor
   configurado (clave de API o IA local) responde en modo básico.
 - **En pruebas con uso real**: censura con marcas, deshacer las operaciones de página, anotaciones,

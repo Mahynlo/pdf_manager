@@ -181,6 +181,12 @@ class Shell {
     return true;
   }
 
+  /** Abre `pdf` (lo que hace «Crear PDF») como documento nuevo, sin guardar, llamado `name`. */
+  async openCreated(name: string, pdf: ArrayBuffer): Promise<boolean> {
+    const info = await call<DocumentInfo>('viewer.create', name, await send(pdf.slice(0)));
+    return this._showDocument(info);
+  }
+
   // ── Imágenes a PDF ─────────────────────────────────────────────────────
   /** «Imágenes a PDF»: elegirlas con el selector de la ventana. */
   async imagesToPdf(): Promise<void> {
@@ -369,7 +375,7 @@ class Shell {
         items.push('separator');
         section = tool.section ?? 0;
       }
-      items.push({ label: tool.menuLabel, icon: tool.icon, onSelect: () => this.open(tool.key) });
+      items.push({ label: tool.menuLabel, icon: tool.icon, beta: tool.beta, onSelect: () => this.open(tool.key) });
     }
     items.push('separator', { label: T.brand.theme, icon: 'moon', onSelect: this.toggleTheme });
     return items;

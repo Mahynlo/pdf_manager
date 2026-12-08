@@ -9,6 +9,9 @@ const HOME = '/home/pyodide'; // preferencias, leyendas, sellos y firmas: se con
 const BACKEND_ROOT = '/backend';
 const PERSIST_DELAY_MS = 1000;
 const BLOB_LIFETIME_MS = 120_000;
+// Las que cambian preferencias se guardan al momento: tras elegir el idioma es habitual recargar
+// enseguida, antes de que venza PERSIST_DELAY_MS.
+const PERSIST_NOW = new Set(['app.set_theme', 'app.set_preference']);
 
 /** Lo que Python usa de `Backend` (app/browser/main.py). */
 interface Backend {
@@ -112,13 +115,18 @@ async function start({ base, control: sharedControl, reply: sharedReply, inbox: 
   scope.postMessage({ type: 'ready' });
 }
 
-function settle(): void {
+function settle(now = false): void {
   try {
     backend.settle();
   } catch (err) {
     scope.postMessage({ type: 'failed', message: (err as Error).message ?? String(err) });
   }
-  persistSoon();
+  if (now) {
+    clearTimeout(persisting);
+    void syncHome(false).catch(console.error);
+  } else {
+    persistSoon();
+  }
 }
 
 scope.onmessage = ({ data: message }) => {
@@ -131,7 +139,7 @@ scope.onmessage = ({ data: message }) => {
       break;
     case 'call':
       scope.postMessage({ type: 'result', id: message.id, json: backend.call(message.method, message.args) });
-      settle();
+      settle(PERSIST_NOW.has(message.method));
       break;
     case 'open':
       backend.open_files(message.paths);

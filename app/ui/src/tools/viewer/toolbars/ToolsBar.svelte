@@ -1,7 +1,7 @@
 <!--
   Barra de anotaciones (AnnotSubBar en Qt): marcar texto, formas, trazos, texto e imagen y, al
-  final, el estilo de la herramienta activa (colores rápidos, color, grosor, relleno, letra: los
-  que tiene; annotations/styles.svelte.ts), centrada. Se abre con «Anotar» en la barra superior, donde están también la mano, la
+  final, el estilo de la herramienta activa (colores rápidos, color,
+  grosor, relleno, letra: los que tiene; annotations/styles.svelte.ts), centrada. Se abre con «Anotar» en la barra superior, donde están también la mano, la
   selección de texto y el puntero (Toolbar.svelte). Los sellos y la firma, en el panel lateral.
 
   Se compacta para caber (lib/fit.ts, `data-level` en styles/viewer.css):

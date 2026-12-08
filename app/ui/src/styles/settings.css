@@ -13,7 +13,20 @@
   color: var(--accent);
   background: var(--accent-light);
 }
-.theme-select { width: 170px; }
+.setting-select { width: 190px; }
+
+/* Acerca de */
+.about { display: flex; align-items: center; gap: 14px; }
+.about__logo { flex: none; border-radius: 12px; }
+.about__name { font-size: 16px; font-weight: 600; }
+.about__links { display: flex; flex-wrap: wrap; gap: 8px; }
+.about__links .btn { text-decoration: none; }
+
+.licenses-dialog { width: min(720px, 92vw); }
+.licenses { width: 100%; border-collapse: collapse; font-size: 14px; }
+.licenses th { text-align: left; font-weight: 600; color: var(--text-muted); }
+.licenses th, .licenses td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.licenses code { font-size: 12px; }
 
 .shortcut-group { padding-top: 6px; }
 .shortcut-row { display: flex; align-items: center; gap: 12px; padding: 4px 6px; font-size: 14px; }

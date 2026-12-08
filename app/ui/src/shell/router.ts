@@ -18,6 +18,7 @@ const TOOL_PATHS: Record<string, string> = {
   extract: 'extraer',
   merge: 'unir',
   security: 'seguridad',
+  create: 'crear',
   settings: 'ajustes',
   help: 'ayuda',
 };

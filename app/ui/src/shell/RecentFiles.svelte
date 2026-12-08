@@ -6,7 +6,7 @@
   import type { RecentFile } from '$lib/types.ts';
   import { toast } from '$lib/ui.ts';
   import { shell } from './shell.svelte.ts';
-  import { t } from '$texts';
+  import { locale, t } from '$texts';
 
   const T = t.shell.recent;
   // En el navegador la ruta es interna (/files/3/…): no se muestra su carpeta, ni hay carpeta que abrir.
@@ -26,7 +26,7 @@
   $effect(() => on('recent:changed', refresh));
   refresh();
 
-  const NUMBER = new Intl.NumberFormat('es', { maximumFractionDigits: 1 });
+  const NUMBER = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   /** «840 KB», «12,4 MB». */
   function size(bytes: number): string {
     const kb = bytes / 1024;

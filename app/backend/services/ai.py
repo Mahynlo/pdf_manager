@@ -31,6 +31,7 @@ from pdf_core import redaction
 from pdf_core.agent import config as agent_config
 from pdf_core.agent.pdf_agent import AgentDocument
 from pdf_core.agent.providers import MAX_CONTEXT, MIN_CONTEXT, PROVIDERS, BadAddress, check_base_url
+from pdf_core.i18n import tr, translate
 
 log = logging.getLogger(__name__)
 
@@ -155,11 +156,11 @@ class AiService:
 
     @exposed
     def summary(self, doc_id: int) -> dict[str, Any]:
-        return self._ask(doc_id, "Generar Resumen Ejecutivo", lambda agent, doc, _h: agent.summarize(doc), _basic_summary)
+        return self._ask(doc_id, tr("Generar Resumen Ejecutivo"), lambda agent, doc, _h: agent.summarize(doc), _basic_summary)
 
     @exposed
     def key_data(self, doc_id: int) -> dict[str, Any]:
-        return self._ask(doc_id, "Extraer Datos Clave", lambda agent, doc, _h: agent.extract_key_info(doc),
+        return self._ask(doc_id, tr("Extraer Datos Clave"), lambda agent, doc, _h: agent.extract_key_info(doc),
                          _basic_key_data)
 
     @exposed
@@ -172,7 +173,7 @@ class AiService:
             suggestions = _parse_suggestions(agent.suggest_redactions(doc, level))
             return _suggestions_text(suggestions), suggestions
 
-        return self._ask(doc_id, "Detectar Datos Sensibles", with_agent, _basic_sensitive)
+        return self._ask(doc_id, tr("Detectar Datos Sensibles"), with_agent, _basic_sensitive)
 
     # ── Auxiliares ───────────────────────────────────────────────────────
     def _ask(self, doc_id: int, prompt: str, with_agent: Callable, basic: Callable) -> dict[str, Any]:
@@ -200,7 +201,7 @@ class AiService:
             provider = _current_provider()
             message = _without_key(str(ex), agent_config.get_api_key(provider))
             log.error("Fallo del asistente IA: %s: %s", type(ex).__name__, message)
-            answer = {"role": "error", "text": f"{message}\n{_hint(provider)}", "mode": "ia"}
+            answer = {"role": "error", "text": f"{translate(message)}\n{_hint(provider)}", "mode": "ia"}
         with self._lock:
             session.messages += [user, answer]
             if answer["role"] == "assistant":
@@ -260,8 +261,8 @@ def _checked_url(url: str) -> str:
 
 def _hint(provider: str) -> str:
     if PROVIDERS[provider].local:
-        return "(Comprueba que el servidor de IA local está en marcha, su dirección y el modelo.)"
-    return "(Verifica tu clave de API, el modelo y la conexión a Internet.)"
+        return tr("(Comprueba que el servidor de IA local está en marcha, su dirección y el modelo.)")
+    return tr("(Verifica tu clave de API, el modelo y la conexión a Internet.)")
 
 
 def _installed(module: str) -> bool:
@@ -284,29 +285,32 @@ def _snapshot(viewer: ViewerService, entry: Any) -> AgentDocument:
 
 
 # ── Modo básico ──────────────────────────────────────────────────────────────
+def _basic_note() -> str:
+    return f"\n\n_{tr(BASIC_NOTE)}_"
+
+
 def _basic_search(doc: AgentDocument, prompt: str) -> str:
     words = [w.lower() for w in re.findall(r"\w+", prompt) if len(w) > 2]
     matches = []
     for i, text in enumerate(doc.pages):
         if words and any(w in text.lower() for w in words):
-            matches.append(f"- **Pág {i + 1}:** {' '.join(text.split())[:SNIPPET]}…")
+            matches.append(tr("- **Pág {}:** {}…", i + 1, " ".join(text.split())[:SNIPPET]))
     if not matches:
-        return f"No se encontraron coincidencias directas para la consulta.\n\n_{BASIC_NOTE}_"
-    return "Coincidencias encontradas en el texto:\n\n" + "\n".join(matches[:MAX_SNIPPETS]) + f"\n\n_{BASIC_NOTE}_"
+        return tr("No se encontraron coincidencias directas para la consulta.") + _basic_note()
+    return tr("Coincidencias encontradas en el texto:") + "\n\n" + "\n".join(matches[:MAX_SNIPPETS]) + _basic_note()
 
 
 def _basic_summary(doc: AgentDocument) -> str:
     first = " ".join((doc.pages[0] if doc.pages else "").split())[:500]
-    return (f"**Resumen básico**\n\nDocumento de {len(doc.pages)} páginas.\n\n"
-            f"Inicio del texto: {first}…\n\n_{BASIC_NOTE}_")
+    return tr("**Resumen básico**\n\nDocumento de {} páginas.\n\nInicio del texto: {}…", len(doc.pages), first) + _basic_note()
 
 
 def _basic_key_data(doc: AgentDocument) -> str:
     labels = {"title": "Título", "author": "Autor", "subject": "Asunto", "keywords": "Palabras clave",
               "creator": "Creador", "producer": "Productor", "creationDate": "Creación", "modDate": "Modificación"}
-    rows = [f"- **{label}:** {doc.metadata[key]}" for key, label in labels.items() if doc.metadata.get(key)]
-    body = "\n".join(rows) if rows else "El documento no tiene metadatos."
-    return f"**Metadatos del PDF** ({doc.name}, {len(doc.pages)} páginas)\n\n{body}\n\n_{BASIC_NOTE}_"
+    rows = [f"- **{tr(label)}:** {doc.metadata[key]}" for key, label in labels.items() if doc.metadata.get(key)]
+    body = "\n".join(rows) if rows else tr("El documento no tiene metadatos.")
+    return tr("**Metadatos del PDF** ({}, {} páginas)", doc.name, len(doc.pages)) + f"\n\n{body}" + _basic_note()
 
 
 def _basic_sensitive(doc: AgentDocument) -> tuple[str, list[dict]]:
@@ -318,11 +322,11 @@ def _basic_sensitive(doc: AgentDocument) -> tuple[str, list[dict]]:
             for value in pattern.findall(text):
                 value = value.strip().rstrip(".,;:")  # el punto que cierra la frase no es del dato
                 if value and value not in found:
-                    found[value] = {"texto": value, "categoria": category, "motivo": f"Encontrado en la pág. {i + 1}",
+                    found[value] = {"texto": value, "categoria": category, "motivo": tr("Encontrado en la pág. {}", i + 1),
                                     "tipo": "literal"}
     # Un trozo de otro dato (los dígitos de una tarjeta que parecen un teléfono) no se repite.
     suggestions = [s for v, s in found.items() if not any(v != other and v in other for other in found)]
-    return _suggestions_text(suggestions) + f"\n\n_{BASIC_NOTE}_", suggestions
+    return _suggestions_text(suggestions) + _basic_note(), suggestions
 
 
 def _parse_suggestions(raw: str) -> list[dict]:
@@ -344,9 +348,9 @@ def _parse_suggestions(raw: str) -> list[dict]:
 
 def _suggestions_text(suggestions: list[dict]) -> str:
     if not suggestions:
-        return "No se detectaron datos sensibles."
+        return tr("No se detectaron datos sensibles.")
     lines = [f"- **{s['categoria']}:** {s['texto']}" for s in suggestions]
-    return f"Se detectaron {len(suggestions)} dato(s) que convendría censurar:\n\n" + "\n".join(lines)
+    return tr("Se detectaron {} dato(s) que convendría censurar:", len(suggestions)) + "\n\n" + "\n".join(lines)
 
 
 def _without_key(text: str, key: str) -> str:

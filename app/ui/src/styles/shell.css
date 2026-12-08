@@ -48,7 +48,7 @@
   scrollbar-width: none;
 }
 .tabbar::-webkit-scrollbar { display: none; }
-.tabbar.is-reordering { cursor: grabbing; }
+.tabbar.is-reordering { cursor: var(--cursor-grabbing); }
 
 /* Flechas de los lados: con ratón y solo si las pestañas no caben (con el dedo se desliza). */
 .tabstrip__scroll {
@@ -101,7 +101,7 @@
   background: var(--bg-base);
   border-color: var(--border-light);
   box-shadow: var(--shadow-2);
-  cursor: grabbing;
+  cursor: var(--cursor-grabbing);
   transition: none;
 }
 
