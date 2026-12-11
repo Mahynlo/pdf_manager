@@ -1,0 +1,290 @@
+# Rendimiento
+
+Qué tan rápida es la app y cuánta memoria usa, medido con pruebas, y qué se podría mejorar. **Es una
+investigación: todavía no se ha cambiado nada.** Las mejoras de abajo son candidatas; cada una se
+probará midiendo antes y después. Medido el 2026-12-10 con la 0.2.0-beta-web instalada.
+
+## Resumen
+
+- **El uso normal va bien:**
+  - un PDF se ve en 1–1,5 s;
+  - el desplazamiento va a 100–118 cuadros por segundo;
+  - el zoom tarda menos de 0,1 s;
+  - la búsqueda da el primer resultado en 0,2–0,3 s.
+- **Lo mejorable es la memoria:**
+  - unos 520–600 MB solo en Inicio;
+  - más de 1,6 GB con un escaneado de 125 MB abierto;
+  - y una parte no se devuelve al cerrarlo.
+- **La mayor ganancia fácil:** `numpy` reserva 267 MB al importarse (los búferes de OpenBLAS, uno por
+  hilo). Limitar los hilos lo deja en 42 MB.
+- **Al minimizar** la memoria que muestra el Administrador de tareas baja casi a cero. Una parte se libera
+  de verdad (unos 300 MB con un escaneado abierto) y el resto solo sale de la RAM (ver
+  [Al minimizar la ventana](#3-al-minimizar-la-ventana)).
+
+## Cómo se midió
+
+Hay dos partes, porque ninguna sirve para medirlo todo:
+
+| Parte | Qué es | Qué mide |
+|---|---|---|
+| **Instalada** | El `ExtraerPDFs.exe` instalado, con `USERPROFILE` en una carpeta temporal | Arranque, memoria y CPU de sus procesos, memoria con cada PDF, minimizar |
+| **Fuente** | [`tests/e2e/lanzar_aislado.py`](../../tests/e2e/lanzar_aislado.py) (mismo código, puerto 42011, datos temporales) con Playwright por CDP | Tiempos de dibujo, desplazamiento, zoom, búsqueda, memoria al abrir y cerrar |
+
+- **Por qué dos partes:** con `USERPROFILE` cambiado, WebView2 recibe `--remote-debugging-port` pero
+  no abre el puerto. Así que a la instalada no se le puede medir lo que pasa dentro de la página. Sin
+  cambiar `USERPROFILE` tocaría los recientes, los ajustes y las claves reales.
+- **Aislamiento:** ninguna de las dos lee ni escribe los datos reales. El script compara la fecha de
+  los archivos de `~` y `~/.pdf_manager` antes y después: no se tocó ninguno.
+- **Arranque de la instalada:** se lanza con `--debug` para que el registro marque cuándo cargó la
+  página (`loaded event fired`). La ventana de DevTools que abre `--debug` se cierra antes de medir la
+  memoria.
+- **Abrir los PDF:** las rutas se envían por la tubería de la instancia única (como «Abrir con»), con
+  `SingleInstance(nombre)._send([ruta])`. Así no se suma el arranque de un segundo `.exe`.
+- **Memoria:** se suman los procesos de la instancia, sacados de `Win32_Process`:
+  - el `ExtraerPDFs.exe`, o el `python.exe` del lanzador;
+  - los `msedgewebview2.exe` cuyo `--user-data-dir` está en la carpeta temporal.
+
+  Se mide la **memoria privada** (`PrivatePageCount`, lo reservado de verdad) y el **working set** (lo
+  que está en RAM ahora).
+- **Medidas dentro de la página:**
+  - una página está «lista» cuando su `img` está completa;
+  - el desplazamiento son 4 s a 3000 px/s con `requestAnimationFrame`, contando los cuadros y los de
+    más de 50 ms;
+  - el zoom se hace con `Ctrl+=` ×3 y `Ctrl+0`;
+  - la búsqueda se da por terminada cuando el contador lleva 1,5 s sin cambiar.
+- **PDF de prueba, todos sintéticos** y generados en una carpeta temporal:
+
+  | PDF | Contenido | Tamaño |
+  |---|---|---|
+  | Texto, 20 páginas | 55 líneas por página | 0,5 MB |
+  | Texto «normal», 500 páginas | Una fuente compartida, un flujo comprimido por página: como lo escribe un procesador de textos | 0,7 MB |
+  | Texto «pesado», 500 páginas | Cada línea es un objeto con su propia fuente: 27 KB de contenido por página | 13,7 MB |
+  | Escaneado, 20 páginas | Imágenes de 1240×1754 sin comprimir | 125 MB |
+
+- **Límites:** es un solo equipo (8 núcleos lógicos, Windows 11, WebView2 158). En la parte «fuente»
+  Playwright está conectado, y eso añade algo de CPU. Los números son orientativos: sirven para
+  comparar antes y después de un cambio en la misma máquina.
+
+## Resultados
+
+### Arranque y reposo (instalada)
+
+| Medida | Valor |
+|---|---|
+| Arranque hasta que cargó la página | 4,3 s la primera vez (perfil de WebView2 nuevo), 3,7 s las siguientes |
+| Importar `app.main` (Python, en frío) | 1,4 s, de los que `numpy`+`pypdfium2` son unos 0,4 s y `webview` (su servidor HTTP) 0,4 s |
+| CPU en reposo en Inicio | 3 % de un núcleo |
+| Memoria privada en Inicio | 524–597 MB: Python 335, WebView2 190–260 |
+
+### El visor (fuente)
+
+| Medida | Texto 20 p | Texto 500 p («normal») | Escaneado 20 p (125 MB) |
+|---|---|---|---|
+| Hasta que sale la pestaña | 0,44 s | 0,41 s | 0,18 s |
+| Hasta ver la primera página | 1,07 s | 0,99 s | 1,44 s |
+| Desplazamiento rápido | 118 fps, peor cuadro 17 ms | 116 fps, peor 17 ms | 97 fps, peor 67 ms, 3 cuadros > 50 ms |
+| Saltar al final | 0,23 s | 0,19 s | 0,62 s |
+| Cada paso de zoom | 0,06–0,08 s | 0,06–0,07 s | 0,06–0,09 s |
+| Buscar «factura»: primer resultado | 0,21 s | 0,24 s | 0,33 s |
+| Buscar «factura»: completa | 0,39 s (958) | 6,1 s (25.056) | 0,34 s (20) |
+
+Con el PDF «pesado» de 500 páginas:
+- la pestaña tardó **11 s** en salir;
+- la búsqueda completa tardó **46 s** (23.950 resultados);
+- la memoria de WebView2 subió 860 MB durante la búsqueda.
+
+### Memoria al abrir y cerrar (fuente)
+
+Memoria privada total (Python + WebView2), con los PDF abiertos uno tras otro:
+
+| Momento | Total | WebView2 |
+|---|---|---|
+| Inicio | 641 MB | 305 MB |
+| + texto 20 p | 810 MB | 473 MB |
+| + texto 500 p | 984 MB | 645 MB |
+| + escaneado 125 MB | 1640 MB | 1302 MB |
+| Cerrados los tres | 1404 MB | 1066 MB |
+| Abrir y cerrar el escaneado (3 veces) | 1620 → 1554 → 1303 MB | 1282 → 1216 → 965 MB |
+
+Al repetir no crece, así que **no es una fuga**: es el máximo que llegó a usar, que no se devuelve.
+
+## Lo encontrado y las posibles mejoras
+
+Ordenadas por la relación entre lo que se gana y lo que cuesta.
+
+### 1. `numpy` reserva 267 MB al importarse
+
+**Medido:** memoria privada que añade cada import (`import app.main` deja 291 MB):
+
+| Import | Añade |
+|---|---|
+| `numpy` | **267 MB** |
+| `pypdfium2` | 6 MB |
+| `markdown_it` | 3 MB |
+| `webview` | 5 MB |
+| servicios de la app | 3 MB |
+
+**Causa:** el `numpy` de PyPI trae OpenBLAS, que al cargarse reserva un búfer por cada hilo, y por
+defecto lanza uno por núcleo lógico:
+
+| `OPENBLAS_NUM_THREADS` | `numpy` añade |
+|---|---|
+| sin límite (8 hilos) | 267 MB |
+| 4 | 138 MB |
+| 2 | 74 MB |
+| 1 | 42 MB |
+
+**Mejora posible:** `os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")` al principio de
+[`app/main.py`](../../app/main.py), antes de cualquier import de `numpy`.
+- **Ganancia:** unos 225 MB por instancia.
+- **Riesgo:** la app casi no usa álgebra lineal: un producto matriz × vector pequeño en
+  [`agent/rag.py`](../../src/pdf_core/agent/rag.py). El resto de `numpy` (imágenes, OCR) no pasa por
+  BLAS, y el OCR usa onnxruntime, que tiene sus propios hilos.
+- **Por comprobar:** que el OCR y el asistente no se vuelven más lentos.
+- **En el navegador no aplica:** Pyodide no usa OpenBLAS.
+
+### 2. La memoria de un PDF grande no se devuelve al cerrarlo
+
+**Medido:** tras abrir y cerrar el escaneado de 125 MB, WebView2 se queda unos 750 MB por encima de
+Inicio. No crece al repetir.
+
+**Causa probable:**
+- El motor del visor (PDFium en WebAssembly, de EmbedPDF) guarda el archivo y lo que dibuja en su
+  memoria lineal. La memoria de WebAssembly solo puede crecer: no se devuelve al sistema al cerrar el
+  documento.
+- Además, Chromium guarda cachés (imágenes decodificadas, superficies de la GPU) que solo suelta si
+  hay presión de memoria o la ventana se oculta (ver el punto 3).
+- En la versión de navegador se vio lo mismo en una medición del 2026-11-15:
+  - abrir un PDF de 110 MB dejó la memoria en 279 MB, y en 265 MB después de cerrarlo;
+  - estable en 3 ciclos;
+  - el montón de Pyodide y el búfer compartido de respuestas crecen y no se encogen.
+
+**Mejoras posibles (por investigar):**
+- **Que el motor no guarde una copia entera del archivo:** que lea por partes, con la carga por rangos
+  de PDFium, si EmbedPDF lo permite.
+- **Reiniciar el worker del motor** cuando no queda ningún documento abierto, para devolver toda su
+  memoria. Cuesta volver a cargar el wasm la próxima vez.
+- **Pedir a WebView2 que suelte sus cachés** sin minimizar (punto 3).
+
+### 3. Al minimizar la ventana
+
+Comprobado con la instalada y el escaneado de 125 MB abierto. Los ciclos 1 y 2 son dos veces
+seguidas minimizar y restaurar la misma ventana:
+
+| Momento | WebView2: working set | WebView2: privada |
+|---|---|---|
+| Inicio | 345 MB | 248 MB |
+| PDF abierto | 939 MB | 817 MB |
+| Minimizada 2 s | 308 MB | 792 MB |
+| Minimizada 30 s | **20 MB** | **510 MB** |
+| Restaurada 12 s | 145 MB | 514 MB |
+| Ciclo 2: minimizada 30 s | 15 MB | 510 MB |
+| Ciclo 2: restaurada 12 s | 93 MB | 518 MB |
+
+Python no cambia: 336 MB de memoria privada y 122 MB de working set.
+
+**Qué significa:**
+- **El Administrador de tareas engaña aquí.** Su columna «Memoria» es la memoria privada que está en
+  RAM, que es casi el working set. Al minimizar, Windows y WebView2 sacan de la RAM casi todo (de 939
+  a 20 MB). Eso no es liberar: lo que se usa vuelve al restaurar.
+- **Pero una parte sí se libera:** la memoria privada de WebView2 baja de 817 a 510 MB a los 30 s, y
+  sigue en unos 515 MB después de restaurar. Son cachés que Chromium suelta cuando la ventana está
+  oculta: imágenes decodificadas, superficies de la GPU, cachés de dibujo.
+- **Lo que queda** (510 MB frente a 248 en Inicio) es lo que de verdad retiene el documento: el
+  archivo y el estado del motor (punto 2).
+
+**Mejora posible:** soltar esas cachés sin que haya que minimizar.
+- **Cómo:** WebView2 tiene `CoreWebView2.MemoryUsageTargetLevel = Low`, que suelta memoria igual que
+  al ocultarse, y `TrySuspendAsync()`, que solo vale con la ventana oculta.
+- **Cuándo usarlo:** al cerrar un documento grande o al perder el foco un rato. Al minimizar ya lo
+  hace solo.
+- **Por comprobar:**
+  - si la versión del SDK de WebView2 que trae pywebview tiene esa propiedad;
+  - cómo llegar a ella desde Python (`window.native`, WinForms + pythonnet);
+  - cuánto tarda luego en volver a dibujar.
+
+### 4. Las páginas muy cargadas tardan al abrir
+
+**Medido:** cuánto tarda Python en tener el tamaño y el giro de todas las páginas:
+- 0,7 ms por página con el PDF «normal» (500 páginas: 0,35 s);
+- 20 ms por página con el «pesado» (500 páginas: 10 s, casi todo el retraso de la pestaña).
+
+**Causa:**
+- `ViewerService.open` pide a cada página su `uid` y su `rotation` (y `_file_layout` su tamaño).
+- `Document._page_meta` ([`pdf.py`](../../src/pdf_core/pdf.py)) hace `FPDF_LoadPage` para leerlos.
+- Esa llamada de PDFium analiza **todo** el contenido de la página.
+
+**Mejora posible:**
+- Leer el tamaño con `FPDF_GetPageSizeByIndexF`, que no carga la página.
+- Para el giro, solo cargar la página si de verdad hace falta, o leerlo después, sin bloquear la
+  apertura.
+
+**A quién afecta:** a documentos con mucho contenido vectorial (planos, mapas, gráficos exportados).
+Prioridad baja: con PDF normales no se nota.
+
+### 5. La búsqueda con muchos resultados
+
+**Medido:**
+- primer resultado siempre en 0,2–0,3 s;
+- completa: 6 s con 25.000 resultados en un PDF normal, 46 s con el pesado;
+- con el pesado, WebView2 sube 860 MB mientras busca.
+
+**Por investigar:**
+- cuánto es el motor buscando y cuánto la lista de resultados (miles de elementos en el DOM: se podría
+  dibujar solo la parte visible);
+- si hace falta guardar todos los resultados a la vez.
+
+**Prioridad:** media-baja. Una palabra con 25.000 apariciones es un caso extremo.
+
+### 6. Arranque
+
+**Medido:** 3,7–4,3 s hasta que carga la página; importar `app.main` en frío son 1,4 s.
+
+**Por investigar:**
+- retrasar los imports que no hacen falta para enseñar Inicio (`markdown_it`, los servicios del
+  asistente, `numpy`);
+- qué parte es el arranque de WebView2, que no depende de la app.
+
+**Prioridad:** baja. Ya es razonable.
+
+### 7. CPU en reposo
+
+**Medido:** 3 % de un núcleo con la app quieta en Inicio.
+
+**Por investigar:** qué despierta los procesos (temporizadores de la interfaz, el servidor HTTP de
+pywebview, WebView2). Importa en portátiles, por la batería.
+
+## Próximas pruebas
+
+- [ ] Medir con PDF reales grandes, además de los sintéticos.
+- [ ] Probar `OPENBLAS_NUM_THREADS=1` y medir el OCR y el asistente antes y después.
+- [ ] Probar `MemoryUsageTargetLevel = Low` (o algo equivalente) al cerrar un documento.
+- [ ] Ver de qué está hecha la memoria de WebView2 con un documento abierto: el motor wasm, el DOM y
+  las imágenes de las páginas (`performance.measureUserAgentSpecificMemory()` o una instantánea de
+  memoria de las DevTools).
+- [ ] Repetir con varias pestañas abiertas a la vez y durante más tiempo (una hora de uso).
+- [ ] Medir la versión de navegador con el mismo método (cómo arrancarla: [navegador.md](navegador.md)).
+
+## Cómo repetirlo
+
+Los scripts de esta medición viven fuera del repo y Playwright no es una dependencia: se ejecuta con
+`uv run --with playwright`. Para repetirla:
+
+1. **Cerrar la app** (la instancia única y la tubería son las mismas que las de la instalada).
+2. **Generar los PDF sintéticos** en una carpeta temporal, con [`tests/pdfkit.py`](../../tests/pdfkit.py)
+   o escribiendo el PDF a mano. Nunca usar PDF personales.
+3. **Instalada:**
+   - lanzar `ExtraerPDFs.exe --debug` con `USERPROFILE` y `HOME` en una carpeta temporal;
+   - esperar a `loaded event fired` en `<carpeta>/.pdf_manager/app.log`;
+   - abrir los PDF con `SingleInstance("extraer_pdfs_web")._send([ruta])`;
+   - leer la memoria con
+     `Get-CimInstance Win32_Process` (`PrivatePageCount`, `WorkingSetSize`).
+   - Para minimizar: `ShowWindow(hwnd, SW_MINIMIZE)` sobre su ventana principal.
+4. **Fuente:**
+   - lanzar `uv run python tests/e2e/lanzar_aislado.py --debug`;
+   - conectar Playwright a `http://127.0.0.1:9333` y tomar la página de `127.0.0.1:42011`;
+   - abrir los PDF con `SingleInstance("extraer_pdfs_e2e")._send([ruta])`.
+   - Las pestañas se cierran con su botón (`.tab.is-active .tab__close`). `Ctrl+W` en el visor es
+     «ajustar al ancho».
+5. **Comprobar al final** que no cambió ningún archivo de `~/.extraer_pdfs_*.json` ni de
+   `~/.pdf_manager`.

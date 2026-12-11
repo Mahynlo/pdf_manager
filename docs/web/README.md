@@ -34,6 +34,7 @@ dependencia) están en [tests/e2e](../../tests/e2e/README.md).
 | [responsive.md](responsive.md) | Adaptación a cada pantalla: cortes, reglas y cómo comprobarlo |
 | [versiones.md](versiones.md) | Publicar una versión: el changelog generado de los commits, cómo escribirlos y la Release |
 | [seguridad.md](seguridad.md) | Seguridad: amenazas, medidas (CSP, servidor local, clave de la IA…), riesgos aceptados y cómo comprobarlo |
+| [rendimiento.md](rendimiento.md) | Rendimiento: cómo se mide (app instalada y aislada), resultados, qué pasa al minimizar y mejoras posibles (en investigación) |
 
 ## Estado
 
@@ -83,6 +84,8 @@ dependencia) están en [tests/e2e](../../tests/e2e/README.md).
 - **Crear PDF con código**: en beta (etiqueta «Beta» en Inicio, el menú y su cabecera); falta uso real
   del panel Diseño, de abrir y guardar el `.json5` con los diálogos de Windows y de documentos largos.
   Pendiente también: elegir un bloque haciendo clic en la vista previa. Ver [crear-pdf.md](crear-pdf.md#estado-beta).
+- **Rendimiento** (en investigación, sin cambios todavía): la memoria es lo mejorable (`numpy` reserva
+  267 MB al importarse; la de un PDF grande no se devuelve al cerrarlo). Ver [rendimiento.md](rendimiento.md).
 - **Asistente IA con agente**: en fase de pruebas, no está probado del todo. Sin un proveedor
   configurado (clave de API o IA local) responde en modo básico.
 - **En pruebas con uso real**: censura con marcas, deshacer las operaciones de página, anotaciones,
