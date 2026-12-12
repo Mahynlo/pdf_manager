@@ -323,18 +323,39 @@ hace el OCR.
 
 ## Próximas pruebas
 
-- [ ] Medir con PDF reales grandes, además de los sintéticos.
+Son bastantes, así que se irán haciendo poco a poco. Van ordenadas por lo que más aportan.
+
+**Hechas**
+
 - [x] Probar `OPENBLAS_NUM_THREADS` y medir el OCR antes y después (punto 1: mejor 2 hilos).
-- [ ] Medir el asistente (`agent/rag.py`) con `OPENBLAS_NUM_THREADS=2`.
 - [x] Medir la memoria del OCR (punto 8: 3,5 GB de pico por la reserva de onnxruntime).
-- [ ] Probar `arena_extend_strategy` y cerrar la sesión cada N páginas en un lote de OCR largo.
-- [ ] Ver por qué detectar la orientación tarda más que reconocer el texto.
-- [ ] Probar `MemoryUsageTargetLevel = Low` (o algo equivalente) al cerrar un documento.
-- [ ] Ver de qué está hecha la memoria de WebView2 con un documento abierto: el motor wasm, el DOM y
+
+**Para completar el diagnóstico** (conviene hacerlas antes de aplicar mejoras)
+
+- [ ] Medir tiempo y memoria de las operaciones pesadas, que todavía no se han medido: guardar,
+  comprimir, unir, dividir, censurar, exportar páginas como imágenes y Extraer.
+- [ ] Medir con PDF reales grandes (con imágenes, formularios y anotaciones), además de los
+  sintéticos. Nunca PDF personales.
+- [ ] Repetir con varias pestañas abiertas a la vez y durante más tiempo (una hora de uso), para ver si
+  la memoria sigue creciendo (punto 2).
+
+**Para decidir cada mejora** (se hacen al aplicarla, midiendo antes y después)
+
+- [ ] OCR: probar `arena_extend_strategy` y cerrar la sesión cada N páginas en un lote largo, para no
+  perder el 18 % de velocidad de quitar la reserva (punto 8).
+- [ ] OCR: ver por qué detectar la orientación tarda más que reconocer el texto.
+- [ ] WebView2: ver de qué está hecha su memoria con un documento abierto: el motor wasm, el DOM y
   las imágenes de las páginas (`performance.measureUserAgentSpecificMemory()` o una instantánea de
   memoria de las DevTools).
-- [ ] Repetir con varias pestañas abiertas a la vez y durante más tiempo (una hora de uso).
+- [ ] WebView2: probar `MemoryUsageTargetLevel = Low` (o algo equivalente) al cerrar un documento,
+  para liberar memoria sin minimizar (punto 3).
+- [ ] Medir el asistente (`agent/rag.py`) con `OPENBLAS_NUM_THREADS=2` (punto 1).
+
+**Aparte**
+
 - [ ] Medir la versión de navegador con el mismo método (cómo arrancarla: [navegador.md](navegador.md)).
+- [ ] Probar en un equipo más modesto (8 GB de memoria, disco lento) o simularlo limitando la
+  memoria: el pico del OCR pesaría mucho más.
 
 ## Cómo repetirlo
 

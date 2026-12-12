@@ -87,7 +87,10 @@ dependencia) están en [tests/e2e](../../tests/e2e/README.md).
 - **Rendimiento** (en investigación, sin cambios todavía): la memoria es lo mejorable:
   - `numpy` reserva 267 MB al importarse; con 2 hilos de OpenBLAS se ahorran unos 190 MB;
   - el OCR llega a 3,5 GB mientras trabaja;
-  - la memoria de un PDF grande no se devuelve al cerrarlo. Ver [rendimiento.md](rendimiento.md).
+  - la memoria de un PDF grande no se devuelve al cerrarlo.
+
+  Quedan pruebas por hacer poco a poco (operaciones pesadas, PDF reales, uso prolongado, navegador):
+  ver «Próximas pruebas» en [rendimiento.md](rendimiento.md).
 - **Asistente IA con agente**: en fase de pruebas, no está probado del todo. Sin un proveedor
   configurado (clave de API o IA local) responde en modo básico.
 - **En pruebas con uso real**: censura con marcas, deshacer las operaciones de página, anotaciones,
