@@ -2,7 +2,8 @@
 
 Qué tan rápida es la app y cuánta memoria usa, medido con pruebas, y qué se podría mejorar. **Es una
 investigación: todavía no se ha cambiado nada.** Las mejoras de abajo son candidatas; cada una se
-probará midiendo antes y después. Medido el 2026-12-10 con la 0.2.0-beta-web instalada.
+probará midiendo antes y después. Medido el 2026-12-10 con la 0.2.0-beta-web instalada; los
+experimentos del OCR y de `OPENBLAS_NUM_THREADS` son del 2026-12-12.
 
 ## Resumen
 
@@ -16,7 +17,11 @@ probará midiendo antes y después. Medido el 2026-12-10 con la 0.2.0-beta-web i
   - más de 1,6 GB con un escaneado de 125 MB abierto;
   - y una parte no se devuelve al cerrarlo.
 - **La mayor ganancia fácil:** `numpy` reserva 267 MB al importarse (los búferes de OpenBLAS, uno por
-  hilo). Limitar los hilos lo deja en 42 MB.
+  hilo). Probado en la app instalada con `OPENBLAS_NUM_THREADS=2`: Inicio baja de 545 a 370 MB y el OCR
+  va igual de rápido ([punto 1](#1-numpy-reserva-267-mb-al-importarse)).
+- **El OCR llega a 3,5 GB mientras trabaja.** Al soltar los modelos, a los 12 s, vuelve a unos 180 MB.
+  Sin la reserva de memoria propia de onnxruntime el pico baja a 1,2 GB, pero cada página tarda un 18 %
+  más ([punto 8](#8-el-ocr-llega-a-35-gb-mientras-trabaja)).
 - **Al minimizar** la memoria que muestra el Administrador de tareas baja casi a cero. Una parte se libera
   de verdad (unos 300 MB con un escaneado abierto) y el resto solo sale de la RAM (ver
   [Al minimizar la ventana](#3-al-minimizar-la-ventana)).
@@ -134,13 +139,38 @@ defecto lanza uno por núcleo lógico:
 | 2 | 74 MB |
 | 1 | 42 MB |
 
-**Mejora posible:** `os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")` al principio de
-[`app/main.py`](../../app/main.py), antes de cualquier import de `numpy`.
-- **Ganancia:** unos 225 MB por instancia.
-- **Riesgo:** la app casi no usa álgebra lineal: un producto matriz × vector pequeño en
-  [`agent/rag.py`](../../src/pdf_core/agent/rag.py). El resto de `numpy` (imágenes, OCR) no pasa por
-  BLAS, y el OCR usa onnxruntime, que tiene sus propios hilos.
-- **Por comprobar:** que el OCR y el asistente no se vuelven más lentos.
+**Mejora posible:** `os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")` al principio de
+[`app/main.py`](../../app/main.py), antes de cualquier import de `numpy`. Con `setdefault`, quien
+necesite otro valor lo puede poner en el entorno.
+
+**Experimento (2026-12-12):** la variable se pasó al lanzar la app; no se cambió el código.
+
+- **App instalada, en Inicio** (memoria privada):
+
+  | `OPENBLAS_NUM_THREADS` | Python | WebView2 | Total |
+  |---|---|---|---|
+  | sin límite | 336 MB | 209 MB | 545 MB |
+  | 2 | **143 MB** | 228 MB | **370 MB** |
+  | 1 | 110 MB | 203 MB | 313 MB |
+
+- **OCR** (`OCRProcessor.process_page` con las 4 primeras páginas de «Texto, 20 páginas» pasadas a
+  imagen a 200 ppp, unas 660 palabras por página, modelos de la instalación):
+
+  | `OPENBLAS_NUM_THREADS` | Segundos por página (2.ª a 4.ª, varias tandas) | Palabras |
+  |---|---|---|
+  | sin límite | 10,3–11,6 | 660 |
+  | 4 | 10,8–11,3 | 660 |
+  | 2 | 10,4–10,9 | 660 |
+  | 1 | 11,5–12,5 (≈ 8 % más lento) | 660 |
+
+  El OCR sí usa algo de BLAS, aunque la inferencia es de onnxruntime: con un solo hilo se nota. Con 2
+  hilos no hay diferencia, y el reconocimiento da el mismo texto.
+
+**Recomendación:** 2 hilos.
+- **Ganancia:** unos 190 MB por instancia, un 32 % de la memoria en Inicio.
+- **Riesgo:** no se ve ninguno en el OCR.
+- **Falta medir el asistente:** el producto matriz × vector de
+  [`agent/rag.py`](../../src/pdf_core/agent/rag.py) es pequeño y no debería notarse.
 - **En el navegador no aplica:** Pyodide no usa OpenBLAS.
 
 ### 2. La memoria de un PDF grande no se devuelve al cerrarlo
@@ -254,10 +284,51 @@ Prioridad baja: con PDF normales no se nota.
 **Por investigar:** qué despierta los procesos (temporizadores de la interfaz, el servidor HTTP de
 pywebview, WebView2). Importa en portátiles, por la batería.
 
+### 8. El OCR llega a 3,5 GB mientras trabaja
+
+**Medido** con la misma prueba de OCR del punto 1 y `OPENBLAS_NUM_THREADS=2`. «Al terminar» es justo
+después de la última página; «tras soltar los modelos» es lo que hace la app 12 s después del último
+OCR (`OCR_RELEASE_SECONDS`, en [`services/ocr.py`](../../app/backend/services/ocr.py) y en Extraer):
+
+| Opciones de onnxruntime | Segundos por página | Pico | Al terminar | Tras soltar los modelos |
+|---|---|---|---|---|
+| Por defecto | 10,4–10,9 | **3,5 GB** | 3,4 GB | 179 MB |
+| `enable_mem_pattern = False` | 11,6–12,2 | 3,0 GB | 2,9 GB | — |
+| `enable_cpu_mem_arena = False` | 12,7–12,9 (≈ 18 % más lento) | **1,2 GB** | 219 MB | 183 MB |
+| Las dos | 13,1–14,2 | 1,2 GB | 221 MB | — |
+
+**Causa:** las sesiones de onnxruntime
+([`ocr/paddle.py`](../../src/pdf_core/ocr/paddle.py), `_session`) usan su reserva de memoria
+propia («arena»). Esa reserva crece con cada entrada de tamaño distinto (cada lote de líneas tiene otro
+ancho) y no devuelve nada hasta que se cierra la sesión. La app ya cierra las sesiones a los 12 s
+sin usar el OCR, y entonces sí se devuelve todo. El problema es el pico: en un lote de muchas
+páginas (Extraer con OCR, OCR de todo el documento) se queda en unos 3,5 GB todo el rato. En un equipo
+con 8 GB eso puede hacer que Windows empiece a paginar.
+
+**Mejoras posibles:**
+- **Desactivar la reserva** (`options.enable_cpu_mem_arena = False`): el pico baja a un tercio, pero
+  cada página tarda un 18 % más.
+- **Hacerlo solo en equipos con poca memoria libre** (decidirlo al crear la sesión con
+  `GlobalMemoryStatusEx`): no se pierde velocidad donde sobra memoria.
+- **Cerrar y volver a abrir la sesión cada N páginas** en los lotes: el pico queda acotado sin perder
+  velocidad dentro de cada tanda, aunque cuesta recargar los modelos (unos 1–2 s).
+- **Por investigar:** otras opciones de la reserva, como hacerla crecer solo lo que se pide
+  (`arena_extend_strategy`), que podrían dar un punto intermedio.
+
+**También medido:** detectar la orientación de una página (`OCRProcessor.detect_orientation`) tardó
+21–30 s, más que reconocer su texto. Por investigar qué parte es la lenta.
+
+**Prioridad:** media-alta. Es el mayor consumo de memoria de toda la app, aunque solo mientras se
+hace el OCR.
+
 ## Próximas pruebas
 
 - [ ] Medir con PDF reales grandes, además de los sintéticos.
-- [ ] Probar `OPENBLAS_NUM_THREADS=1` y medir el OCR y el asistente antes y después.
+- [x] Probar `OPENBLAS_NUM_THREADS` y medir el OCR antes y después (punto 1: mejor 2 hilos).
+- [ ] Medir el asistente (`agent/rag.py`) con `OPENBLAS_NUM_THREADS=2`.
+- [x] Medir la memoria del OCR (punto 8: 3,5 GB de pico por la reserva de onnxruntime).
+- [ ] Probar `arena_extend_strategy` y cerrar la sesión cada N páginas en un lote de OCR largo.
+- [ ] Ver por qué detectar la orientación tarda más que reconocer el texto.
 - [ ] Probar `MemoryUsageTargetLevel = Low` (o algo equivalente) al cerrar un documento.
 - [ ] Ver de qué está hecha la memoria de WebView2 con un documento abierto: el motor wasm, el DOM y
   las imágenes de las páginas (`performance.measureUserAgentSpecificMemory()` o una instantánea de
@@ -286,5 +357,14 @@ Los scripts de esta medición viven fuera del repo y Playwright no es una depend
    - abrir los PDF con `SingleInstance("extraer_pdfs_e2e")._send([ruta])`.
    - Las pestañas se cierran con su botón (`.tab.is-active .tab__close`). `Ctrl+W` en el visor es
      «ajustar al ancho».
-5. **Comprobar al final** que no cambió ningún archivo de `~/.extraer_pdfs_*.json` ni de
+5. **OCR, sin ventana:**
+   - poner `models.BUNDLED_DIR` en `assets/ocr_models` de la instalación (solo lectura) y
+     `models.USER_DIR` en una carpeta temporal, para no usar ni descargar en la carpeta real;
+   - pasar páginas a imagen con `render(...).to_numpy()` (el proyecto no tiene Pillow);
+   - medir `OCRProcessor.process_page(doc, n, force_ocr=True)` y la memoria privada del proceso
+     (`GetProcessMemoryInfo`, `PrivateUsage` y `PeakPagefileUsage`);
+   - cada variante en un proceso aparte, porque `OPENBLAS_NUM_THREADS` se lee al importar `numpy`.
+   - Las opciones de onnxruntime se probaron sustituyendo `ort.SessionOptions` desde el script, sin
+     cambiar el código.
+6. **Comprobar al final** que no cambió ningún archivo de `~/.extraer_pdfs_*.json` ni de
    `~/.pdf_manager`.
