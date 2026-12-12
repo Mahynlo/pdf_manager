@@ -85,8 +85,9 @@ dependencia) están en [tests/e2e](../../tests/e2e/README.md).
   del panel Diseño, de abrir y guardar el `.json5` con los diálogos de Windows y de documentos largos.
   Pendiente también: elegir un bloque haciendo clic en la vista previa. Ver [crear-pdf.md](crear-pdf.md#estado-beta).
 - **Rendimiento** (en investigación, sin cambios todavía): la memoria es lo mejorable:
-  - `numpy` reserva 267 MB al importarse; con 2 hilos de OpenBLAS se ahorran unos 190 MB;
-  - el OCR llega a 3,5 GB mientras trabaja;
+  - `numpy` reserva 267 MB al importarse; con 2 hilos de OpenBLAS se ahorran unos 175 MB de memoria
+    comprometida, pero casi nada de RAM;
+  - el OCR llega a 2,4–3,5 GB mientras trabaja (1,7 GB o más en RAM) por la reserva de onnxruntime;
   - la memoria de un PDF grande no se devuelve al cerrarlo.
 
   Quedan pruebas por hacer poco a poco (operaciones pesadas, PDF reales, uso prolongado, navegador):

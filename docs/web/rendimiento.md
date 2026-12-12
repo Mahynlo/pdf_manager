@@ -5,6 +5,15 @@ investigación: todavía no se ha cambiado nada.** Las mejoras de abajo son cand
 probará midiendo antes y después. Medido el 2026-12-10 con la 0.2.0-beta-web instalada; los
 experimentos del OCR y de `OPENBLAS_NUM_THREADS` son del 2026-12-12.
 
+**Revisión del 2026-12-12:** se volvió a medir la parte de Python (imports, apertura de páginas, OCR y
+orientación). Los números se reproducen, pero cambiaron cuatro conclusiones:
+- OpenBLAS reserva memoria, pero no ocupa RAM (punto 1).
+- La reserva del OCR deja de crecer en la segunda página (punto 8).
+- La orientación que usa la app es rápida (punto 8).
+- Con un hilo de OpenBLAS el OCR no se vuelve más lento (punto 1).
+
+La parte del visor y de WebView2 todavía no se ha vuelto a medir.
+
 ## Resumen
 
 - **El uso normal va bien:**
@@ -16,12 +25,17 @@ experimentos del OCR y de `OPENBLAS_NUM_THREADS` son del 2026-12-12.
   - unos 520–600 MB solo en Inicio;
   - más de 1,6 GB con un escaneado de 125 MB abierto;
   - y una parte no se devuelve al cerrarlo.
-- **La mayor ganancia fácil:** `numpy` reserva 267 MB al importarse (los búferes de OpenBLAS, uno por
-  hilo). Probado en la app instalada con `OPENBLAS_NUM_THREADS=2`: Inicio baja de 545 a 370 MB y el OCR
-  va igual de rápido ([punto 1](#1-numpy-reserva-267-mb-al-importarse)).
-- **El OCR llega a 3,5 GB mientras trabaja.** Al soltar los modelos, a los 12 s, vuelve a unos 180 MB.
-  Sin la reserva de memoria propia de onnxruntime el pico baja a 1,2 GB, pero cada página tarda un 18 %
-  más ([punto 8](#8-el-ocr-llega-a-35-gb-mientras-trabaja)).
+- **Ganancia fácil, pero menor de lo que parecía:** `numpy` reserva 267 MB al importarse (los búferes
+  de OpenBLAS, uno por hilo). Con `OPENBLAS_NUM_THREADS=2`, la memoria privada en Inicio baja de 545 a
+  370 MB y el OCR va igual de rápido. Pero esos búferes casi no ocupan RAM: el working set no cambia, y
+  tampoco lo que muestra el Administrador de tareas. Lo que se gana es memoria comprometida (*commit*)
+  ([punto 1](#1-numpy-reserva-267-mb-al-importarse)).
+- **El OCR es lo que más memoria usa:**
+  - llega a 2,4–3,5 GB de memoria privada mientras trabaja, de los que 1,7 GB o más están en RAM;
+  - el pico llega en la primera o segunda página, y después no crece;
+  - al soltar los modelos, a los 12 s, vuelve a unos 180 MB;
+  - sin la reserva de memoria propia de onnxruntime el pico baja a 0,9–1,2 GB, pero cada página tarda
+    un 16–18 % más ([punto 8](#8-el-ocr-llega-a-35-gb-mientras-trabaja)).
 - **Al minimizar** la memoria que muestra el Administrador de tareas baja casi a cero. Una parte se libera
   de verdad (unos 300 MB con un escaneado abierto) y el resto solo sale de la RAM (ver
   [Al minimizar la ventana](#3-al-minimizar-la-ventana)).
@@ -49,8 +63,12 @@ Hay dos partes, porque ninguna sirve para medirlo todo:
   - el `ExtraerPDFs.exe`, o el `python.exe` del lanzador;
   - los `msedgewebview2.exe` cuyo `--user-data-dir` está en la carpeta temporal.
 
-  Se mide la **memoria privada** (`PrivatePageCount`, lo reservado de verdad) y el **working set** (lo
-  que está en RAM ahora).
+  Se mide la **memoria privada** (`PrivatePageCount`: lo que el proceso ha comprometido, aunque no esté
+  en RAM) y el **working set** (lo que está en RAM ahora).
+- **No son lo mismo:** una reserva que nunca se escribe cuenta en la memoria privada pero no ocupa RAM.
+  Por ejemplo, los búferes de OpenBLAS (punto 1). Para saber si una mejora libera RAM hay que mirar el
+  working set; la memoria privada dice cuánto pesa en el límite de memoria comprometida de Windows (RAM
+  más archivo de paginación).
 - **Medidas dentro de la página:**
   - una página está «lista» cuando su `img` está completa;
   - el desplazamiento son 4 s a 3000 px/s con `requestAnimationFrame`, contando los cuadros y los de
@@ -69,6 +87,8 @@ Hay dos partes, porque ninguna sirve para medirlo todo:
 - **Límites:** es un solo equipo (8 núcleos lógicos, Windows 11, WebView2 158). En la parte «fuente»
   Playwright está conectado, y eso añade algo de CPU. Los números son orientativos: sirven para
   comparar antes y después de un cambio en la misma máquina.
+- **Ruido en los tiempos del OCR:** la misma configuración dio 7,5 s por página en una tanda y 9 s en
+  otra (±20 %). Una diferencia menor que eso necesita varias tandas para darla por buena.
 
 ## Resultados
 
@@ -132,12 +152,17 @@ Ordenadas por la relación entre lo que se gana y lo que cuesta.
 **Causa:** el `numpy` de PyPI trae OpenBLAS, que al cargarse reserva un búfer por cada hilo, y por
 defecto lanza uno por núcleo lógico:
 
-| `OPENBLAS_NUM_THREADS` | `numpy` añade |
-|---|---|
-| sin límite (8 hilos) | 267 MB |
-| 4 | 138 MB |
-| 2 | 74 MB |
-| 1 | 42 MB |
+| `OPENBLAS_NUM_THREADS` | `numpy` añade (privada) | Working set tras importar |
+|---|---|---|
+| sin límite (8 hilos) | 267 MB | 26 MB |
+| 4 | 138 MB | 26 MB |
+| 2 | 74 MB | 26 MB |
+| 1 | 42 MB | 26 MB |
+
+**Esa reserva casi no ocupa RAM.** Los búferes se comprometen, pero no se escriben. Incluso después de
+usar BLAS (5 productos de matrices de 1500×1500 y 50 productos matriz × vector como los del
+asistente), el working set queda en 65 MB sin límite y en 63 MB con 2 hilos. Se reprodujo el
+2026-12-12.
 
 **Mejora posible:** `os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")` al principio de
 [`app/main.py`](../../app/main.py), antes de cualquier import de `numpy`. Con `setdefault`, quien
@@ -163,11 +188,18 @@ necesite otro valor lo puede poner en el entorno.
   | 2 | 10,4–10,9 | 660 |
   | 1 | 11,5–12,5 (≈ 8 % más lento) | 660 |
 
-  El OCR sí usa algo de BLAS, aunque la inferencia es de onnxruntime: con un solo hilo se nota. Con 2
-  hilos no hay diferencia, y el reconocimiento da el mismo texto.
+  Con 2 hilos no hay diferencia, y el reconocimiento da el mismo texto.
 
-**Recomendación:** 2 hilos.
-- **Ganancia:** unos 190 MB por instancia, un 32 % de la memoria en Inicio.
+  **Revisión del 2026-12-12:** al repetirlo (otras páginas sintéticas: 495 palabras por página, 7,5–9 s
+  cada una), 1 hilo tardó 7,5 s por página y sin límite 7,6 s. El 8 % de arriba queda dentro del ruido
+  (±20 % entre tandas): no hay pruebas de que un hilo sea más lento.
+
+**Recomendación:** 2 hilos, pero con prioridad baja.
+- **Ganancia:** unos 175 MB de memoria privada por instancia (545 → 370 MB en Inicio: Python baja
+  193 MB y WebView2 sube 19). **Casi nada de RAM**, así que no cambia lo que muestra el Administrador de
+  tareas.
+- **Cuándo importa:** cuando el sistema anda cerca de su límite de memoria comprometida: poca RAM,
+  archivo de paginación pequeño o varias instancias abiertas.
 - **Riesgo:** no se ve ninguno en el OCR.
 - **Falta medir el asistente:** el producto matriz × vector de
   [`agent/rag.py`](../../src/pdf_core/agent/rag.py) es pequeño y no debería notarse.
@@ -239,6 +271,13 @@ Python no cambia: 336 MB de memoria privada y 122 MB de working set.
 - 0,7 ms por página con el PDF «normal» (500 páginas: 0,35 s);
 - 20 ms por página con el «pesado» (500 páginas: 10 s, casi todo el retraso de la pestaña).
 
+**Repetido el 2026-12-12** con otros sintéticos (el pesado con unos 52 KB de contenido por página).
+Lo medido es exactamente lo que hace `ViewerService.open`: `uid`, `rotation` y `_file_layout`.
+- **Normal:** 0,2 ms por página.
+- **Pesado:** 13–14 ms por página.
+- **`FPDF_GetPageSizeByIndexF` con las mismas 500 páginas:** 7 ms con el normal y 31–39 ms con el
+  pesado, entre 170 y 300 veces más rápido.
+
 **Causa:**
 - `ViewerService.open` pide a cada página su `uid` y su `rotation` (y `_file_layout` su tamaño).
 - `Document._page_meta` ([`pdf.py`](../../src/pdf_core/pdf.py)) hace `FPDF_LoadPage` para leerlos.
@@ -297,29 +336,71 @@ OCR (`OCR_RELEASE_SECONDS`, en [`services/ocr.py`](../../app/backend/services/oc
 | `enable_cpu_mem_arena = False` | 12,7–12,9 (≈ 18 % más lento) | **1,2 GB** | 219 MB | 183 MB |
 | Las dos | 13,1–14,2 | 1,2 GB | 221 MB | — |
 
+Los valores de la tabla son memoria privada.
+
+**Repetido el 2026-12-12:**
+- **Páginas:** otras páginas sintéticas, con 495 palabras cada una.
+- **Memoria:** privada y working set; picos sacados de `PeakPagefileUsage` y `PeakWorkingSetSize`.
+- **Hilos:** `OPENBLAS_NUM_THREADS=2`.
+
+| Opciones de onnxruntime | Segundos por página (dos tandas) | Pico privada | Pico en RAM | Al terminar (privada) | Tras soltar |
+|---|---|---|---|---|---|
+| Por defecto | 7,5 / 9,0 | 2,4 GB | 1,7 GB | 2,3 GB | 176 MB |
+| `enable_mem_pattern = False` | 8,0 | 1,9 GB | 1,3 GB | 1,8 GB | 173 MB |
+| `enable_cpu_mem_arena = False` | 8,7 / 9,9 (≈ 16 % más lento) | 0,9 GB | 0,8 GB | 211 MB | 177 MB |
+| Las dos | 10,2 | 0,9 GB | 0,8 GB | 212 MB | 177 MB |
+
+- El pico es menor que el de arriba (2,4 frente a 3,5 GB) porque estas páginas tienen menos texto.
+- La proporción se mantiene: quitar la reserva deja el pico en algo más de un tercio.
+
+**Cómo crece, página a página** (por defecto, 6 páginas iguales):
+- tras la 1.ª: 1,8 GB de memoria privada;
+- tras la 2.ª: 2,4 GB;
+- de la 3.ª a la 6.ª: igual, 2,4 GB.
+
+Sin la reserva queda en unos 230 MB entre página y página, con picos de unos 0,9 GB mientras procesa
+cada una.
+
 **Causa:** las sesiones de onnxruntime
 ([`ocr/paddle.py`](../../src/pdf_core/ocr/paddle.py), `_session`) usan su reserva de memoria
-propia («arena»). Esa reserva crece con cada entrada de tamaño distinto (cada lote de líneas tiene otro
-ancho) y no devuelve nada hasta que se cierra la sesión. La app ya cierra las sesiones a los 12 s
-sin usar el OCR, y entonces sí se devuelve todo. El problema es el pico: en un lote de muchas
-páginas (Extraer con OCR, OCR de todo el documento) se queda en unos 3,5 GB todo el rato. En un equipo
-con 8 GB eso puede hacer que Windows empiece a paginar.
+propia («arena»).
+- La reserva crece con las entradas de tamaños distintos (cada lote de líneas tiene otro ancho), y
+  dentro de una página ya hay muchos.
+- Por eso llega a su máximo en la primera o segunda página y después no crece.
+- No devuelve nada hasta que se cierra la sesión. La app las cierra a los 12 s sin usar el OCR, y
+  entonces sí se devuelve todo.
+- **El problema es el pico:** en un lote de muchas páginas (Extraer con OCR, OCR de todo el documento)
+  se queda arriba todo el rato. Una buena parte está en RAM (1,7 GB de 2,4), así que en un equipo con
+  8 GB puede hacer que Windows empiece a paginar.
 
 **Mejoras posibles:**
-- **Desactivar la reserva** (`options.enable_cpu_mem_arena = False`): el pico baja a un tercio, pero
-  cada página tarda un 18 % más.
+- **Desactivar la reserva** (`options.enable_cpu_mem_arena = False`): el pico baja a algo más de un
+  tercio, pero cada página tarda un 16–18 % más.
 - **Hacerlo solo en equipos con poca memoria libre** (decidirlo al crear la sesión con
   `GlobalMemoryStatusEx`): no se pierde velocidad donde sobra memoria.
-- **Cerrar y volver a abrir la sesión cada N páginas** en los lotes: el pico queda acotado sin perder
-  velocidad dentro de cada tanda, aunque cuesta recargar los modelos (unos 1–2 s).
+- **Cerrar la sesión cada N páginas no sirve:** el pico se alcanza en las dos primeras páginas. Solo
+  ayudaría cerrándola en cada página, y eso cuesta recargar los modelos cada vez.
 - **Por investigar:** otras opciones de la reserva, como hacerla crecer solo lo que se pide
-  (`arena_extend_strategy`), que podrían dar un punto intermedio.
+  (`arena_extend_strategy = kSameAsRequested`), que podrían dar un punto intermedio.
+  - Pasada como opción del proveedor CPU, no cambió nada (mismo pico, 2,4 GB).
+  - Puede que esa vía no la aplique. Falta probarla con `OrtArenaCfg` antes de descartarla.
 
-**También medido:** detectar la orientación de una página (`OCRProcessor.detect_orientation`) tardó
-21–30 s, más que reconocer su texto. Por investigar qué parte es la lenta.
+**Orientación:**
+- **Lo que se midió primero:** `OCRProcessor.detect_orientation` tardó 21–30 s (repetido: unos 20 s).
+  Pero ese método no lo llama nadie, igual que `score_orientation_multi`: es código sin usar. Ejecuta
+  el OCR completo 4 veces, una por cada giro (`score_orientation`).
+- **Lo que usa la app:**
+  - `OCRService.orientation` → `image_correction`;
+  - primero la varianza de perfiles (13–45 ms) y después el clasificador PP-LCNet (0,02–0,1 s);
+  - total: **0,04–0,07 s** por página, tanto con la página derecha como girada 90°.
+- **Cuándo es lento:** solo si el clasificador dice «0°» con confianza menor que 0,90
+  (`_CLASSIFIER_SURE`); entonces hace el OCR en los 4 giros, unos 20 s. Con las páginas de prueba la
+  confianza fue 0,92, así que no pasó.
+- **Por investigar:** cuántas veces se llega a ese caso con escaneos reales.
+- Si la página tiene texto, la orientación sale del sentido del texto y no se llama al OCR.
 
-**Prioridad:** media-alta. Es el mayor consumo de memoria de toda la app, aunque solo mientras se
-hace el OCR.
+**Prioridad:** media-alta. Es el mayor consumo de memoria de toda la app, y una buena parte está en
+RAM, aunque solo mientras se hace el OCR.
 
 ## Próximas pruebas
 
@@ -329,6 +410,10 @@ Son bastantes, así que se irán haciendo poco a poco. Van ordenadas por lo que 
 
 - [x] Probar `OPENBLAS_NUM_THREADS` y medir el OCR antes y después (punto 1: mejor 2 hilos).
 - [x] Medir la memoria del OCR (punto 8: 3,5 GB de pico por la reserva de onnxruntime).
+- [x] Repetir la parte de Python y separar memoria privada de working set (2026-12-12: OpenBLAS no ocupa
+  RAM; la reserva del OCR deja de crecer en la 2.ª página; la orientación lenta era un método sin usar).
+- [x] Ver por qué detectar la orientación tardaba más que reconocer el texto (punto 8: hacía el OCR en
+  los 4 giros, y la app no usa ese camino salvo que el clasificador dude).
 
 **Para completar el diagnóstico** (conviene hacerlas antes de aplicar mejoras)
 
@@ -341,9 +426,12 @@ Son bastantes, así que se irán haciendo poco a poco. Van ordenadas por lo que 
 
 **Para decidir cada mejora** (se hacen al aplicarla, midiendo antes y después)
 
-- [ ] OCR: probar `arena_extend_strategy` y cerrar la sesión cada N páginas en un lote largo, para no
-  perder el 18 % de velocidad de quitar la reserva (punto 8).
-- [ ] OCR: ver por qué detectar la orientación tarda más que reconocer el texto.
+- [ ] Volver a medir la parte del visor y de WebView2 (arranque, desplazamiento, zoom, búsqueda,
+  memoria al abrir y cerrar, minimizar), separando memoria privada y working set.
+- [ ] OCR: probar `arena_extend_strategy` con `OrtArenaCfg`, para no perder el 16–18 % de velocidad de
+  quitar la reserva (punto 8).
+- [ ] OCR: con escaneos reales, ver cuántas veces el clasificador de orientación duda y se pasa al OCR
+  en los 4 giros (unos 20 s).
 - [ ] WebView2: ver de qué está hecha su memoria con un documento abierto: el motor wasm, el DOM y
   las imágenes de las páginas (`performance.measureUserAgentSpecificMemory()` o una instantánea de
   memoria de las DevTools).
@@ -382,8 +470,12 @@ Los scripts de esta medición viven fuera del repo y Playwright no es una depend
    - poner `models.BUNDLED_DIR` en `assets/ocr_models` de la instalación (solo lectura) y
      `models.USER_DIR` en una carpeta temporal, para no usar ni descargar en la carpeta real;
    - pasar páginas a imagen con `render(...).to_numpy()` (el proyecto no tiene Pillow);
-   - medir `OCRProcessor.process_page(doc, n, force_ocr=True)` y la memoria privada del proceso
-     (`GetProcessMemoryInfo`, `PrivateUsage` y `PeakPagefileUsage`);
+   - medir `OCRProcessor.process_page(doc, n, force_ocr=True)` y la memoria del proceso
+     (`K32GetProcessMemoryInfo`: `PrivateUsage` y `PeakPagefileUsage` para la privada,
+     `WorkingSetSize` y `PeakWorkingSetSize` para la RAM). En ctypes hay que declarar `restype` y
+     `argtypes` con `HANDLE`, o devuelve ceros;
+   - la orientación se mide con `image_correction(small, probe)`, que es lo que usa la app, no con
+     `detect_orientation`;
    - cada variante en un proceso aparte, porque `OPENBLAS_NUM_THREADS` se lee al importar `numpy`.
    - Las opciones de onnxruntime se probaron sustituyendo `ort.SessionOptions` desde el script, sin
      cambiar el código.
