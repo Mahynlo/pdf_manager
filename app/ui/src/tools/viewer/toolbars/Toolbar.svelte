@@ -1,7 +1,7 @@
 <!--
-  Barra superior del visor (como _toolbar_mixin.py en Qt): menú ⋮ · navegación · zoom ·
-  mano, selección de texto y puntero · modos de vista · deshacer/rehacer · «Anotar» (abre la
-  barra de anotaciones, ToolsBar.svelte) · menús «Páginas» y «Exportar» · paneles · modo noche.
+  Barra superior del visor: menú ⋮ · miniaturas · navegación · zoom · mano, selección de texto y
+  puntero · modos de vista · deshacer/rehacer · «Anotar» (abre la barra de anotaciones,
+  ToolsBar.svelte) y «Formularios» · menús «Páginas», «Girar» y «Exportar» · modo noche · panel lateral.
 -->
 <script lang="ts">
   import Icon from '$lib/Icon.svelte';
@@ -27,10 +27,10 @@
   const shownNavigate = $derived(NAVIGATE.find((b) => b.key === lastNavigate) ?? NAVIGATE[1]);
   const ZOOM_PRESETS = [25, 50, 75, 100, 125, 150, 200, 300, 400];
   // Se compacta para caber (lib/fit.ts, `data-level` en styles/viewer.css):
-  //   1  «Anotar», «Páginas» y «Exportar», solo con su icono;
+  //   1  «Anotar», «Páginas», «Girar» y «Exportar», solo con su icono;
   //   2  mano, selección y puntero en un botón; los menús, sin su flecha;
   //   3  sin primera/última página, modos de vista ni modo noche: pasan al menú ⋮ (`collapsed()`);
-  //   4  tampoco «Páginas» ni «Exportar»: también al menú ⋮ (`menusCollapsed()`).
+  //   4  tampoco «Páginas», «Girar» ni «Exportar»: también al menú ⋮ (`menusCollapsed()`).
   const LEVELS = 4;
   let bar: HTMLDivElement;
   const level = () => Number(bar?.dataset.level ?? 0);
@@ -38,7 +38,7 @@
   export function collapsed(): boolean {
     return level() >= 3;
   }
-  /** Si «Páginas» y «Exportar» no están en la barra (nivel 4): sus entradas van al menú ⋮. */
+  /** Si «Páginas», «Girar» y «Exportar» no están en la barra (nivel 4): sus entradas van al menú ⋮. */
   export function menusCollapsed(): boolean {
     return level() >= 4;
   }
@@ -67,6 +67,7 @@
   interface ToolbarActions {
     moreMenu(): MenuItem[];
     pagesMenu(): MenuItem[];
+    rotateMenu(): MenuItem[];
     exportMenu(): MenuItem[];
     first(): void;
     prev(): void;
@@ -160,7 +161,7 @@
   </button>
 {/snippet}
 
-<!-- Botón con menú («Páginas», «Exportar»); en el móvil, sus entradas van al menú ⋮. -->
+<!-- Botón con menú («Páginas», «Girar», «Exportar»); en el móvil, sus entradas van al menú ⋮. -->
 {#snippet menuButton(icon: string, label: string, title: string, items: () => MenuItem[])}
   <button class="btn btn--ghost tb-btn tb-annotate tb-menu-btn {MENUS}" type="button" {title} aria-label={title}
           aria-haspopup="menu" onclick={(ev) => openMenu(ev.currentTarget, items())}>
@@ -174,6 +175,9 @@
      use:fit={{ levels: LEVELS }} use:strip>
   {@render button('more-vertical', T.more, (ev) => openMenu(ev.currentTarget, actions.moreMenu()))}
   {@render separator()}
+  <!-- En el móvil, las miniaturas van en ⋮ → Vista. -->
+  {@render button('panel-left', T.thumbnails, actions.toggleSidebar, { checked: view.sidebar, group: PHONE_HIDDEN })}
+  {@render separator(PHONE_HIDDEN)}
   {@render button('chevrons-left', tip(T.first), actions.first, { disabled: view.page <= 0, group: WIDE })}
   {@render button('chevron-left', tip(T.prev), actions.prev, { disabled: view.page <= 0 })}
   <input bind:this={pageInput} bind:value={pageText} class="input tb-page" type="text" inputmode="numeric"
@@ -214,7 +218,7 @@
   {@render separator()}
   {@render button('undo', tip(T.undo), actions.undo, { disabled: !view.canUndo })}
   {@render button('redo', tip(T.redo), actions.redo, { disabled: !view.canRedo })}
-  <!-- En el móvil, «Anotar» va en la barra de abajo (Viewer.svelte) y las miniaturas en ⋮ → Vista. -->
+  <!-- En el móvil, «Anotar» va en la barra de abajo (Viewer.svelte). -->
   {@render separator(PHONE_HIDDEN)}
   <button class="btn btn--ghost tb-btn tb-annotate {PHONE_HIDDEN}" class:is-checked={view.tools} type="button" title={T.tools}
           aria-label={T.tools} aria-pressed={view.tools} onclick={actions.toggleTools}>
@@ -225,9 +229,9 @@
     <Icon name="text-cursor-input" size={18} /><span class="tb-annotate__label">{T.forms}</span>
   </button>
   {@render menuButton('files', T.pages, T.pagesTip, actions.pagesMenu)}
+  {@render menuButton('rotate-cw', T.rotate, T.rotateTip, actions.rotateMenu)}
   {@render menuButton('download', T.export, T.exportTip, actions.exportMenu)}
-  {@render separator(MENUS)}
-  {@render button('panel-left', T.thumbnails, actions.toggleSidebar, { checked: view.sidebar, group: PHONE_HIDDEN })}
+  {@render separator(`${MENUS} ${WIDE}`)}
   {@render button('moon', T.night, actions.toggleNight, { checked: view.night, group: WIDE })}
   <span class="grow"></span>
   {@render button('panel-right', T.dock, actions.toggleDock, { checked: view.dock, group: 'tb-dock-toggle' })}

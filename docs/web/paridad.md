@@ -106,7 +106,7 @@ Nuevo: no existía en Qt. Ver [crear-pdf.md](crear-pdf.md).
 | Modo noche, arrastrar para desplazar (mano), propiedades del documento, cerrar documento | ✅ | |
 | Mover, duplicar, insertar en blanco, eliminar y extraer páginas (también arrastrando miniaturas) | ✅ | Operaciones en `pdf_core/page_ops.py`, compartidas con Qt. Nuevo: se pueden deshacer y rehacer (Ctrl+Z, Ctrl+Y), también los giros |
 | Rotar páginas (90°, 180°, todas) | ✅ | |
-| Corregir orientación del escaneo (esta página / todas) | ✅ | Menú ⋮ y botón «Orientar» del panel OCR. Detecta también páginas escaneadas al revés (en Qt el clasificador las daba por buenas): si no está seguro, decide el OCR en las cuatro orientaciones |
+| Corregir orientación del escaneo (esta página / todas) | ✅ | Menú «Girar» de la barra y botón «Orientar» del panel OCR. Detecta también páginas escaneadas al revés (en Qt el clasificador las daba por buenas): si no está seguro, decide el OCR en las cuatro orientaciones |
 | Guardar (Ctrl+S), guardar como (Ctrl+Shift+S), avisar de cambios sin guardar | ✅ | Un PDF cifrado conserva su contraseña al guardar (en Qt se perdía: corregido en `pdf_core`) |
 | Herramientas mano y selección de texto; seleccionar arrastrando (también entre páginas), doble clic (palabra), Ctrl+A, copiar (Ctrl+C) | ✅ | Con el complemento Selection de EmbedPDF (texto de PDFium y el de OCR); además, triple clic selecciona la línea. |
 | Barra flotante de la selección: copiar, resaltar/subrayar/tachar, enviar a censura, buscar en el documento, buscar en Google, explicar con IA | ✅ | |

@@ -397,17 +397,24 @@ export class DocumentActions {
   }
 
   // ── Menú ⋮ (mismo orden que _build_more_menu en Qt) ────────────────────
-  /** Menú ⋮: guardar y girar (las páginas y exportar tienen su botón: `pageItems`, `exportItems`). */
+  /** Menú ⋮: guardar (girar, las páginas y exportar tienen su botón: `rotateItems`, `pageItems`, `exportItems`). */
   menuItems(): MenuItem[] {
     const M = T.menu;
     return [
       { label: tip(M.save), icon: 'save', onSelect: () => this.save() },
       { label: tip(M.saveAs), icon: 'save', onSelect: () => this.saveAs() },
-      'separator',
+    ];
+  }
+
+  /** Botón «Girar»: girar esta página o todas y corregir la orientación del escaneo. */
+  rotateItems(): MenuItem[] {
+    const M = T.menu;
+    return [
       { label: M.rotateRight, icon: 'rotate-cw', onSelect: () => this.rotate(90) },
       { label: M.rotateLeft, icon: 'rotate-ccw', onSelect: () => this.rotate(-90) },
       { label: M.flip, icon: 'rotate-cw', onSelect: () => this.rotate(180) },
       { label: M.flipAll, icon: 'rotate-cw', onSelect: () => this.rotate(180, true) },
+      'separator',
       { label: M.fixOrientation, icon: 'compass', onSelect: () => this.fixOrientation() },
       { label: M.fixOrientationAll, icon: 'compass', onSelect: () => this.fixOrientationAll() },
     ];

@@ -63,18 +63,19 @@ Inicio va siempre la primera. Las vistas no cambian de sitio en la página al re
 
 ## La barra superior del visor
 
-Lleva menú ⋮ · páginas · zoom · mano, selección de texto y puntero · modos de vista · deshacer y
-rehacer · **Anotar** · **Páginas ▾** (insertar, ajustar, duplicar, eliminar y mover páginas) ·
-**Exportar ▾** (la página actual a un PDF, el texto, las páginas como imágenes, las imágenes) ·
-miniaturas · modo noche. Se compacta igual que la de anotaciones (`use:fit`, ver `Toolbar.svelte`):
+Lleva menú ⋮ · miniaturas · páginas · zoom · mano, selección de texto y puntero · modos de vista ·
+deshacer y rehacer · **Anotar** · **Formularios** · **Páginas ▾** (insertar, ajustar, duplicar,
+eliminar y mover páginas) · **Girar ▾** (90° o 180° esta página o todas, y corregir la orientación
+del escaneo) · **Exportar ▾** (la página actual a un PDF, el texto, las páginas como imágenes, las
+imágenes) · modo noche. Se compacta igual que la de anotaciones (`use:fit`, ver `Toolbar.svelte`):
 
 | Nivel | Qué cambia |
 |---|---|
 | 0 | Todo a la vista |
-| 1 | «Anotar», «Páginas» y «Exportar», solo con su icono |
+| 1 | «Anotar», «Páginas», «Girar» y «Exportar», solo con su icono |
 | 2 | Mano, selección y puntero en un botón (la última usada; la flecha abre las tres); los menús, sin flecha |
 | 3 | Primera/última página, modos de vista y modo noche, al menú ⋮ → **Vista** (`toolbar.collapsed()`) |
-| 4 | También «Páginas» y «Exportar», al menú ⋮ como submenús (`toolbar.menusCollapsed()`) |
+| 4 | También «Páginas», «Girar» y «Exportar», al menú ⋮ como submenús (`toolbar.menusCollapsed()`) |
 
 Lo que sale de la barra va al menú ⋮ en **submenús** (`submenu` en `lib/menu.svelte.ts`: se abren en
 el mismo sitio, con «volver» arriba), así el menú cabe en la pantalla: en un móvil tiene 10 entradas
@@ -110,8 +111,8 @@ más grandes.
 - La página se abre **ajustada al ancho**, y se reajusta al girar el móvil.
 - **Anotar** va en la barra de abajo, la primera (junto al pulgar; la barra de anotaciones se abre
   justo debajo). Las miniaturas, en ⋮ → Vista. Así la barra de arriba cabe en 360 px.
-- El menú ⋮ agrupa girar, vista, páginas y exportar en submenús («Girar y orientación» también en
-  horizontal, donde hay poca altura). «Doble página» no se ofrece: no caben dos páginas.
+- El menú ⋮ agrupa vista, páginas, girar y exportar en submenús. «Doble página» no se ofrece: no
+  caben dos páginas.
 - En una pantalla táctil los menús y descripciones no muestran atajos de teclado (`tip()` en
   `texts/index.ts`), y las flechas de los botones con grupo miden 28 px de ancho.
 - En una pantalla táctil la herramienta inicial es la **mano**. Arrastrar desplaza con cualquier

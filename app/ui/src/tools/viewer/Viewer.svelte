@@ -347,31 +347,34 @@
   });
 
   const toolbarActions = {
-    // Lo que no cabe en la barra va en submenús («Vista», «Páginas», «Exportar»; en el móvil, también
-    // en horizontal, «Girar»): así el menú cabe en la pantalla.
+    // Lo que no cabe en la barra va en submenús («Vista», «Páginas», «Girar», «Exportar»): así el menú
+    // cabe en la pantalla.
     moreMenu: (): MenuItem[] => {
-      const [save, saveAs, , ...rotations] = actions.menuItems();
       const viewItems = hiddenControls();
       const menus = viewport.compact || Boolean(toolbar?.menusCollapsed()); // responsive.css y Toolbar.svelte: .tb-menus
       const sub = (label: string, icon: string, items: MenuItem[]): MenuItem => ({ label, icon, submenu: () => items });
       const B = T.toolbar;
       const grouped: MenuItem[] = [
         ...(viewItems.length ? [sub(T.more.view, 'eye', viewItems)] : []),
-        ...(menus ? [sub(B.pages, 'files', actions.pageItems()), sub(B.export, 'download', actions.exportItems())] : []),
+        ...(menus ? [
+          sub(B.pages, 'files', actions.pageItems()),
+          sub(B.rotate, 'rotate-cw', actions.rotateItems()),
+          sub(B.export, 'download', actions.exportItems()),
+        ] : []),
       ];
       return [
-        save, saveAs,
+        ...actions.menuItems(),
         { label: tip(T.more.print), icon: 'printer', onSelect: print },
         { label: T.more.properties, icon: 'info', onSelect: showProperties },
         'separator',
-        ...(viewport.reading ? [sub(T.more.rotate, 'rotate-cw', rotations)] : [...rotations, 'separator' as const]),
         ...grouped,
-        ...(grouped.length || viewport.reading ? ['separator' as const] : []),
+        ...(grouped.length ? ['separator' as const] : []),
         { label: T.more.legends, icon: 'tag', onSelect: () => stamps!.manageLegends() },
         { label: T.more.close, icon: 'x', onSelect: close },
       ];
     },
     pagesMenu: () => actions.pageItems(),
+    rotateMenu: () => actions.rotateItems(),
     exportMenu: () => actions.exportItems(),
     first: () => goTo(0),
     prev,
