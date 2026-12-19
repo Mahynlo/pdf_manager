@@ -96,6 +96,8 @@ Accesos a cada herramienta y archivos recientes. Cada PDF y cada herramienta se 
 - **Datos:** exportar los valores a un `.json`, importarlos en otro PDF con los mismos campos y vaciar
   el formulario, con deshacer.
 
+![Formularios](docs/web/imagenes/formularios.png)
+
 📚 [Guía de uso](src/assets/ayuda/03_FORMULARIOS.md) · [Cómo está hecho](docs/web/embedpdf.md#formularios-hechos-plugin-form)
 
 ### Imágenes a PDF
@@ -108,6 +110,8 @@ Accesos a cada herramienta y archivos recientes. Cada PDF y cada herramienta se 
 - Los JPG van tal cual (sin perder calidad) y las fotos del móvil salen derechas.
 - En un PDF abierto: **insertar páginas desde imágenes** y **ajustar la imagen** de una página
   (otro tamaño, margen u orientación), con deshacer.
+
+![Imágenes a PDF](docs/web/imagenes/imagenes-pdf.png)
 
 📚 [Guía de uso](src/assets/ayuda/06_IMAGENES%20A%20PDF.md) · [Cómo está hecho](docs/web/imagenes-pdf.md)
 
@@ -135,6 +139,8 @@ orientación. El texto reconocido se puede seleccionar, buscar, censurar y expor
 
 Chat sobre el documento, resumen, datos clave y detección de datos sensibles (que se envían a
 Censura). Sin clave de API responde en modo básico.
+
+![Asistente IA en modo básico](docs/web/imagenes/asistente-ia.png)
 
 > [!WARNING]
 > El agente de IA está **en fase de pruebas** y todavía no está probado del todo. Necesita un
@@ -167,6 +173,8 @@ Escribe un documento como código de [pdfmake](https://pdfmake.github.io/docs/) 
 JavaScript) o ármalo con el panel **Diseño** sin escribir código, con la vista previa al lado.
 Trae plantillas, imágenes, tablas, listas, columnas, índice y códigos QR. El código se abre y se guarda
 como archivo `.json5`, y el documento se abre en el visor para guardarlo como PDF, anotarlo o firmarlo.
+
+![Crear PDF con código](docs/web/imagenes/crear-pdf.png)
 
 > [!WARNING]
 > Crear PDF está **en beta**: es nueva y todavía no está probada del todo. En la app lleva la etiqueta
