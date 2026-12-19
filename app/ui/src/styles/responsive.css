@@ -91,7 +91,7 @@ button, a, [role="tab"] { touch-action: manipulation; }
     bottom: 0;
     right: 44px;
     width: min(380px, calc(100% - 44px));
-    box-shadow: var(--shadow-2);
+    box-shadow: var(--elev-3);
   }
 }
 
@@ -150,7 +150,7 @@ button, a, [role="tab"] { touch-action: manipulation; }
     bottom: 49px; /* la barra de paneles */
     left: 0;
     width: min(200px, 60%);
-    box-shadow: var(--shadow-2);
+    box-shadow: var(--elev-3);
   }
   .viewer-scrim {
     position: absolute;

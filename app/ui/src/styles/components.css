@@ -1,6 +1,12 @@
-/* Componentes reutilizables: botones, campos, casillas, tarjetas, progreso, diálogos y avisos. */
+/* Componentes reutilizables: botones, campos, casillas, tarjetas, progreso, diálogos y avisos.
+   Estilo HeroUI con las reglas de React Aria (docs/web/diseno.md → «Estilo»): superficies con
+   sombra en vez de borde, variantes «flat» (el color de fondo sale del texto o del tono al 7–15 %,
+   así vale para los dos temas), presionar encoge (`--press`) y lo de pasar el ratón solo en
+   `@media (hover: hover)`. */
 
 /* ── Botones ─────────────────────────────────────────────────────────────── */
+/* Sin variante: «flat» neutro (gris tenue, sin borde). El borde transparente se queda para que
+   todas las variantes midan lo mismo. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -8,35 +14,43 @@
   gap: 6px;
   height: 32px;
   padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-card);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--fill);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  transition: background var(--speed), border-color var(--speed), color var(--speed), box-shadow var(--speed);
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--speed), color var(--speed), box-shadow var(--speed-surface) var(--ease), transform var(--speed-surface) var(--ease), opacity var(--speed);
 }
-.btn:hover:not(:disabled) { background: var(--bg-card-hover); border-color: var(--border-strong); }
-.btn:active:not(:disabled) { transform: translateY(1px); }
+@media (hover: hover) { .btn:hover:not(:disabled) { background: var(--fill-hover); } }
+.btn:active:not(:disabled) { transform: var(--press); }
 .btn:disabled { opacity: 0.45; cursor: default; }
 
-.btn--primary, .btn--success, .btn--danger { border-color: transparent; color: var(--accent-text); }
-.btn--primary { background: var(--accent); }
-.btn--primary:hover:not(:disabled) { background: var(--accent-hover); border-color: transparent; }
+/* Llenas, con la sombra del propio color (variante «shadow» de HeroUI) en la principal. */
+.btn--primary, .btn--success, .btn--danger { color: var(--accent-text); }
+.btn--primary { background: var(--accent); box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--accent) 60%, transparent); }
 .btn--success { background: var(--success); }
-.btn--success:hover:not(:disabled) { background: var(--success-hover); border-color: transparent; }
 .btn--danger { background: var(--danger); }
-.btn--danger:hover:not(:disabled) { background: var(--danger-hover); border-color: transparent; }
+@media (hover: hover) {
+  .btn--primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn--success:hover:not(:disabled) { background: var(--success-hover); }
+  .btn--danger:hover:not(:disabled) { background: var(--danger-hover); }
+}
+.btn--primary:disabled { box-shadow: none; }
 
-.btn--ghost, .btn--icon { background: transparent; border-color: transparent; }
-.btn--ghost:hover:not(:disabled), .btn--icon:hover:not(:disabled) { background: var(--bg-hover); border-color: transparent; }
+/* «Light» de HeroUI: sin fondo hasta pasar por encima. */
+.btn--ghost, .btn--icon { background: transparent; }
+@media (hover: hover) {
+  .btn--ghost:hover:not(:disabled), .btn--icon:hover:not(:disabled) { background: var(--bg-hover); }
+  .btn--icon.is-danger:hover:not(:disabled) { color: var(--danger); background: var(--danger-bg); }
+}
 .btn--icon { width: 32px; padding: 0; color: var(--icon-color); }
-.btn--icon.is-danger:hover:not(:disabled) { color: var(--danger); background: var(--danger-bg); }
 
-.btn--sm { height: 26px; padding: 0 9px; font-size: 12.5px; border-radius: var(--radius-sm); }
+.btn--sm { height: 26px; padding: 0 9px; font-size: 12.5px; border-radius: var(--radius); }
 .btn--sm.btn--icon { width: 26px; padding: 0; }
-.btn--lg { height: 38px; padding: 0 16px; }
+.btn--lg { height: 38px; padding: 0 16px; border-radius: var(--radius-lg); }
 .btn--block { width: 100%; }
 
 .btn--chip {
@@ -44,23 +58,25 @@
   padding: 0 10px;
   border-radius: 999px;
   font-size: 12px;
-  background: var(--bg-subtle);
-  border-color: var(--border-light);
 }
 
 /* ── Campos ──────────────────────────────────────────────────────────────── */
+/* «Flat» de HeroUI: fondo gris tenue sin borde; al enfocar, fondo de tarjeta con el borde y un
+   anillo del acento (en un campo de texto el foco se ve siempre, también con el ratón). */
 .input {
   height: 32px;
   padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-card);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--fill);
   outline: none;
-  transition: border-color var(--speed), box-shadow var(--speed);
+  transition: background var(--speed), border-color var(--speed), box-shadow var(--speed);
 }
+@media (hover: hover) { .input:hover:not(:focus):not(:disabled) { background: var(--fill-hover); } }
 .input::placeholder { color: var(--text-muted); }
-.input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
-.input.is-invalid { border-color: var(--danger); }
+.input:focus { border-color: var(--accent); background: var(--bg-card); box-shadow: 0 0 0 3px var(--accent-light); }
+.input:disabled { opacity: 0.55; }
+.input.is-invalid { border-color: var(--danger); background: var(--danger-bg); }
 .field-error { margin: 4px 0 0; color: var(--danger); font-size: 12.5px; }
 .input--sm { height: 26px; font-size: 12.5px; }
 
@@ -77,11 +93,12 @@
   height: 16px;
   margin: 0;
   border: 1.5px solid var(--border-strong);
-  border-radius: 4px;
+  border-radius: 5px;
   background: var(--bg-card);
   cursor: pointer;
-  transition: background var(--speed), border-color var(--speed);
+  transition: background var(--speed), border-color var(--speed), transform var(--speed-surface) var(--ease);
 }
+.check:active input:not(:disabled) { transform: scale(0.9); }
 .check input:checked { background: var(--accent); border-color: var(--accent); }
 .check input:checked::after {
   content: "";
@@ -96,9 +113,8 @@
 /* ── Superficies ─────────────────────────────────────────────────────────── */
 .card {
   background: var(--bg-card);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elev-1);
 }
 
 .empty {
@@ -110,8 +126,8 @@
   padding: 28px 16px;
   text-align: center;
   color: var(--text-muted);
-  border: 1.5px dashed var(--border);
-  border-radius: var(--radius-lg);
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-xl);
 }
 .empty > .icon { color: var(--text-muted); opacity: 0.7; }
 
@@ -128,7 +144,7 @@
   place-items: center;
   width: 46px;
   height: 46px;
-  border-radius: var(--radius-lg);
+  border-radius: 14px;
   color: var(--c);
   background: color-mix(in srgb, var(--c) 15%, transparent);
 }
@@ -142,16 +158,20 @@
 .progress > span { display: block; height: 100%; width: 0; background: var(--success); transition: width 0.15s; }
 
 /* ── Diálogos ────────────────────────────────────────────────────────────── */
+/* Modal de HeroUI: sin borde, esquinas de 16 px, sombra que flota y entrada con un leve zoom. */
 .dialog {
   padding: 0;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
+  border: 0;
+  border-radius: var(--radius-xl);
   background: var(--bg-card);
   color: var(--text-primary);
-  box-shadow: var(--shadow-2);
+  box-shadow: var(--elev-3);
 }
-.dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
-.dialog__body { display: flex; flex-direction: column; gap: 12px; padding: 20px; min-width: 360px; }
+.dialog[open] { animation: dialog-in var(--speed-surface) var(--ease); }
+.dialog::backdrop { background: rgba(0, 0, 0, 0.45); animation: backdrop-in var(--speed-surface) var(--ease); }
+@keyframes dialog-in { from { opacity: 0; transform: scale(0.95); } }
+@keyframes backdrop-in { from { opacity: 0; } }
+.dialog__body { display: flex; flex-direction: column; gap: 12px; padding: 22px 24px 20px; min-width: 360px; }
 .dialog__head { display: flex; align-items: center; gap: 10px; }
 .dialog__actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
 .dialog__message { max-width: 460px; white-space: pre-line; }
@@ -172,13 +192,11 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 10px 14px;
-  border: 1px solid var(--border-light);
-  border-left: 3px solid var(--tone, var(--accent));
-  border-radius: var(--radius);
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
   background: var(--bg-card);
-  box-shadow: var(--shadow-2);
-  animation: toast-in 0.18s ease-out;
+  box-shadow: var(--elev-3);
+  animation: toast-in var(--speed-surface) var(--ease);
 }
 .toast .icon { color: var(--tone, var(--accent)); margin-top: 1px; }
 .toast--success { --tone: var(--success); }
@@ -200,12 +218,12 @@
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
 }
-.password__reveal:hover { color: var(--text-primary); background: var(--bg-hover); }
+@media (hover: hover) { .password__reveal:hover { color: var(--text-primary); background: var(--bg-hover); } }
 
 /* ── Desplegable ─────────────────────────────────────────────────────────── */
 .select { width: 100%; padding-right: 30px; cursor: pointer; }
@@ -218,11 +236,11 @@
   gap: 6px;
   margin: 0;
   padding: 10px 12px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
   min-width: 0;
 }
-.group > legend { padding: 0 6px; color: var(--accent); font-weight: 500; }
+.group > legend { padding: 0 6px; color: var(--text-secondary); font-size: 13px; font-weight: 600; }
 
 /* ── Aviso dentro de una herramienta (StatusBanner) ──────────────────────── */
 .banner {
@@ -230,8 +248,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--tone) 12%, transparent);
   color: var(--tone);
   font-weight: 500;
@@ -240,44 +257,62 @@
 .banner--danger { --tone: var(--danger); }
 .banner__icon { display: contents; }
 
-/* ── Pestañas internas (QTabWidget) ──────────────────────────────────────── */
+/* ── Pestañas internas (SubTabs.svelte) ──────────────────────────────────── */
+/* Tabs de HeroUI: las pestañas en una cápsula gris y la elegida como una tarjeta encima. */
 .subtabs { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.subtabs__bar { display: flex; gap: 4px; border-bottom: 1px solid var(--border-light); }
+.subtabs__bar {
+  align-self: flex-start;
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: var(--radius-lg);
+  background: var(--fill);
+  outline: none;
+}
 .subtabs__tab {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 38px;
-  padding: 0 16px;
-  margin-bottom: -1px;
+  height: 30px;
+  padding: 0 14px;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: 9px;
   background: transparent;
   color: var(--text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--speed-surface) var(--ease), color var(--speed), box-shadow var(--speed-surface) var(--ease);
 }
-.subtabs__tab:hover { color: var(--text-primary); }
-.subtabs__tab.is-active { color: var(--accent); border-bottom-color: var(--accent); }
+@media (hover: hover) { .subtabs__tab:hover:not(.is-active) { color: var(--text-primary); } }
+.subtabs__tab:focus-visible { outline-offset: 0; }
+.subtabs__tab.is-active { color: var(--text-primary); background: var(--bg-card); box-shadow: var(--elev-1); }
+.subtabs__tab.is-active .icon { color: var(--accent); }
 .subtabs__panel {
   flex: 1;
-  margin-top: 8px;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius);
+  margin-top: 10px;
+  border-radius: var(--radius-xl);
   background: var(--bg-card);
+  box-shadow: var(--elev-1);
 }
+/* Dentro de algo que ya es una tarjeta (panel lateral del visor, diálogo), sin segunda tarjeta. */
+:is(.viewer-dock, .dialog) .subtabs__panel { border-radius: 0; background: transparent; box-shadow: none; }
 
-/* ── Menús emergentes (QMenu) ────────────────────────────────────────────── */
+/* ── Menús emergentes (shell/menu) ───────────────────────────────────────── */
+/* Dropdown de HeroUI: superficie que flota, sin borde; la fila resaltada en gris tenue. */
 .menu {
   position: fixed;
   z-index: 200;
   min-width: 220px;
   max-width: 360px;
-  padding: 5px;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius);
+  padding: 6px;
+  border-radius: var(--radius-lg);
   background: var(--bg-card);
-  box-shadow: var(--shadow-2);
-  animation: menu-in 0.12s ease-out;
+  box-shadow: var(--elev-3);
+  animation: menu-in var(--speed-surface) var(--ease);
 }
 .menu__more { display: inline-flex; margin-left: auto; padding-left: 12px; color: var(--icon-color); }
 .menu__item {
@@ -288,25 +323,27 @@
   height: 32px;
   padding: 0 12px 0 10px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: transparent;
   text-align: left;
   cursor: pointer;
 }
 .menu__item .icon { color: var(--icon-color); }
-.menu__item:hover:not(:disabled), .menu__item:focus-visible { background: var(--bg-selected); outline: none; }
+.menu__item:focus-visible { background: var(--fill-hover); outline: none; }
+@media (hover: hover) { .menu__item:hover:not(:disabled) { background: var(--fill-hover); } }
 .menu__item:disabled { opacity: 0.45; cursor: default; }
 .menu__item.is-checked { color: var(--accent); font-weight: 600; }
+.menu__item.is-checked .icon { color: var(--accent); }
 .menu__spacer { width: 16px; flex: none; }
 .menu__swatch { flex: none; width: 16px; height: 16px; border: 1px solid rgba(127, 127, 127, 0.45); border-radius: 50%; background: var(--swatch); }
 .menu__sep { height: 1px; margin: 4px 6px; background: var(--border-light); }
-@keyframes menu-in { from { opacity: 0; transform: translateY(-3px); } }
+@keyframes menu-in { from { opacity: 0; transform: scale(0.97); } }
 
 /* ── Utilidades de disposición ───────────────────────────────────────────── */
 .row { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .row > .btn:not(.btn--sm) { flex: 1; }
 .grow { flex: 1; min-width: 0; }
-.section-title { font-size: 15px; font-weight: 600; color: var(--accent); }
+.section-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
 .panel-stack { display: flex; flex-direction: column; gap: 10px; padding: 12px 8px; }
 
 /* ── Opciones excluyentes (radio) y texto multilínea ─────────────────────── */
@@ -331,11 +368,12 @@
   padding: 7px 10px;
   text-align: left;
   font-weight: 600;
+  color: var(--text-secondary);
   background: var(--bg-subtle);
   border-bottom: 1px solid var(--border-light);
 }
 .table td { padding: 6px 10px; border-bottom: 1px solid var(--border-light); }
-.table tbody tr:hover { background: var(--bg-hover); }
+@media (hover: hover) { .table tbody tr:hover { background: var(--bg-hover); } }
 
 /* ── Registro de operación (terminal) ────────────────────────────────────── */
 .log {
@@ -346,7 +384,7 @@
   white-space: pre-wrap;
   color: var(--log-text);
   background: var(--log-bg);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
 }
 .tone-warning { color: var(--warning); }
 .tone-info { color: var(--accent); }
@@ -372,10 +410,9 @@
 .keycap {
   min-width: 26px;
   padding: 2px 8px;
-  border: 1px solid var(--border);
-  border-bottom-width: 2px;
   border-radius: var(--radius-sm);
-  background: var(--bg-subtle);
+  background: var(--bg-card);
+  box-shadow: var(--elev-1);
   font: 600 12px var(--font);
   text-align: center;
 }

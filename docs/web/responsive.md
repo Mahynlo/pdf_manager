@@ -23,7 +23,7 @@ Además del ancho:
 |---|---|
 | `max-height: 500px` | Móvil en horizontal: sin barra de estado, con las barras opcionales ocultas |
 | `pointer: coarse` | Dedo: objetivos de 40 px o más, y campos de 16 px para que Safari no acerque la página |
-| `hover: none` | Lo que solo se veía al pasar el ratón queda siempre a la vista |
+| `hover: none` | Lo que solo se veía al pasar el ratón queda siempre a la vista; los efectos de pasar el ratón ya van en `@media (hover: hover)` (diseno.md → «Estilo»), así que con el dedo no se quedan marcados |
 | `prefers-reduced-motion` | Sin transiciones |
 
 Los cortes dependen del tamaño de la ventana, no del dispositivo: una ventana estrecha de escritorio se

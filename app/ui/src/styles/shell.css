@@ -22,14 +22,16 @@
   padding: 0 12px 0 9px;
   margin-right: 6px;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 10px;
   background: var(--brand-bg);
   color: var(--brand);
   font-weight: 700;
   cursor: pointer;
-  transition: background var(--speed);
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--speed), transform var(--speed-surface) var(--ease);
 }
-.brand:hover { background: color-mix(in srgb, var(--brand) 16%, transparent); }
+.brand:active { transform: var(--press); }
+@media (hover: hover) { .brand:hover { background: color-mix(in srgb, var(--brand) 16%, transparent); } }
 
 .header-btn { color: var(--icon-color); }
 .header-actions { margin-left: auto; display: flex; gap: 2px; }
@@ -65,7 +67,7 @@
   color: var(--icon-color);
   cursor: pointer;
 }
-.tabstrip__scroll:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); }
+@media (hover: hover) { .tabstrip__scroll:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); } }
 .tabstrip__scroll:disabled { opacity: 0.35; cursor: default; }
 @media (pointer: fine) {
   .tabstrip.is-scrollable .tabstrip__scroll { display: grid; }
@@ -90,7 +92,7 @@
   user-select: none;
   transition: background var(--speed), color var(--speed);
 }
-.tab:hover { background: var(--bg-hover); color: var(--text-primary); }
+@media (hover: hover) { .tab:hover { background: var(--bg-hover); color: var(--text-primary); } }
 .tab.is-active { color: var(--text-primary); background: var(--bg-base); border-color: var(--border-light); }
 .tab.is-active > .icon:first-child { color: var(--accent); }
 .tab:not(.is-closable) { padding-right: 18px; }
@@ -100,7 +102,7 @@
   color: var(--text-primary);
   background: var(--bg-base);
   border-color: var(--border-light);
-  box-shadow: var(--shadow-2);
+  box-shadow: var(--elev-3);
   cursor: var(--cursor-grabbing);
   transition: none;
 }
@@ -113,12 +115,12 @@
   margin-left: 6px;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
 }
-.tab__close:hover { background: var(--bg-hover); color: var(--text-primary); }
+@media (hover: hover) { .tab__close:hover { background: var(--bg-hover); color: var(--text-primary); } }
 
 /* ── Vistas y barra de estado ────────────────────────────────────────────── */
 .views { position: relative; flex: 1; min-height: 0; }
