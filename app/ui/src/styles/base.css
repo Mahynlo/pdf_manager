@@ -8,6 +8,11 @@
   --shadow-1: 0 1px 2px var(--shadow);
   --shadow-2: 0 8px 24px -4px var(--shadow), 0 2px 6px var(--shadow);
   --speed: 0.14s;
+  /* Movimiento al estilo HeroUI: presionar encoge un poco (`--press`), y las transiciones de
+     superficies (sombra, elevación) duran algo más que las de color. */
+  --speed-surface: 0.25s;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --press: scale(0.97);
 }
 
 *, *::before, *::after { box-sizing: border-box; }

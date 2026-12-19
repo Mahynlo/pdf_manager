@@ -43,7 +43,39 @@ En [`styles/base.css`](../../app/ui/src/styles/base.css):
   11,5 px, mayúsculas, negrita y color `--text-muted`.
 * **Radios:** `--radius-sm` 6 px (botones pequeños, etiquetas), `--radius` 8 px (botones, filas),
   `--radius-lg` 12 px (tarjetas, iconos), `--radius-xl` 16 px (zonas grandes como «Abrir un documento»).
-* **Sombras:** `--shadow-1` en reposo, `--shadow-2` al pasar por encima y en menús y diálogos.
+* **Sombras:** `--shadow-1` en reposo, `--shadow-2` al pasar por encima y en menús y diálogos. Las
+  pantallas con el estilo nuevo (ver «Estilo») usan `--elev-1` a `--elev-3`.
+
+## Estilo: HeroUI y React Aria (en transición)
+
+Se está pasando la interfaz, pantalla a pantalla, al aspecto de [HeroUI](https://heroui.com) y a las
+reglas de interacción de [React Aria](https://react-aria.adobe.com), sin usar esas librerías (son de
+React): solo CSS propio y Svelte. Hoy lo tiene **Inicio**; el resto sigue con el estilo anterior.
+
+**Aspecto** (tokens en `tokens.css` y `base.css`):
+
+* **Superficies sin borde:** la separación la da la sombra `--elev-1` (reposo), `--elev-2` (al pasar
+  por encima) y `--elev-3` (lo que flota). Llevan un contorno de 1 px dentro de la sombra; en oscuro
+  es un brillo interior, porque una sombra negra no se ve sobre fondo oscuro.
+* **Esquinas amplias:** 16 px (`--radius-xl`) en tarjetas y zonas, 12–14 px en botones grandes e
+  iconos.
+* **Variantes «flat»:** etiquetas y fondos de icono con el color al 14–15 % y el texto del color, sin
+  borde. Las etiquetas, en píldora.
+* **Botón principal «shadow»:** una sombra del color del botón.
+* **Teclas** (`.keycap`): relieve con `--elev-1`, no con borde.
+* **Títulos de sección** en 13 px seminegrita y color `--text-secondary`, sin mayúsculas.
+
+**Interacción:**
+
+* **Presionar encoge** (`--press`, `scale(0.97)`), con transiciones de `--speed-surface` (0,25 s) y
+  `--ease`. Sin movimiento con `prefers-reduced-motion`.
+* **El foco solo se ve con teclado** (`:focus-visible`), nunca al hacer clic.
+* **Lo de pasar el ratón** va en `@media (hover: hover)`: con el dedo no se queda nada marcado ni
+  hace falta deshacerlo en `responsive.css`.
+* **Listas** (como ListBox/GridList de React Aria): una sola parada del tabulador (la fila activa,
+  `tabindex` 0 y las demás −1), flechas e Inicio/Fin para moverse, Intro o Espacio para abrir, Supr
+  para quitar y la tecla de menú o Mayús+F10 para el menú contextual (bajo la fila). Los botones
+  dentro de una fila son para el ratón y el dedo (`tabindex="-1"`); con teclado, sus atajos.
 
 ## Cursores
 
@@ -80,14 +112,19 @@ de la marca y en su cabecera, con la explicación al pasar el ratón. Hoy: Crear
 [`shell/Home.svelte`](../../app/ui/src/shell/Home.svelte) y el bloque «Inicio» de
 [`styles/shell.css`](../../app/ui/src/styles/shell.css):
 
+Con el estilo HeroUI (ver «Estilo»).
+
 * **Recientes** a la izquierda (`RecentFiles.svelte`), con el tamaño y, en el escritorio, la carpeta
-  (`documents.recent` da `size`).
-* **Cabecera:** la etiqueta «Todo se procesa en tu equipo», el título y una frase.
+  (`documents.recent` da `size`). Es una lista con teclado (`role="listbox"`): flechas, Intro, Supr y
+  menú contextual, como dice «Estilo».
+* **Cabecera:** la etiqueta «Todo se procesa en tu equipo» (píldora «flat»), el título y una frase.
 * **Abrir un documento:** zona con borde discontinuo y el botón **Abrir archivo** (`Ctrl+O`). Soltar
   archivos funciona en toda la ventana (`dropzone.ts`); la zona se resalta mientras se arrastra
-  (`body.is-dropping`). Con pantalla táctil cambia el texto (no hay ni arrastrar ni `Ctrl`).
-* **Herramientas:** cuadrícula de tarjetas (`repeat(auto-fill, minmax(240px, 1fr))`) con el icono, el
-  título y una frase; una flecha aparece al pasar por encima.
+  (`body.is-dropping`: borde y anillo del acento). Con pantalla táctil cambia el texto (no hay ni
+  arrastrar ni `Ctrl`).
+* **Herramientas:** cuadrícula de tarjetas sin borde (`repeat(auto-fill, minmax(240px, 1fr))`) con el
+  icono, el título y una frase; al pasar por encima suben un poco y aparece una flecha, al presionar
+  encogen.
 
 En el móvil las tarjetas pasan a filas (icono a la izquierda), la zona de abrir pone el botón a todo el
 ancho y los recientes van debajo. Con poca altura (móvil en horizontal) se quitan la etiqueta, la frase y
