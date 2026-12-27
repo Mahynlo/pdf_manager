@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.2.0-beta.2-web] - 2026-12-27
+
+Segunda versión de pruebas de la **0.2.0**: la app devuelve la memoria al cerrar documentos, la
+interfaz estrena estilo y girar páginas tiene su propio menú. **La última versión estable sigue siendo
+la 0.1.28** (Flet). Qué conviene probar y cómo avisar de un fallo: ver el
+[README](README.md#qué-está-en-fase-de-pruebas).
+
+### Added
+- **Menú «Girar»** en la barra del visor: girar 90° o 180° esta página, voltear todas y corregir la orientación del escaneo. Antes estaba en el menú ⋮.
+- **Teclado**: los archivos recientes se recorren con las flechas, se abren con Intro y se quitan con Supr; las pestañas internas de las herramientas se cambian con ← →.
+
+### Changed
+- **Estilo nuevo** en toda la app, en tema claro y oscuro: superficies sin borde, sombras suaves, esquinas más amplias y botones y campos con relleno.
+- El botón de miniaturas está ahora al principio de la barra del visor.
+- En pantallas táctiles, los efectos de pasar el ratón ya no se quedan marcados.
+
+### Performance
+- **Al cerrar un PDF grande se libera la memoria del visor.** Con un escaneado de 125 MB, la RAM después de cerrarlo baja de unos 980 a unos 430 MB en escritorio, y de unos 1300 a unos 980 MB en el navegador. Con otro documento abierto en otra pestaña no se libera hasta cerrarlos todos.
+- **OCR en el navegador**: los modelos se liberan tras 12 segundos sin uso y se vuelven a cargar cuando hacen falta.
+- **Archivos grandes en el navegador**: al abrirlos ya no queda reservada memoria del tamaño del archivo.
+- **OCR en equipos con poca RAM**: con menos de 4 GB libres usa menos memoria, a cambio de ir algo más lento.
+
+### Documentation
+- Capturas nuevas en el README, análisis de rendimiento y memoria (`docs/web/rendimiento.md`) y guía de estilo (`docs/web/diseno.md`).
+
 ## [0.2.0-beta-web] - 2026-12-08
 
 Primera versión de pruebas de la **0.2.0**. La app cambió tanto desde la 0.1.28 (otra interfaz, otro

@@ -28,7 +28,7 @@ It's probably a scan or a photo: it has no text, only an image. Use **OCR** in t
 
 ## A scanned page is sideways or upside down
 
-**⋮ → Fix scan orientation** straightens it by itself. For all pages, **Fix orientation (all pages)**.
+**Rotate → Fix scan orientation** straightens it by itself. For all pages, **Fix orientation (all pages)**.
 
 ## Can I recover what I redacted?
 

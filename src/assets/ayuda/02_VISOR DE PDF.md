@@ -8,7 +8,7 @@ Leer un documento, moverte por él y organizar sus páginas.
 
 | | Parte | Para qué sirve |
 |---|---|---|
-| **1** | **Menú ⋮** | Guardar, Guardar como, Imprimir, Propiedades, girar páginas, Gestionar leyendas y Cerrar. |
+| **1** | **Menú ⋮** | Guardar, Guardar como, Imprimir, Propiedades, Gestionar leyendas y Cerrar. |
 | **2** | **Página** | Las flechas pasan de página. Escribe un número y pulsa `Intro` para ir a esa página. |
 | **3** | **Zoom** | **−** y **+** alejan y acercan. La flecha del campo abre los niveles y **Ajustar Ancho** / **Ajustar Página**. |
 | **4** | **Mano, Selección de texto y Puntero** | Cómo responde el ratón sobre la página (ver más abajo). |
@@ -18,10 +18,10 @@ Leer un documento, moverte por él y organizar sus páginas.
 | **8** | **Páginas** | Insertar, ajustar, duplicar, eliminar y mover páginas. |
 | **9** | **Exportar** | Guardar una página, el texto o las imágenes del documento. |
 | **10** | **Barra de anotaciones** | Resaltar, formas, trazos, texto e imagen (ver [Anotar, sellos y firmas](ayuda:anotar)). |
-| **11** | **Miniaturas** | Pulsa una para ir a esa página. Se muestran u ocultan con el botón junto a la luna. |
+| **11** | **Miniaturas** | Pulsa una para ir a esa página. Se muestran u ocultan con el botón que está junto al menú **⋮**. |
 | **12** | **Panel lateral** | Buscar, Índice, Sellos y firmas, Censura, OCR y Asistente IA. |
 
-El botón **Formularios** de la barra abre la barra para rellenar y crear campos de formulario (ver [Formularios](ayuda:formularios)).
+El botón **Girar** de la barra gira las páginas y corrige la orientación del escaneo (ver más abajo). El botón **Formularios** abre la barra para rellenar y crear campos de formulario (ver [Formularios](ayuda:formularios)).
 
 El botón de la **luna** de la barra activa el **modo noche**: invierte los colores de las páginas para leer a oscuras (no cambia el PDF).
 
@@ -60,7 +60,7 @@ El botón **Páginas** trabaja sobre la página que estás viendo:
 * **Duplicar página actual** y **Eliminar página actual**.
 * **Mover página arriba** y **Mover página abajo**.
 
-Para **girar**, usa el menú **⋮**: rotar 90° a la derecha o a la izquierda, voltear 180° (esta página o todas) y **Corregir orientación del escaneo**, que detecta sola si una página escaneada está de lado o al revés y la endereza.
+Para **girar**, usa el botón **Girar**: rotar 90° a la derecha o a la izquierda, voltear 180° (esta página o todas) y **Corregir orientación del escaneo**, que detecta sola si una página escaneada está de lado o al revés y la endereza.
 
 Todo esto se puede deshacer con `Ctrl+Z` y no cambia el archivo hasta que guardas.
 
@@ -81,13 +81,13 @@ El botón **Exportar** guarda partes del documento en archivos nuevos:
 
 ## En el móvil o en una ventana estrecha
 
-La barra superior se compacta sola cuando no cabe: primero quita los textos de los botones, después junta la mano, la selección y el puntero en un botón, y lo que aún no cabe pasa al menú **⋮** (en **Vista**, **Páginas** y **Exportar**).
+La barra superior se compacta sola cuando no cabe: primero quita los textos de los botones, después junta la mano, la selección y el puntero en un botón, y lo que aún no cabe pasa al menú **⋮** (en **Vista**, **Páginas**, **Girar** y **Exportar**).
 
 ![El visor en un móvil](/ayuda_img/visor-movil.png)
 
 | | En el móvil |
 |---|---|
-| **1** | Menú **⋮**, con submenús: **Girar y orientación**, **Vista** (zoom, modos, modo noche, miniaturas), **Páginas** y **Exportar**. Toca uno para abrirlo y la flecha de arriba para volver. |
+| **1** | Menú **⋮**, con submenús: **Vista** (zoom, modos, modo noche, miniaturas), **Páginas**, **Girar** y **Exportar**. Toca uno para abrirlo y la flecha de arriba para volver. |
 | **2** | Mano, selección de texto y puntero en un botón: la flecha muestra los tres. |
 | **3** | **Anotar**, en la barra de abajo, junto al pulgar. |
 | **4** | Los paneles: Buscar, Índice, Sellos y firmas, Censura, OCR y Asistente IA. |

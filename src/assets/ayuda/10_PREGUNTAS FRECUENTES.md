@@ -28,7 +28,7 @@ Probablemente sea un escaneo o una foto: no tiene texto, solo una imagen. Usa el
 
 ## Una página escaneada está de lado o al revés
 
-**⋮ → Corregir orientación del escaneo** la endereza sola. Para todas las páginas, **Corregir orientación (todas las páginas)**.
+**Girar → Corregir orientación del escaneo** la endereza sola. Para todas las páginas, **Corregir orientación (todas las páginas)**.
 
 ## ¿Puedo recuperar lo que censuré?
 
