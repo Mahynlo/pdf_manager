@@ -46,6 +46,14 @@ puede rellenar.
 | `crear_pdf_usuario_web.py` | Como una persona: un documento en blanco hecho solo con el panel Diseño tocando cada control, el PDF guardado desde el visor y leído con PDFium (texto, metadatos, tamaño de página, fuente, encabezado), cada plantilla editada, abrir y guardar el código (Ctrl+S, la marca de cambios, recargar, un archivo que no es texto) y el aviso de almacenamiento lleno |
 | `crear_pdf_diseno_web.py` | El panel Diseño: estructura, editar textos (solo cambia ese trozo del código), negrita y color, añadir, mover, duplicar y eliminar bloques, lista, tabla, página, imagen, `Ctrl+Z`, el seguimiento entre cursor y bloque, comentarios intactos, error de sintaxis, «Convertir» y el móvil |
 
+`memoria_web.py` comprueba que la memoria se devuelve y que todo sigue funcionando después: el motor PDFium
+se renueva al cerrar un PDF grande, los sellos (estándar, de texto y propios) se siguen colocando, y los
+modelos del OCR se sueltan sin uso y vuelven a cargarse.
+
+```powershell
+uv run --with playwright python tests/e2e/memoria_web.py
+```
+
 ## Escritorio
 
 Usa la app aislada para no tocar la tuya:

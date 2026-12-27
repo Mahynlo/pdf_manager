@@ -37,6 +37,7 @@ JSON_TYPES = ("Datos JSON (*.json)",)
 CODE_TYPES = ("Código de pdfmake (*.json5)",)
 CODE_OPEN_TYPES = ("Código de pdfmake (*.json5;*.json)",)
 _DWMWA_USE_IMMERSIVE_DARK_MODE = 20
+TRIM_SECONDS = 3.0  # lo que WebView2 pasa en el nivel bajo de memoria para soltar sus cachés
 
 
 def _localized(file_types: tuple[str, ...]) -> tuple[str, ...]:
@@ -116,6 +117,7 @@ class WebviewHost:
         self._close_blocker: Callable[[], Any] | None = None
         self._on_drop_files: Callable[[list[str]], Any] | None = None
         self._quitting = False
+        self._minimized = False
         self._bytes = ByteServer()  # datos grandes con el frontend (ver share_bytes y upload_url)
         self._task_ids = itertools.count(1)
         self._tasks: dict[int, Future[str | None]] = {}  # tareas de run_engine en curso
@@ -133,12 +135,28 @@ class WebviewHost:
         self._close_blocker = close_blocker
         self._on_drop_files = on_drop_files
         window.events.closing += self._on_closing
-        window.events.minimized += lambda: self._memory_target(low=True)
-        window.events.restored += lambda: self._memory_target(low=False)
-        window.events.maximized += lambda: self._memory_target(low=False)
+        window.events.minimized += lambda: self._on_minimized(True)
+        window.events.restored += lambda: self._on_minimized(False)
+        window.events.maximized += lambda: self._on_minimized(False)
         _enable_native_menus()
         if on_drop_files is not None:
             window.events.loaded += self._listen_drops
+
+    def _on_minimized(self, minimized: bool) -> None:
+        self._minimized = minimized
+        self._memory_target(low=minimized)
+
+    def release_memory(self) -> None:
+        if self._minimized:
+            return  # ya está en el nivel bajo
+        self._memory_target(low=True)
+        timer = threading.Timer(TRIM_SECONDS, self._end_trim)
+        timer.daemon = True
+        timer.start()
+
+    def _end_trim(self) -> None:
+        if not self._minimized:
+            self._memory_target(low=False)
 
     def _memory_target(self, low: bool) -> None:
         """Con la ventana minimizada, WebView2 suelta la memoria que puede (cachés de imágenes y

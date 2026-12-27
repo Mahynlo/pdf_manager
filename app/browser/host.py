@@ -162,6 +162,8 @@ class BrowserHost:
 
     def apply_theme(self, dark: bool) -> None: ...
 
+    def release_memory(self) -> None: ...
+
     # ── Ventana ──────────────────────────────────────────────────────────────
     def open_url(self, url: str) -> None:
         if is_external_url(url):

@@ -17,6 +17,8 @@ pocos recursos se puede usar el reconocedor *tiny* cambiando :data:`REC_MODEL`.
 
 from __future__ import annotations
 
+import ctypes
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -46,6 +48,8 @@ _REC_MIN_WIDTH = 320
 _REC_MAX_WIDTH = 3200
 _REC_BATCH = 8
 
+_ARENA_FREE_BYTES = 4 * 1024**3  # RAM libre a partir de la que el OCR usa la reserva de onnxruntime
+
 _ORI_ANGLES = (0, 90, 180, 270)  # giro que TIENE la página, por clase
 
 
@@ -61,11 +65,34 @@ class Word:
     score: float
 
 
+class _MemoryStatus(ctypes.Structure):
+    """``MEMORYSTATUSEX`` de Windows."""
+
+    _fields_ = [
+        ("length", ctypes.c_uint32), ("load", ctypes.c_uint32),
+        *((name, ctypes.c_uint64) for name in (
+            "total", "available", "total_page", "available_page", "total_virtual", "available_virtual", "extended")),
+    ]
+
+
+def _free_memory() -> int | None:
+    """Bytes de RAM libres; ``None`` si no se sabe (fuera de Windows)."""
+    if os.name != "nt":
+        return None
+    status = _MemoryStatus(length=ctypes.sizeof(_MemoryStatus))
+    return status.available if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)) else None
+
+
 def _session(name: str, models_dir: Path):
     import onnxruntime as ort
 
     options = ort.SessionOptions()
     options.log_severity_level = 3  # los modelos exportados avisan de inicializadores sin usar
+    # La reserva de onnxruntime acelera cada página un 16 %, pero sube el pico de unos 0,9 a 2,4 GB:
+    # con poca RAM libre, Windows empezaría a paginar (docs/web/rendimiento.md, punto 8).
+    free = _free_memory()
+    if free is not None and free < _ARENA_FREE_BYTES:
+        options.enable_cpu_mem_arena = False
     # Con la carpeta de la app, el modelo puede estar también descargado (models.model_file).
     path = model_file(name) if models_dir == MODELS_DIR else models_dir / f"{name}.onnx"
     return ort.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])

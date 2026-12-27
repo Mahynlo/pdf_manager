@@ -1,4 +1,4 @@
-# Diseño: paleta, medidas e Inicio
+# Diseño: paleta, medidas, estilo e Inicio
 
 Los colores están **todos** en [`app/ui/src/styles/tokens.css`](../../app/ui/src/styles/tokens.css), como
 variables CSS, y el tema oscuro las redefine bajo `:root[data-theme="dark"]`. Los componentes usan solo
@@ -38,12 +38,71 @@ letra va sobre blanco, como el papel.
 
 En [`styles/base.css`](../../app/ui/src/styles/base.css):
 
-* **Letra:** Segoe UI Variable (la de Windows), 13,5 px. Títulos de página 22–28 px en negrita, con
-  el espaciado un poco cerrado. Las etiquetas de sección (RECIENTES, HERRAMIENTAS) van en
-  11,5 px, mayúsculas, negrita y color `--text-muted`.
-* **Radios:** `--radius-sm` 6 px (botones pequeños, etiquetas), `--radius` 8 px (botones, filas),
-  `--radius-lg` 12 px (tarjetas, iconos), `--radius-xl` 16 px (zonas grandes como «Abrir un documento»).
-* **Sombras:** `--shadow-1` en reposo, `--shadow-2` al pasar por encima y en menús y diálogos.
+* **Letra:** Segoe UI Variable (la de Windows), 13,5 px. Títulos de página 22–30 px en negrita, con
+  el espaciado un poco cerrado. Los títulos de sección («Herramientas», «Archivos recientes», las
+  leyendas de los grupos) van en 13–14 px seminegrita, sin mayúsculas.
+* **Radios:** `--radius-sm` 6 px (etiquetas, teclas), `--radius` 8 px (filas de listas, botones
+  pequeños, opciones de menú), 10 px (botones y campos), `--radius-lg` 12 px (botones grandes, avisos,
+  menús, cajas), 14 px (iconos de herramienta), `--radius-xl` 16 px (tarjetas, diálogos, zonas grandes).
+* **Sombras:** `--elev-1` en reposo, `--elev-2` al pasar por encima, `--elev-3` en lo que flota
+  (menús, diálogos, avisos, paneles emergentes). `--shadow-1`/`--shadow-2` quedan solo por compatibilidad.
+* **Rellenos «flat»:** `--fill` y `--fill-hover` (el color del texto al 6 % y al 10 %), el fondo de los
+  botones sin variante, los campos y las cápsulas de pestañas.
+
+## Estilo: HeroUI y React Aria
+
+Toda la interfaz sigue el aspecto de [HeroUI](https://heroui.com) y las reglas de interacción de
+[React Aria](https://react-aria.adobe.com), sin usar esas librerías (son de React): solo CSS propio y
+Svelte. Los componentes comunes están en `components.css`; lo propio de cada pantalla, en su `.css`.
+
+**Aspecto** (tokens en `tokens.css` y `base.css`):
+
+* **Superficies sin borde:** la separación la da la sombra `--elev-1` (reposo), `--elev-2` (al pasar
+  por encima) y `--elev-3` (lo que flota). Llevan un contorno de 1 px dentro de la sombra; en oscuro
+  es un brillo interior, porque una sombra negra no se ve sobre fondo oscuro.
+* **Esquinas amplias:** 16 px (`--radius-xl`) en tarjetas y zonas, 12–14 px en botones grandes e
+  iconos.
+* **Variantes «flat»:** etiquetas y fondos de icono con el color al 14–15 % y el texto del color, sin
+  borde. Las etiquetas, en píldora.
+* **Botón principal «shadow»:** una sombra del color del botón.
+* **Teclas** (`.keycap`, `kbd` de la Ayuda): relieve con `--elev-1`, no con borde.
+* **Títulos de sección** en 13–14 px seminegrita, sin mayúsculas.
+
+**Componentes** (`components.css`):
+
+| Componente | Cómo se ve |
+|---|---|
+| Botón (`.btn`) | «flat» gris (`--fill`), sin borde, 10 px de radio. `--primary` lleno con sombra del acento; `--success`/`--danger` llenos; `--ghost`/`--icon` sin fondo hasta pasar por encima |
+| Campo (`.input`, `.select`, `.textarea`) | «flat» gris sin borde; al enfocar, fondo de tarjeta, borde y anillo del acento (en un campo el foco se ve siempre); inválido en rojo tenue |
+| Casilla y opción (`.check`) | borde de 1,5 px, se llena del acento; al presionar encoge |
+| Pestañas internas (`SubTabs`), grupos de opciones (`.segmented`), vistas de Crear PDF | cápsula gris con la elegida como tarjeta encima (`--elev-1`) |
+| Tarjeta (`.card`), panel de pestañas | sin borde, 16 px, `--elev-1`. Dentro de algo que ya es tarjeta (panel del visor, diálogo) el panel de pestañas no lleva otra |
+| Menú (`.menu`), panel emergente (`.popover`), barras flotantes del visor | sin borde, 12 px, `--elev-3`, entran con un leve zoom; la opción resaltada en `--fill-hover` |
+| Diálogo (`.dialog`) | sin borde, 16 px, `--elev-3`, entra con un zoom de 0,95 a 1 y el fondo se oscurece con fundido |
+| Aviso (`.toast`) | sin borde ni franja, 12 px, `--elev-3`; el tono va en el icono |
+| Aviso dentro de una herramienta (`.banner`) | fondo del tono al 12 %, sin borde |
+
+Las zonas de soltar y las vacías (`.empty`) mantienen el borde discontinuo: dice «suelta aquí». Las
+barras fijas de la ventana (cabecera, barra del visor, paneles) siguen separadas por una línea fina
+(`--border-light`), como en una app.
+
+**Interacción:**
+
+* **Presionar encoge** (`--press`, `scale(0.97)`), con transiciones de `--speed-surface` (0,25 s) y
+  `--ease`. Sin movimiento con `prefers-reduced-motion`.
+* **El foco solo se ve con teclado** (`:focus-visible`), nunca al hacer clic.
+* **Lo de pasar el ratón** va en `@media (hover: hover)`: con el dedo no se queda nada marcado ni
+  hace falta deshacerlo en `responsive.css`.
+* **Listas** (como ListBox/GridList de React Aria): una sola parada del tabulador (la fila activa,
+  `tabindex` 0 y las demás −1), flechas e Inicio/Fin para moverse, Intro o Espacio para abrir, Supr
+  para quitar y la tecla de menú o Mayús+F10 para el menú contextual (bajo la fila). Los botones
+  dentro de una fila son para el ratón y el dedo (`tabindex="-1"`); con teclado, sus atajos. Hoy:
+  recientes de Inicio.
+* **Pestañas** (como Tabs de React Aria, `SubTabs.svelte`): una sola parada del tabulador (la
+  elegida), ← → para cambiar e Inicio/Fin para la primera y la última; cada pestaña apunta a su
+  panel (`aria-controls`/`aria-labelledby`).
+* **Lo nuevo** se escribe igual: hover en `@media (hover: hover)`, presionar con `--press`, superficies
+  con `--elev-*` y rellenos con `--fill`, nunca un borde gris para separar.
 
 ## Cursores
 
@@ -80,14 +139,19 @@ de la marca y en su cabecera, con la explicación al pasar el ratón. Hoy: Crear
 [`shell/Home.svelte`](../../app/ui/src/shell/Home.svelte) y el bloque «Inicio» de
 [`styles/shell.css`](../../app/ui/src/styles/shell.css):
 
+Con el estilo HeroUI (ver «Estilo»).
+
 * **Recientes** a la izquierda (`RecentFiles.svelte`), con el tamaño y, en el escritorio, la carpeta
-  (`documents.recent` da `size`).
-* **Cabecera:** la etiqueta «Todo se procesa en tu equipo», el título y una frase.
+  (`documents.recent` da `size`). Es una lista con teclado (`role="listbox"`): flechas, Intro, Supr y
+  menú contextual, como dice «Estilo».
+* **Cabecera:** la etiqueta «Todo se procesa en tu equipo» (píldora «flat»), el título y una frase.
 * **Abrir un documento:** zona con borde discontinuo y el botón **Abrir archivo** (`Ctrl+O`). Soltar
   archivos funciona en toda la ventana (`dropzone.ts`); la zona se resalta mientras se arrastra
-  (`body.is-dropping`). Con pantalla táctil cambia el texto (no hay ni arrastrar ni `Ctrl`).
-* **Herramientas:** cuadrícula de tarjetas (`repeat(auto-fill, minmax(240px, 1fr))`) con el icono, el
-  título y una frase; una flecha aparece al pasar por encima.
+  (`body.is-dropping`: borde y anillo del acento). Con pantalla táctil cambia el texto (no hay ni
+  arrastrar ni `Ctrl`).
+* **Herramientas:** cuadrícula de tarjetas sin borde (`repeat(auto-fill, minmax(240px, 1fr))`) con el
+  icono, el título y una frase; al pasar por encima suben un poco y aparece una flecha, al presionar
+  encogen.
 
 En el móvil las tarjetas pasan a filas (icono a la izquierda), la zona de abrir pone el botón a todo el
 ancho y los recientes van debajo. Con poca altura (móvil en horizontal) se quitan la etiqueta, la frase y

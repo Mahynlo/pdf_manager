@@ -1,7 +1,7 @@
 # Versión web
 
 Interfaz en **Svelte** (`app/ui`, compilada con Vite) y backend en **Python**, unidos por pywebview
-(WebView2 en Windows). El visor dibuja los PDF con **EmbedPDF** (motor PDFium en el navegador). Es la versión que se publica desde la 0.1.29-web; la 0.2.0-beta-web es la primera versión de pruebas de la 0.2.0 y la última estable sigue siendo la 0.1.28,
+(WebView2 en Windows). El visor dibuja los PDF con **EmbedPDF** (motor PDFium en el navegador). Es la versión que se publica desde la 0.1.29-web; la 0.2.0-beta.2-web es la segunda versión de pruebas de la 0.2.0 y la última estable sigue siendo la 0.1.28,
 la última de Flet (ya descartada). Las funciones se trajeron desde la versión Qt, ya retirada.
 
 ```
@@ -30,10 +30,11 @@ dependencia) están en [tests/e2e](../../tests/e2e/README.md).
 | [navegador.md](navegador.md) | La app en un navegador: el mismo Python en wasm (Pyodide) |
 | [idiomas.md](idiomas.md) | Español e inglés: cómo se elige el idioma, los catálogos de la interfaz, los mensajes de Python, la Ayuda y el instalador |
 | [ayuda.md](ayuda.md) | La Ayuda: cómo se escriben las guías (título, índice, teclas, recuadros, enlaces) y cómo se regeneran sus capturas |
-| [diseno.md](diseno.md) | Paleta de colores, tipografía, medidas y cómo es la pantalla de Inicio |
+| [diseno.md](diseno.md) | Paleta de colores, tipografía, medidas, el estilo HeroUI/React Aria de los componentes y cómo es la pantalla de Inicio |
 | [responsive.md](responsive.md) | Adaptación a cada pantalla: cortes, reglas y cómo comprobarlo |
 | [versiones.md](versiones.md) | Publicar una versión: el changelog generado de los commits, cómo escribirlos y la Release |
 | [seguridad.md](seguridad.md) | Seguridad: amenazas, medidas (CSP, servidor local, clave de la IA…), riesgos aceptados y cómo comprobarlo |
+| [rendimiento.md](rendimiento.md) | Rendimiento: cómo se mide (app instalada y aislada), resultados, qué pasa al minimizar y mejoras posibles (en investigación) |
 
 ## Estado
 
@@ -79,10 +80,18 @@ dependencia) están en [tests/e2e](../../tests/e2e/README.md).
 
 ### Pendiente
 
-- **Pruebas de la 0.2.0-beta-web** (primera versión de pruebas de la 0.2.0): uso real del visor, los formularios, Crear PDF, los dos idiomas y el instalador antes de sacar la 0.2.0-web estable.
+- **Pruebas de la 0.2.0-beta.2-web** (segunda versión de pruebas de la 0.2.0): uso real del visor, los formularios, Crear PDF, los dos idiomas y el instalador antes de sacar la 0.2.0-web estable.
 - **Crear PDF con código**: en beta (etiqueta «Beta» en Inicio, el menú y su cabecera); falta uso real
   del panel Diseño, de abrir y guardar el `.json5` con los diálogos de Windows y de documentos largos.
   Pendiente también: elegir un bloque haciendo clic en la vista previa. Ver [crear-pdf.md](crear-pdf.md#estado-beta).
+- **Rendimiento** (en investigación, sin cambios todavía): la memoria es lo mejorable:
+  - `numpy` reserva 267 MB al importarse; con 2 hilos de OpenBLAS se ahorran unos 175 MB de memoria
+    comprometida, pero casi nada de RAM;
+  - el OCR llega a 2,4–3,5 GB mientras trabaja (1,7 GB o más en RAM) por la reserva de onnxruntime;
+  - la memoria de un PDF grande no se devuelve al cerrarlo.
+
+  Quedan pruebas por hacer poco a poco (operaciones pesadas, PDF reales, uso prolongado, navegador):
+  ver «Próximas pruebas» en [rendimiento.md](rendimiento.md).
 - **Asistente IA con agente**: en fase de pruebas, no está probado del todo. Sin un proveedor
   configurado (clave de API o IA local) responde en modo básico.
 - **En pruebas con uso real**: censura con marcas, deshacer las operaciones de página, anotaciones,

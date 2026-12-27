@@ -15,9 +15,9 @@
   overflow-y: auto;
   list-style: none;
   border: 1px solid var(--border-light);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--bg-card);
 }
-.target-list li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: var(--radius-sm); }
-.target-list li:hover { background: var(--bg-hover); }
+.target-list li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: var(--radius); }
+@media (hover: hover) { .target-list li:hover { background: var(--bg-hover); } }
 .target-list li > .icon { color: var(--text-muted); }

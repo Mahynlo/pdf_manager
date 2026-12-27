@@ -28,7 +28,7 @@
 ![El visor de PDF](docs/web/imagenes/visor.png)
 
 > [!NOTE]
-> **Versión 0.2.0-beta-web: primera versión de pruebas (beta) de la 0.2.0.** La interfaz ahora usa tecnología web
+> **Versión 0.2.0-beta.2-web: segunda versión de pruebas (beta) de la 0.2.0.** La interfaz ahora usa tecnología web
 > (Svelte) dentro de una ventana de escritorio (pywebview + WebView2), con el backend en Python. Todo
 > el trabajo con PDF usa un solo motor, PDFium (licencia Apache/BSD). **La última versión estable
 > sigue siendo la 0.1.28** (Flet), que queda en la rama `Flet`. Ver [docs/README.md](docs/README.md).
@@ -96,6 +96,8 @@ Accesos a cada herramienta y archivos recientes. Cada PDF y cada herramienta se 
 - **Datos:** exportar los valores a un `.json`, importarlos en otro PDF con los mismos campos y vaciar
   el formulario, con deshacer.
 
+![Formularios](docs/web/imagenes/formularios.png)
+
 📚 [Guía de uso](src/assets/ayuda/03_FORMULARIOS.md) · [Cómo está hecho](docs/web/embedpdf.md#formularios-hechos-plugin-form)
 
 ### Imágenes a PDF
@@ -108,6 +110,8 @@ Accesos a cada herramienta y archivos recientes. Cada PDF y cada herramienta se 
 - Los JPG van tal cual (sin perder calidad) y las fotos del móvil salen derechas.
 - En un PDF abierto: **insertar páginas desde imágenes** y **ajustar la imagen** de una página
   (otro tamaño, margen u orientación), con deshacer.
+
+![Imágenes a PDF](docs/web/imagenes/imagenes-pdf.png)
 
 📚 [Guía de uso](src/assets/ayuda/06_IMAGENES%20A%20PDF.md) · [Cómo está hecho](docs/web/imagenes-pdf.md)
 
@@ -135,6 +139,8 @@ orientación. El texto reconocido se puede seleccionar, buscar, censurar y expor
 
 Chat sobre el documento, resumen, datos clave y detección de datos sensibles (que se envían a
 Censura). Sin clave de API responde en modo básico.
+
+![Asistente IA en modo básico](docs/web/imagenes/asistente-ia.png)
 
 > [!WARNING]
 > El agente de IA está **en fase de pruebas** y todavía no está probado del todo. Necesita un
@@ -168,14 +174,16 @@ JavaScript) o ármalo con el panel **Diseño** sin escribir código, con la vist
 Trae plantillas, imágenes, tablas, listas, columnas, índice y códigos QR. El código se abre y se guarda
 como archivo `.json5`, y el documento se abre en el visor para guardarlo como PDF, anotarlo o firmarlo.
 
+![Crear PDF con código](docs/web/imagenes/crear-pdf.png)
+
 > [!WARNING]
 > Crear PDF está **en beta**: es nueva y todavía no está probada del todo. En la app lleva la etiqueta
 > «Beta». Guarda el código a menudo («Archivo → Guardar») y revisa el PDF en el visor antes de usarlo.
 
 ## Qué está en fase de pruebas
 
-La 0.2.0-beta-web es la **primera versión de pruebas de la 0.2.0** (antes hubo la 0.1.29-web y las
-0.1.30 beta). La app cambió tanto desde la 0.1.28 (otra interfaz, un solo motor de PDF, versión para
+La 0.2.0-beta.2-web es la **segunda versión de pruebas de la 0.2.0** (antes hubo la 0.2.0-beta-web, la
+0.1.29-web y las 0.1.30 beta). La app cambió tanto desde la 0.1.28 (otra interfaz, un solo motor de PDF, versión para
 navegador, formularios, Crear PDF con código, español e inglés) que deja la serie 0.1. Funciona en
 general y pasa las pruebas automáticas, pero le falta uso real. Para trabajo importante, usa la 0.1.28
 o guarda una copia del PDF antes de editarlo.
@@ -195,7 +203,8 @@ Qué conviene probar con uso real:
 | **Crear PDF con código (beta)** | Las plantillas, el panel Diseño (añadir, mover y cambiar bloques; deshacer), abrir y guardar el `.json5` con los diálogos de Windows, imágenes grandes, documentos largos (la vista previa muestra 30 páginas), la ventana estrecha y el PDF abierto en otro lector |
 | **Asistente IA** | Con Gemini u OpenAI (clave de API) o con una IA local (Ollama, LM Studio). Sin proveedor responde en modo básico |
 | **Combinar, Extraer y Seguridad** | Los diálogos de Windows para elegir archivos y carpetas, el progreso y los PDF que generan |
-| **Sistema** | Instalar sobre la 0.1.30-beta.2-web, cambiar el idioma en Ajustes, «Abrir con», arrastrar PDF desde el Explorador, varias pestañas y reordenarlas, ventana pequeña |
+| **Memoria** | Cerrar un PDF grande y ver en el Administrador de tareas que baja la memoria; después, abrir otro y colocar un sello o una firma guardada |
+| **Sistema** | Instalar sobre la 0.2.0-beta-web, cambiar el idioma en Ajustes, «Abrir con», arrastrar PDF desde el Explorador, varias pestañas y reordenarlas, ventana pequeña |
 
 Limitaciones conocidas:
 

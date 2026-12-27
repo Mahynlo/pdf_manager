@@ -33,6 +33,7 @@ import { TilingPluginPackage } from '@embedpdf/plugin-tiling';
 import { ViewportPluginPackage } from '@embedpdf/plugin-viewport';
 import { ZoomPluginPackage } from '@embedpdf/plugin-zoom';
 import wasmUrl from '@embedpdf/pdfium/pdfium.wasm?url';
+import { call } from '$lib/api.ts';
 import { createAppEngine, type AppEngine, type DocumentCopies, type FieldEditing, type PageReading, type PageStructure } from '$lib/pdf-engine/index.ts';
 import { nameNewFields } from '../forms/fields.ts';
 import { STANDARD_LIBRARY } from '../stamps/standard.ts';
@@ -91,6 +92,9 @@ const ANNOTATION_TOOLS = [
   { id: 'link', categories: ['link'] }, // bloqueados (ver `locked`)
 ];
 
+// Id de los documentos que plugin-stamp (2.15.1) deja abiertos, uno por biblioteca de sellos.
+const STAMP_DOCUMENT = 'stamp-doc-';
+
 let registryPromise: Promise<PluginRegistry> | null = null;
 let appEngine: AppEngine | null = null; // el motor (lib/pdf-engine), creado con el registro
 
@@ -104,7 +108,10 @@ export function registry(): Promise<PluginRegistry> {
   registryPromise ??= (async () => {
     // El motor PDFium corre en un worker (lib/pdf-engine). El WASM va dentro de la app: sin
     // internet. Su URL va absoluta: en desarrollo Vite la da como /node_modules/….
-    appEngine = createAppEngine(new URL(wasmUrl, location.href).href);
+    appEngine = createAppEngine(new URL(wasmUrl, location.href).href, {
+      keeps: (id) => id.startsWith(STAMP_DOCUMENT),
+      onRenewed: () => void call('app.release_memory').catch(console.warn),
+    });
     const { engine } = appEngine;
     const embed = await new Promise<PluginRegistry>((resolve) => {
       mount(EmbedRoot, { target: document.createElement('div'), props: { engine, plugins: plugins(), onReady: resolve } });

@@ -26,6 +26,8 @@ export default {
     annotate: 'Anotar',
     pages: 'Páginas',
     pagesTip: 'Páginas: insertar en blanco o desde imágenes, ajustar, duplicar, eliminar y mover',
+    rotate: 'Girar',
+    rotateTip: 'Girar: rotar 90° o voltear 180° esta página o todas, y corregir la orientación del escaneo',
     export: 'Exportar',
     exportTip: 'Exportar: la página actual a un PDF, el texto o las páginas como imágenes, y extraer las imágenes',
     tools: 'Anotar: mostrar/ocultar la barra de anotaciones (resaltar, subrayar, formas, texto…)',
@@ -681,9 +683,8 @@ export default {
     print: { label: 'Imprimir documento', shortcut: 'Ctrl+P' },
     properties: 'Propiedades del documento',
     legends: 'Gestionar Leyendas y Sellos...',
-    /** Submenús del menú ⋮ cuando la barra no tiene sitio (y «Girar», en el móvil, también en horizontal). */
+    /** Submenú del menú ⋮ cuando la barra no tiene sitio. */
     view: 'Vista',
-    rotate: 'Girar y orientación',
     thumbnails: 'Miniaturas',
     close: 'Cerrar documento',
   },

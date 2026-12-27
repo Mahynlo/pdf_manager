@@ -104,6 +104,9 @@ class Host(Protocol):
     def apply_theme(self, dark: bool) -> None:
         """Pone la barra de título nativa a juego con el tema."""
 
+    def release_memory(self) -> None:
+        """Se cerraron los documentos: que la ventana suelte las cachés que ya no necesita."""
+
     def emit(self, event: str, payload: Any = None) -> None:
         """Envía un evento al frontend (progreso, avisos)."""
 

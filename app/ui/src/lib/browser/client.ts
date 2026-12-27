@@ -8,21 +8,24 @@ import {
 } from './files.ts';
 import type { OnnxReply, OnnxRequest } from './onnx-worker.ts';
 import {
-  BUSY, CONTROL_SLOTS, DATA_LENGTH, INBOX_BYTES, INBOX_LENGTH, INTERRUPTS, JSON_LENGTH, READY, REPLY_BYTES,
-  REPLY_MAX_BYTES, type FromWorker, type ToWorker,
+  BUSY, CONTROL_SLOTS, DATA_LENGTH, INBOX_BYTES, INBOX_LENGTH, INTERRUPTS, JSON_LENGTH, READY, REPLY_BYTES, TOO_BIG,
+  type FromWorker, type ToWorker,
 } from './protocol.ts';
 
 type Result = { ok: true; value: unknown } | { ok: false; error: { code: string; message: string } };
 
-/** Lo que `SharedArrayBuffer` tiene y los tipos de TypeScript aún no. */
-type GrowableBuffer = SharedArrayBuffer & { grow(length: number): void };
+// Los modelos se sueltan tras este tiempo sin uso, como en el escritorio (OCR_RELEASE_SECONDS): en
+// Pyodide no hay temporizadores (background.py NoTimer), así que lo hace la ventana.
+const ONNX_RELEASE_MS = 12_000;
 
 const encoder = new TextEncoder();
 let control: Int32Array; // sin aislar la página no existe SharedArrayBuffer: se crean en start()
 let inbox: Uint8Array;
-let replyBuffer: GrowableBuffer;
+let replyBuffer: SharedArrayBuffer;
+let waiting: Uint8Array[] | null = null; // la respuesta que no cabía en él, hasta que llegue `room`
 let worker: Worker;
-let onnx: Worker | null = null; // los modelos del OCR: se arranca la primera vez que hacen falta
+let onnx: Worker | null = null; // los modelos del OCR: se arranca cuando hacen falta
+let onnxTimer: ReturnType<typeof setTimeout> | undefined;
 let ids = 0;
 let dirty = false;
 const pending = new Map<number, (result: Result) => void>();
@@ -33,19 +36,30 @@ const post = (message: ToWorker, transfer: Transferable[] = []) => worker.postMe
 function answer(value: unknown, parts: Uint8Array[] = []): void {
   const json = encoder.encode(JSON.stringify(value ?? null));
   const dataLength = parts.reduce((total, part) => total + part.length, 0);
-  const needed = json.length + dataLength;
-  if (needed > replyBuffer.byteLength) replyBuffer.grow(needed);
-  const target = new Uint8Array(replyBuffer);
-  target.set(json);
-  let offset = json.length;
+  Atomics.store(control, JSON_LENGTH, json.length);
+  Atomics.store(control, DATA_LENGTH, dataLength);
+  if (json.length + dataLength <= replyBuffer.byteLength) {
+    fill(replyBuffer, [json, ...parts]);
+  } else {
+    waiting = [json, ...parts];
+    wake(TOO_BIG);
+  }
+}
+
+function wake(state: number): void {
+  Atomics.store(control, READY, state);
+  Atomics.notify(control, READY);
+}
+
+/** Escribe `parts` en `buffer`, una detrás de otra, y despierta a Python. */
+function fill(buffer: SharedArrayBuffer, parts: Uint8Array[]): void {
+  const target = new Uint8Array(buffer);
+  let offset = 0;
   for (const part of parts) {
     target.set(part, offset);
     offset += part.length;
   }
-  Atomics.store(control, JSON_LENGTH, json.length);
-  Atomics.store(control, DATA_LENGTH, dataLength);
-  Atomics.store(control, READY, 1);
-  Atomics.notify(control, READY);
+  wake(1);
 }
 
 /** Respuesta con el contenido de unos archivos: la lista y su contenido, uno detrás de otro. */
@@ -53,10 +67,18 @@ function answerFiles(files: FileData[]): void {
   answer({ files: files.map(({ path, data }) => ({ path, size: data.length })) }, files.map(({ data }) => data));
 }
 
-/** Pasa una petición al worker de los modelos y escribe su respuesta. */
+/**
+ * Pasa una petición al worker de los modelos y escribe su respuesta. Al cerrarlo por inactividad se
+ * devuelve toda su memoria; la petición siguiente arranca otro, que vuelve a cargar su modelo.
+ */
 function runModel(request: Omit<OnnxRequest, 'id' | 'base' | 'data'>, data: Uint8Array | null): void {
+  clearTimeout(onnxTimer);
   onnx ??= new Worker(new URL('./onnx-worker.ts', import.meta.url), { type: 'module' });
   onnx.onmessage = ({ data: reply }: MessageEvent<OnnxReply>) => {
+    onnxTimer = setTimeout(() => {
+      onnx?.terminate();
+      onnx = null;
+    }, ONNX_RELEASE_MS);
     if (reply.error) answer({ error: reply.error });
     else answer({ shape: reply.shape ?? null }, reply.data ? [new Uint8Array(reply.data)] : []);
   };
@@ -111,6 +133,10 @@ function receive(message: FromWorker): void {
     case 'ask':
       void serve(message.kind, message.json, message.data);
       break;
+    case 'room':
+      fill(message.reply, waiting!);
+      waiting = null;
+      break;
     case 'saved':
       void writeBack(message.path, message.data as Uint8Array<ArrayBuffer>);
       break;
@@ -134,9 +160,7 @@ export function start(): Promise<void> {
   if (!crossOriginIsolated) return Promise.reject(new Error(t.shell.boot.notIsolated));
   control = new Int32Array(new SharedArrayBuffer(CONTROL_SLOTS * 4));
   inbox = new Uint8Array(new SharedArrayBuffer(INBOX_BYTES));
-  const options = { maxByteLength: REPLY_MAX_BYTES } as unknown as number;
-  const Shared = SharedArrayBuffer as unknown as new (length: number, options: number) => GrowableBuffer;
-  replyBuffer = new Shared(REPLY_BYTES, options);
+  replyBuffer = new SharedArrayBuffer(REPLY_BYTES);
   worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
   window.addEventListener('beforeunload', (ev) => {
     if (dirty) ev.preventDefault();
