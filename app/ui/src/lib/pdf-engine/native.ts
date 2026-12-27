@@ -39,6 +39,20 @@ interface Stash {
   count: number;
 }
 
+/** Lo que tiene ocupado el motor (`memoryState`). */
+export interface MemoryState {
+  bytes: number; // tamaño de la memoria del wasm: crece y nunca se encoge
+  documents: string[]; // ids de los documentos abiertos
+  stashes: number; // páginas guardadas aparte
+}
+
+/** Un documento abierto, para volver a abrirlo con el mismo id en otro motor. */
+export interface PackedDocument {
+  id: string;
+  normalizeRotation: boolean;
+  data: ArrayBuffer | null; // null: no tiene páginas
+}
+
 export class AppNative extends PdfiumNative {
   private stashes = new Map<string, Stash>();
   private stashCount = 0;
@@ -85,6 +99,26 @@ export class AppNative extends PdfiumNative {
     } finally {
       memoryManager.free(ptr);
     }
+  }
+
+  // ── Pasar a otro motor ─────────────────────────────────────────────────
+  // La memoria del wasm no se devuelve: para recuperarla, la ventana cambia de worker (index.ts).
+  memoryState(): MemoryState {
+    const { cache, pdfiumModule } = this.internals;
+    return { bytes: pdfiumModule.pdfium.HEAPU8.length, documents: [...cache.docs.keys()], stashes: this.stashes.size };
+  }
+
+  /** Los documentos abiertos, con sus cambios. */
+  packDocuments(): PackedDocument[] {
+    const { cache, pdfiumModule: m } = this.internals;
+    return [...cache.docs].map(([id, { docPtr, normalizeRotation }]) => ({
+      id, normalizeRotation, data: m.FPDF_GetPageCount(docPtr) ? this.saveDocument(docPtr) : null,
+    }));
+  }
+
+  /** Abre un documento de `packDocuments` de otro motor. */
+  unpackDocument({ id, normalizeRotation, data }: PackedDocument) {
+    return data ? this.openDocumentBuffer({ id, content: data }, { normalizeRotation }) : this.createDocument(id);
   }
 
   // ── Páginas ────────────────────────────────────────────────────────────
@@ -411,3 +445,4 @@ export type StructureMethod = 'pageList' | 'rotatePages' | 'movePage' | 'removeP
 export type CopyMethod = 'saveCopy' | 'extractCopy' | 'documentFacts';
 export type ReadingMethod = 'pageFacts' | 'pageImage' | 'writeOcrText' | 'pageTexts';
 export type FieldMethod = 'setFieldFlags';
+export type RenewalMethod = 'memoryState' | 'packDocuments' | 'unpackDocument';

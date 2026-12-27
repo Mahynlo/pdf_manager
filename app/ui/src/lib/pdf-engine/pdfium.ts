@@ -96,7 +96,7 @@ export interface Memory {
 
 /** Lo privado de PdfiumNative que se usa. */
 export interface Internals {
-  cache: { getContext(id: string): DocumentContext | undefined };
+  cache: { getContext(id: string): DocumentContext | undefined; docs: Map<string, DocumentContext> };
   pdfiumModule: Pdfium;
   memoryManager: Memory;
   withWString<T>(value: string, fn: (ptr: number) => T): T;

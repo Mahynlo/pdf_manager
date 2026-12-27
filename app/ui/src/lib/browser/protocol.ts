@@ -6,7 +6,7 @@
 // memoria compartida exige que la página esté aislada (cabeceras COOP y COEP).
 
 /** Posiciones de `control` (Int32Array). */
-export const READY = 0; // 1 cuando hay una respuesta en `reply`
+export const READY = 0; // 1 cuando hay una respuesta (2, TOO_BIG: no cabe en `reply`)
 export const JSON_LENGTH = 1; // bytes del JSON de la respuesta, al principio de `reply`
 export const DATA_LENGTH = 2; // bytes de datos, detrás del JSON
 export const BUSY = 3; // 1 mientras el worker hace un trabajo largo
@@ -14,8 +14,13 @@ export const INBOX_LENGTH = 4; // bytes de la llamada que espera en `inbox`
 export const CONTROL_SLOTS = 8;
 
 export const INBOX_BYTES = 64 * 1024;
+/**
+ * Tamaño de `reply`. Una respuesta mayor (el contenido de un PDF) avisa con TOO_BIG: el worker crea
+ * un búfer de su tamaño solo para ella y se lo da a la ventana (`room`). Así esa memoria se suelta
+ * al leerla; un búfer que creciera se quedaría para siempre con el tamaño del mayor archivo.
+ */
 export const REPLY_BYTES = 1024 * 1024;
-export const REPLY_MAX_BYTES = 2 ** 31; // se reserva, no se ocupa: crece con cada respuesta
+export const TOO_BIG = 2;
 
 /** Llamadas que tienen que llegar aunque el worker esté en un trabajo largo. */
 export const INTERRUPTS: ReadonlySet<string> = new Set(['extract.cancel', 'extract.answer_password']);
@@ -43,6 +48,7 @@ export type FromWorker =
   | { type: 'result'; id: number; json: string }
   | { type: 'emit'; event: string; json: string }
   | { type: 'ask'; kind: string; json: string; data: Uint8Array | null }
+  | { type: 'room'; reply: SharedArrayBuffer } // para la respuesta que no cabía
   | { type: 'saved'; path: string; data: Uint8Array } // Python tiene copia (files.ts: writeBack)
   | { type: 'write'; path: string; data: Uint8Array } // Python no tiene copia (files.ts: writeFile)
   | { type: 'dirty'; dirty: boolean };

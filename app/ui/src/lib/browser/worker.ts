@@ -2,7 +2,7 @@
 // Va en un worker para que Python no bloquee la interfaz. Ver docs/web/navegador.md.
 import type { PyodideAPI } from 'pyodide';
 import {
-  BUSY, DATA_LENGTH, INBOX_LENGTH, JSON_LENGTH, READY, type FromWorker, type Init, type ToWorker,
+  BUSY, DATA_LENGTH, INBOX_LENGTH, JSON_LENGTH, READY, TOO_BIG, type FromWorker, type Init, type ToWorker,
 } from './protocol.ts';
 
 const HOME = '/home/pyodide'; // preferencias, leyendas, sellos y firmas: se conservan en IndexedDB
@@ -30,7 +30,7 @@ const decoder = new TextDecoder();
 let py: PyodideAPI;
 let backend: Backend;
 let control: Int32Array;
-let reply: Uint8Array; // sigue el tamaño del búfer al crecer
+let reply: Uint8Array;
 let inbox: Uint8Array;
 let persisting: ReturnType<typeof setTimeout> | undefined;
 
@@ -43,9 +43,17 @@ const channel = {
     Atomics.wait(control, READY, 0);
     const jsonLength = Atomics.load(control, JSON_LENGTH);
     const dataLength = Atomics.load(control, DATA_LENGTH);
+    let source = reply;
+    if (Atomics.load(control, READY) === TOO_BIG) {
+      const room = new SharedArrayBuffer(jsonLength + dataLength); // solo para esta respuesta
+      Atomics.store(control, READY, 0);
+      scope.postMessage({ type: 'room', reply: room });
+      Atomics.wait(control, READY, 0);
+      source = new Uint8Array(room);
+    }
     return {
-      json: decoder.decode(reply.slice(0, jsonLength)),
-      data: reply.slice(jsonLength, jsonLength + dataLength),
+      json: decoder.decode(source.slice(0, jsonLength)),
+      data: source.subarray(jsonLength, jsonLength + dataLength), // Python lo copia al recibirlo (JsChannel.ask)
     };
   },
   emit(event: string, json: string) {

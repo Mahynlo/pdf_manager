@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 import threading
 from pathlib import Path
@@ -17,6 +18,10 @@ from pathlib import Path
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
+
+# Antes de importar numpy: su OpenBLAS reserva unos 32 MB por hilo, y con dos el OCR va igual de
+# rápido (docs/web/rendimiento.md, punto 1).
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
 
 import webview  # noqa: E402
 

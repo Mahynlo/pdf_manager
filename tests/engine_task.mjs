@@ -147,6 +147,19 @@ if (task === 'mark') {
     const { pages, data } = engine.pageTexts(doc, args.indices);
     return json({ pages, data: Buffer.from(data).toString('base64') });
   });
+} else if (task === 'renew') {
+  // Los documentos abiertos pasan a otro motor, como al renovarlo (lib/pdf-engine/index.ts).
+  result = await opened(async (doc) => {
+    engine.removePage(doc, 0);
+    await engine.createDocument('vacio').toPromise();
+    const module = await init({ wasmBinary: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) });
+    const next = new AppNative(module);
+    const docs = [];
+    for (const packed of engine.packDocuments()) docs.push(await next.unpackDocument(packed).toPromise());
+    const { documents, stashes } = next.memoryState();
+    const added = await next.importPages(docs[1], docs[0], [0]).toPromise();
+    return json({ documents, stashes, pages: docs.map((d) => d.pageCount), added: added.length });
+  });
 } else {
   result = await runTask(engine, task, buffer, args);
 }

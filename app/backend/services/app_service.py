@@ -78,6 +78,11 @@ class AppService:
         self._host.quit()
 
     @exposed
+    def release_memory(self) -> None:
+        """El motor del visor se renovó tras cerrar los documentos (``lib/pdf-engine``)."""
+        self._host.release_memory()
+
+    @exposed
     def about(self) -> dict[str, str]:
         """Versión de la app y de los motores, para la sección de diagnóstico de Ajustes."""
         from app import APP_VERSION

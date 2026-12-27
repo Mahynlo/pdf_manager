@@ -597,7 +597,7 @@ la app tiene el suyo, con el mismo protocolo (su `PdfEngine` funciona igual enci
 | `page-ocr.ts` | Lo que necesita el OCR: leer una página (su texto sin el del OCR, líneas, sentido del texto y dónde tiene imágenes), dibujarla o un trozo de ella en RGB, y escribir y quitar el texto invisible del OCR (marca `ExtraerPDFsOCR`). Trabaja con páginas abiertas aparte, sin girar: las de EmbedPDF están «normalizadas» |
 | `pdfium.ts` | Las funciones de PDFium que se llaman directamente y las partes privadas de `PdfiumNative` que se usan |
 | `worker.ts` | El worker: atiende las llamadas por el nombre del método, como el de EmbedPDF. Los PDF y las imágenes que devuelve pasan a la ventana sin copiarlos (se transfieren) |
-| `index.ts` | `createAppEngine`: el worker, el ejecutor que le pasa las llamadas y las operaciones nuevas con sus tipos: `PageStructure` (páginas), `DocumentCopies` (copias) y `PageReading` (OCR) |
+| `index.ts` | `createAppEngine`: el worker, el ejecutor que le pasa las llamadas (y que cambia de worker al cerrar los documentos, para devolver la memoria: [rendimiento.md](rendimiento.md)) y las operaciones nuevas con sus tipos: `PageStructure` (páginas), `DocumentCopies` (copias) y `PageReading` (OCR) |
 | `encoder.ts`, `encoder-worker.ts` | Codifican en workers las imágenes que dibuja el motor (EmbedPDF no publica el suyo) |
 | `protocol.ts` | Los mensajes entre la ventana y el worker |
 

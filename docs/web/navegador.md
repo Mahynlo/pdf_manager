@@ -40,7 +40,8 @@ ventana (Svelte, EmbedPDF)  ──llamadas──▶  worker: Pyodide
 Los servicios son síncronos: `host.save_pdf()` devuelve la ruta elegida. En el navegador, Python
 envía la petición y bloquea el worker con `Atomics.wait`; la ventana responde en memoria compartida
 y lo despierta ([`protocol.ts`](../../app/ui/src/lib/browser/protocol.ts)). `postMessage` no sirve
-para la respuesta, porque un worker bloqueado no recibe mensajes.
+para la respuesta, porque un worker bloqueado no recibe mensajes. Si la respuesta no cabe en el búfer
+de 1 MB (el contenido de un PDF), el worker crea uno de su tamaño solo para ella y lo suelta al leerla.
 
 La memoria compartida exige que la página esté aislada: el servidor tiene que enviar estas cabeceras
 (`pnpm preview:web`, `pnpm dev:web` y [`netlify.toml`](../../netlify.toml) ya lo hacen):
@@ -124,6 +125,8 @@ muestra ahí mismo.
 - `/home/pyodide` se copia a IndexedDB 1 s después de la última llamada (`persistSoon`, `worker.ts`);
   cada llamada reinicia esa espera. Las que cambian preferencias (`PERSIST_NOW`) se guardan al
   momento: si no, recargar justo después de elegir el idioma las perdía.
+- Los temporizadores de Python no se disparan (`background.py`, `NoTimer`): lo que haya que soltar tras
+  un rato sin uso lo hace la ventana, como los modelos del OCR (`client.ts`, `runModel`).
 - onnxruntime-web crea sus hilos cargando su propio script. Si Vite lo empaqueta, cada hilo arranca
   `onnx-worker` y el OCR se cuelga, **solo en producción**. Por eso `onnx/` va copiado aparte
   (`wasmPaths`). Vite sigue emitiendo una copia de su `.wasm` en `assets/`, que nadie pide.

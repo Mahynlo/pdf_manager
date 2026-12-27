@@ -1,8 +1,8 @@
 # Rendimiento
 
-Qué tan rápida es la app y cuánta memoria usa, medido con pruebas, y qué se podría mejorar. **Es una
-investigación: todavía no se ha cambiado nada.** Las mejoras de abajo son candidatas; cada una se
-probará midiendo antes y después. Medido el 2026-12-10 con la 0.2.0-beta-web instalada; los
+Qué tan rápida es la app y cuánta memoria usa, medido con pruebas, y qué se podría mejorar. Lo ya
+aplicado está en [Mejoras aplicadas](#mejoras-aplicadas-2026-12-27); el resto son candidatas, y cada una se
+probará midiendo antes y después. Los resultados de más abajo son de antes de las mejoras. Medido el 2026-12-10 con la 0.2.0-beta-web instalada; los
 experimentos del OCR y de `OPENBLAS_NUM_THREADS` son del 2026-12-12.
 
 **Revisión del 2026-12-12:** se volvió a medir la parte de Python (imports, apertura de páginas, OCR y
@@ -13,6 +13,44 @@ orientación). Los números se reproducen, pero cambiaron cuatro conclusiones:
 - Con un hilo de OpenBLAS el OCR no se vuelve más lento (punto 1).
 
 La parte del visor y de WebView2 todavía no se ha vuelto a medir.
+
+## Mejoras aplicadas (2026-12-27)
+
+| Mejora | Dónde | Punto |
+|---|---|---|
+| El motor PDFium se renueva al cerrar los documentos: otro worker, y el anterior devuelve toda su memoria | [`pdf-engine/index.ts`](../../app/ui/src/lib/pdf-engine/index.ts) `renew` | 2 |
+| En el escritorio, tras renovarlo, WebView2 pasa 3 s al nivel bajo de memoria para soltar sus cachés | [`host.py`](../../app/host.py) `release_memory` | 3 |
+| En el navegador, cada respuesta grande a Python usa un búfer propio, que se suelta al leerla | [`browser/protocol.ts`](../../app/ui/src/lib/browser/protocol.ts) `TOO_BIG` | 2 |
+| En el navegador, los modelos del OCR se sueltan a los 12 s sin uso (antes, nunca) | [`browser/client.ts`](../../app/ui/src/lib/browser/client.ts) `runModel` | 8 |
+| `OPENBLAS_NUM_THREADS=2` | [`main.py`](../../app/main.py) | 1 |
+| Con menos de 4 GB de RAM libres, el OCR no usa la reserva de onnxruntime | [`ocr/paddle.py`](../../src/pdf_core/ocr/paddle.py) `_session` | 8 |
+
+El motor solo se renueva con más de 64 MB ocupados, 2 s después del último cierre y si no queda ningún
+documento ni página guardada para deshacer. **Con otra pestaña abierta no se renueva.** Las bibliotecas
+de sellos, que siguen abiertas, pasan al motor nuevo con el mismo id.
+
+Medido antes y después en el mismo equipo, con un escaneado sintético de 125 MB. Es la suma de los
+procesos, en MB, **privada / RAM** (dos ciclos de abrir y cerrar):
+
+| Momento | Antes | Después |
+|---|---|---|
+| Escritorio, tras cerrar el PDF | 1092–1133 / 968–994 | 887–923 / **425–437** |
+| Navegador (Edge), con el PDF abierto | 1128–1142 / 1299–1318 | 1013–1024 / 1171–1195 |
+| Navegador, tras cerrar el PDF | 1054–1107 / 1283–1312 | **745–762** / 969–993 |
+| Navegador, 16 s después de un OCR | 1176 / 1348 | **615** / 866 |
+| Python al importar `app.main` (`OPENBLAS_NUM_THREADS` 8 y 2) | 287 / 46 | **94** / 45 |
+
+- **Abrir en el navegador** tarda lo mismo. En el escritorio el segundo abrir tardó 1,2 s en vez de 0,8
+  (una medida de cada).
+- **Las filas del escritorio no incluyen lo de OpenBLAS:** el lanzador de las pruebas importa `numpy`
+  antes que `app.main`.
+- **`performance.measureUserAgentSpecificMemory()` no sirve** para comparar esto: no contó la memoria
+  del wasm de PDFium. Hay que mirar los procesos.
+- **Sin medir:** el OCR sin la reserva en un equipo que de verdad tenga poca RAM (los números del punto 8
+  son de forzarlo).
+
+**Lo que queda en el navegador:** el montón de Pyodide no se encoge. Crece porque Python lee el PDF entero
+al abrirlo en el visor, y las herramientas dejan una copia de cada archivo en `/files`.
 
 ## Resumen
 
@@ -435,8 +473,9 @@ Son bastantes, así que se irán haciendo poco a poco. Van ordenadas por lo que 
 - [ ] WebView2: ver de qué está hecha su memoria con un documento abierto: el motor wasm, el DOM y
   las imágenes de las páginas (`performance.measureUserAgentSpecificMemory()` o una instantánea de
   memoria de las DevTools).
-- [ ] WebView2: probar `MemoryUsageTargetLevel = Low` (o algo equivalente) al cerrar un documento,
-  para liberar memoria sin minimizar (punto 3).
+- [x] WebView2: `MemoryUsageTargetLevel = Low` al cerrar los documentos (aplicado, punto 3).
+- [ ] Navegador: que Python lea el PDF por partes al abrirlo, sin copiarlo entero a su montón (punto 2).
+- [ ] Navegador: borrar de `/files` las copias que ya no usa ninguna herramienta (punto 2).
 - [ ] Medir el asistente (`agent/rag.py`) con `OPENBLAS_NUM_THREADS=2` (punto 1).
 
 **Aparte**

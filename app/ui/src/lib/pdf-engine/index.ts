@@ -8,7 +8,9 @@
 import { PdfEngine, createHybridImageConverter } from '@embedpdf/engines';
 import { Task, type IPdfiumExecutor, type PdfDocumentObject, type PdfPageObject } from '@embedpdf/models';
 import { ImageEncoderPool } from './encoder.ts';
-import type { CopyMethod, CopyOptions, DocumentFacts, FieldMethod, ReadingMethod, StructureMethod } from './native.ts';
+import type {
+  CopyMethod, CopyOptions, DocumentFacts, FieldMethod, MemoryState, PackedDocument, ReadingMethod, RenewalMethod, StructureMethod,
+} from './native.ts';
 import type { OcrText, PageFacts, PageImage } from './page-ocr.ts';
 import type { Box } from './page-reader.ts';
 import type { PageTexts } from './page-text.ts';
@@ -17,12 +19,18 @@ import { READY_ID, type FromEngine, type ToEngine } from './protocol.ts';
 const ENCODERS = 2; // workers que codifican imágenes (los mismos que EmbedPDF)
 const INIT_FAILED = 1; // PdfErrorCode.Initialization
 
-/** Pasa cada llamada al worker y devuelve su resultado como una tarea de EmbedPDF. */
-class WorkerExecutor {
+// La memoria del wasm crece con el documento más grande que se abrió y no se encoge al cerrarlo: con
+// más de RENEW_BYTES ocupados y sin documentos del usuario, se cambia de worker (`renew`).
+const RENEW_BYTES = 64 * 1024 * 1024;
+const RENEW_DELAY_MS = 2000; // tras el último cierre: por si se abre otro documento enseguida
+const RELEASING = new Set(['closeDocument', 'dropStash']); // tras estas puede sobrar memoria
+
+/** Un worker del motor (worker.ts) y sus llamadas en curso. */
+class EngineWorker {
+  readonly ready: Promise<void>;
   private worker: Worker;
   private ids = 0;
   private tasks = new Map<string, Task<unknown, unknown, unknown>>();
-  private ready: Promise<void>;
 
   constructor(wasmUrl: string) {
     this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
@@ -36,21 +44,26 @@ class WorkerExecutor {
     this.post({ type: 'wasmInit', wasmUrl });
   }
 
+  get busy(): boolean {
+    return this.tasks.size > 0;
+  }
+
   private post(message: ToEngine): void {
     this.worker.postMessage(message);
   }
 
-  send<R>(method: string, args: unknown[]): Task<R, unknown, unknown> {
+  /** Pide `method` al worker (ya listo); `task` recibe el resultado. */
+  run(task: Task<unknown, unknown, unknown>, method: string, args: unknown[]): void {
     const id = `req-${++this.ids}`;
-    const task = new Task<R, unknown, unknown>();
-    this.ready.then(
-      () => {
-        this.tasks.set(id, task as Task<unknown, unknown, unknown>);
-        this.post({ type: 'execute', id, method, args });
-      },
-      () => task.reject({ code: INIT_FAILED, message: 'No se pudo iniciar el motor PDF' }),
-    );
-    return task;
+    this.tasks.set(id, task);
+    this.post({ type: 'execute', id, method, args });
+  }
+
+  /** Lo que necesita `renew`, sin esperar turno. */
+  call<R>(method: RenewalMethod, ...args: unknown[]): Promise<R> {
+    const task = new Task<unknown, unknown, unknown>();
+    this.run(task, method, args);
+    return task.toPromise() as Promise<R>;
   }
 
   private settle(message: FromEngine): void {
@@ -66,10 +79,71 @@ class WorkerExecutor {
     else if (message.type === 'error') task.fail(message.error);
   }
 
-  destroy(): void {
+  close(): void {
     for (const task of this.tasks.values()) task.abort('Motor cerrado');
     this.tasks.clear();
     this.worker.terminate();
+  }
+}
+
+/** Pasa cada llamada al worker y devuelve su resultado como una tarea de EmbedPDF. */
+class WorkerExecutor {
+  private current: EngineWorker;
+  private ready: Promise<void>; // las llamadas esperan aquí: al arranque y a la renovación
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor(private wasmUrl: string, private options: EngineOptions) {
+    this.current = new EngineWorker(wasmUrl);
+    this.ready = this.current.ready;
+  }
+
+  send<R>(method: string, args: unknown[]): Task<R, unknown, unknown> {
+    const task = new Task<R, unknown, unknown>();
+    this.ready.then(
+      () => {
+        this.current.run(task as Task<unknown, unknown, unknown>, method, args);
+        if (RELEASING.has(method)) this.renewSoon();
+      },
+      () => task.reject({ code: INIT_FAILED, message: 'No se pudo iniciar el motor PDF' }),
+    );
+    return task;
+  }
+
+  private renewSoon(): void {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      if (this.current.busy) this.renewSoon();
+      // Si falla, sigue el worker de antes: solo se pierde el ahorro.
+      else this.ready = this.renew().catch((err) => console.warn('No se pudo renovar el motor PDF', err));
+    }, RENEW_DELAY_MS);
+  }
+
+  /**
+   * Cambia el worker por uno nuevo, para devolver al sistema la memoria del wasm. Solo si sobra y no
+   * queda nada del usuario: ni documentos ni páginas guardadas para deshacer. Los documentos que
+   * mantiene la app (`keeps`) pasan al nuevo con el mismo id, así que quien los usa no lo nota.
+   */
+  private async renew(): Promise<void> {
+    const old = this.current;
+    const { bytes, documents, stashes } = await old.call<MemoryState>('memoryState');
+    if (bytes < RENEW_BYTES || stashes || !documents.every(this.options.keeps)) return;
+    const packed = await old.call<PackedDocument[]>('packDocuments');
+    const next = new EngineWorker(this.wasmUrl);
+    try {
+      await next.ready;
+      for (const document of packed) await next.call('unpackDocument', document);
+    } catch (err) {
+      next.close();
+      throw err;
+    }
+    this.current = next;
+    old.close();
+    this.options.onRenewed?.();
+  }
+
+  destroy(): void {
+    clearTimeout(this.timer);
+    this.current.close();
   }
 }
 
@@ -191,9 +265,16 @@ export interface AppEngine {
   fields: FieldEditing;
 }
 
+export interface EngineOptions {
+  /** Si el documento `id` lo mantiene abierto la app (no el usuario): no impide renovar el motor. */
+  keeps(id: string): boolean;
+  /** Se renovó el motor: quedó memoria libre. */
+  onRenewed?(): void;
+}
+
 /** Arranca el motor con el wasm de `wasmUrl` (URL absoluta). */
-export function createAppEngine(wasmUrl: string): AppEngine {
-  const executor = new WorkerExecutor(wasmUrl);
+export function createAppEngine(wasmUrl: string, options: EngineOptions): AppEngine {
+  const executor = new WorkerExecutor(wasmUrl, options);
   // PdfEngine llama al ejecutor por cada método de PDFium: todos van al worker por su nombre.
   const remote = new Proxy(executor, {
     get: (target, name, receiver) =>
