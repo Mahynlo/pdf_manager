@@ -94,7 +94,7 @@ class Shell {
     on<{ paths: string[] }>('images:open', ({ paths }) => this.openImagePaths(paths));
     // Se cerró la ventana con documentos sin guardar o trabajos en curso (como closeEvent en Qt).
     on<{ documents: string[]; jobs: string[] }>('app:quit-requested', ({ documents, jobs }) => this.confirmQuit(documents, jobs));
-    // Descarga de los modelos del OCR la primera vez que se usa (si el instalador no los llevaba).
+    // Descarga de los modelos del OCR la primera vez que se usa (navegador, o si el instalador no los llevaba).
     on<{ percent?: number; megabytes?: number; done?: boolean; failed?: boolean }>('ocr:download', (event) => {
       const D = T.ocrDownload;
       if (event.megabytes) toast(D.start(event.megabytes), 'info', 8000);

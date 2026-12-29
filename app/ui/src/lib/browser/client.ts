@@ -7,6 +7,7 @@ import {
   droppedPdfs, fileSize, fileUrl, pickFolder, pickCode, pickPdfs, pickSave, readFiles, writeBack, writeFile, type FileData,
 } from './files.ts';
 import type { OnnxReply, OnnxRequest } from './onnx-worker.ts';
+import { keep } from './resources.ts';
 import {
   BUSY, CONTROL_SLOTS, DATA_LENGTH, INBOX_BYTES, INBOX_LENGTH, INTERRUPTS, JSON_LENGTH, READY, REPLY_BYTES, TOO_BIG,
   type FromWorker, type ToWorker,
@@ -73,13 +74,20 @@ function answerFiles(files: FileData[]): void {
  */
 function runModel(request: Omit<OnnxRequest, 'id' | 'base' | 'data'>, data: Uint8Array | null): void {
   clearTimeout(onnxTimer);
+  let failed = false;
   onnx ??= new Worker(new URL('./onnx-worker.ts', import.meta.url), { type: 'module' });
   onnx.onmessage = ({ data: reply }: MessageEvent<OnnxReply>) => {
+    if ('download' in reply) {
+      window.pdfm.emit('ocr:download', reply.download); // el mismo aviso que en el escritorio
+      if ('done' in reply.download) void keep();
+      failed = 'failed' in reply.download;
+      return;
+    }
     onnxTimer = setTimeout(() => {
       onnx?.terminate();
       onnx = null;
     }, ONNX_RELEASE_MS);
-    if (reply.error) answer({ error: reply.error });
+    if (reply.error) answer({ error: failed ? t.shell.ocrDownload.failed : reply.error });
     else answer({ shape: reply.shape ?? null }, reply.data ? [new Uint8Array(reply.data)] : []);
   };
   const base = new URL(import.meta.env.BASE_URL, location.href).href;

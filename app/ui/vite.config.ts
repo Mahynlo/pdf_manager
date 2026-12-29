@@ -10,6 +10,7 @@
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 import { securityMeta } from './csp.ts';
+import { legalFiles } from './legal.ts';
 
 // Sin aislar la página no hay memoria compartida, y Python la necesita (lib/browser/protocol.ts).
 const ISOLATED = {
@@ -22,7 +23,7 @@ const HARDENED = { ...ISOLATED, 'X-Content-Type-Options': 'nosniff', 'Referrer-P
 export default defineConfig(({ mode }) => {
   const browser = mode === 'browser';
   return {
-  plugins: [svelte(), securityMeta(!browser)], // la política de contenidos: csp.ts
+  plugins: [svelte(), securityMeta(!browser), legalFiles()], // la política de contenidos (csp.ts) y las licencias (legal.ts)
   // Rutas desde la raíz de app/ui (Vite las resuelve allí); las mismas que en tsconfig.json.
   resolve: { alias: { $lib: '/src/lib', $texts: '/src/texts' } },
   // Escritorio: rutas relativas (pywebview sirve dist/ como raíz). Navegador: desde la raíz de la

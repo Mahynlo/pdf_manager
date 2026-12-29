@@ -54,6 +54,20 @@ modelos del OCR se sueltan sin uso y vuelven a cargarse.
 uv run --with playwright python tests/e2e/memoria_web.py
 ```
 
+`recursos_web.py` cuenta las descargas reales: la segunda visita y el segundo OCR no descargan nada, lo que se
+elimina en Ajustes se vuelve a descargar al hacer falta, un archivo que no es el esperado no se guarda, y
+la app arranca aunque el navegador no deje guardar.
+
+```powershell
+uv run --with playwright python tests/e2e/recursos_web.py
+```
+
+`licencias_web.py` abre los textos de las licencias en Ajustes, en ancho y en móvil, y comprueba que la web los sirve.
+
+```powershell
+uv run --with playwright python tests/e2e/licencias_web.py
+```
+
 ## Escritorio
 
 Usa la app aislada para no tocar la tuya:

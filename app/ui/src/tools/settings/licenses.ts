@@ -1,7 +1,7 @@
 // Proyectos de código abierto que lleva la app (Configuración → Acerca de → Licencias de terceros).
 // Las licencias son las que declara cada paquete en la versión que fijan pyproject.toml/uv.lock y
 // package.json: revisarlas al añadir o actualizar una dependencia. Nada con copyleft fuerte (GPL,
-// AGPL): ver docs/web/arquitectura.md.
+// AGPL): ver docs/web/arquitectura.md. Los textos completos: installer/licenses.py.
 import type { Texts } from '$texts';
 
 export interface License {

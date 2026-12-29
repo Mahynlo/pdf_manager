@@ -14,6 +14,7 @@
   import type { Tool } from '../../shell/tools.ts';
   import LicensesDialog from './LicensesDialog.svelte';
   import LogDialog from './LogDialog.svelte';
+  import Resources from './Resources.svelte';
 
   /** `app.about`. */
   interface About {
@@ -24,6 +25,7 @@
   }
 
   const T = t.settings;
+  const BROWSER = import.meta.env.MODE === 'browser';
   const REPO = 'https://github.com/Mahynlo/pdf_manager';
   // Cada idioma con su propio nombre, como en cualquier selector de idioma.
   const LANGUAGES: [Language, string][] = [['es', 'Español'], ['en', 'English']];
@@ -141,6 +143,8 @@
       {/each}
     </SectionCard>
 
+    {#if BROWSER}<Resources />{/if}
+
     <SectionCard title={T.storage.title}>
       <div class="setting-row">
         <span class="grow">{T.storage.recent}</span>
@@ -162,6 +166,7 @@
             <p class="muted">{T.about.engines(v)}</p>
           {/await}
           <p class="muted">{T.about.tagline}</p>
+          <p class="muted">{T.about.license} <a href="{REPO}/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache 2.0</a>.</p>
         </div>
       </div>
       <div class="about__links">

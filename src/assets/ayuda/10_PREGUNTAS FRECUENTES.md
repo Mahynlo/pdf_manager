@@ -22,6 +22,10 @@ No, salvo que tú lo decidas. Abrir, anotar, combinar, el OCR y la censura funci
 
 Sí. Solo la primera vez puede necesitar internet, si el instalador no incluía sus modelos: se descargan una vez y quedan en el equipo.
 
+## Uso la aplicación en el navegador, ¿qué descarga?
+
+Lo que necesita para funcionar, una sola vez: la base al entrar, el motor del visor al abrir el primer documento y los modelos del OCR la primera vez que lo usas. Queda guardado en ese navegador. En **Configuración → Recursos descargados** ves cuánto ocupa cada parte, y puedes descargarla por adelantado o eliminarla. Tus documentos no se suben a ningún sitio.
+
 ## No puedo seleccionar el texto de un PDF
 
 Probablemente sea un escaneo o una foto: no tiene texto, solo una imagen. Usa el **OCR** del panel lateral para leerlo (ver [Buscar, OCR y censura](ayuda:buscar)).

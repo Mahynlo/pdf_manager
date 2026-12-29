@@ -1,6 +1,7 @@
 // Worker del motor PDFium: el de EmbedPDF, pero con AppNative (native.ts). Atiende las llamadas
 // de la ventana (index.ts) por el nombre del método, como el runner de EmbedPDF 2.15.1.
 import { init } from '@embedpdf/pdfium';
+import { read } from '../browser/resources.ts';
 import { AppNative } from './native.ts';
 import { READY_ID, type EngineError, type FromEngine, type ToEngine } from './protocol.ts';
 
@@ -37,7 +38,8 @@ const failure = (id: string, err: unknown): FromEngine => ({
 
 async function start(wasmUrl: string): Promise<void> {
   try {
-    const wasmBinary = await (await fetch(wasmUrl)).arrayBuffer();
+    // En el navegador, de lo ya guardado (lib/browser/resources.ts).
+    const wasmBinary = import.meta.env.MODE === 'browser' ? await read('pdfium.wasm') : await (await fetch(wasmUrl)).arrayBuffer();
     native = new AppNative(await init({ wasmBinary }));
     scope.postMessage({ type: 'ready', id: READY_ID });
   } catch (err) {

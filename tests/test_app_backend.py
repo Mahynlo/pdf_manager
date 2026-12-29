@@ -1745,7 +1745,7 @@ def test_every_rpc_called_by_the_frontend_exists(tmp_path):
     services = {m.split(".")[0] for m in reg.methods()}
     called |= {f"{svc}.{m}" for svc, m in re.findall(r"""['"]([a-z]+)\.([a-z_]+)['"]""", src) if svc in services}
     # Merge.svelte llama a request('metodo') → "merge.metodo"; RecentFiles.svelte, run('metodo') → "documents.metodo"
-    called |= {f"merge.{m}" for m in re.findall(r"""(?:request|update|load)\('([a-z_]+)'""", src)}
+    called |= {f"merge.{m}" for m in re.findall(r"""\b(?:request|update|load)\('([a-z_]+)'""", src)}
     called |= {f"documents.{m}" for m in re.findall(r"""\brun\('([a-z_]+)'""", src)}
     assert called - set(reg.methods()) == set()
 

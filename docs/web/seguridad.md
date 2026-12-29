@@ -3,6 +3,9 @@
 Qué protege la app, de qué y dónde está cada medida, en el escritorio (pywebview + WebView2) y en el
 navegador (Pyodide). Revisado el 2026-11-11.
 
+Para avisar de una vulnerabilidad y ver qué versiones reciben correcciones:
+[SECURITY.md](../../SECURITY.md).
+
 ## Modelo de amenazas
 
 Los PDF y todo lo que se procesa se quedan en el equipo del usuario: no hay servidor propio. Lo que
