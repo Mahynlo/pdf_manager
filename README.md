@@ -220,6 +220,8 @@ Abre un [issue](https://github.com/Mahynlo/pdf_manager/issues) con:
 3. el registro de la app, `%USERPROFILE%\.pdf_manager\app.log` (o en **Ajustes → Ver Registro de Diagnóstico…**);
 4. si se puede, el PDF que falla (o uno parecido sin datos privados).
 
+Si es un problema de seguridad, no abras un issue: sigue la [política de seguridad](SECURITY.md).
+
 ## Instalación
 
 Descarga el instalador `ExtraerPDFs_Web_Setup_<versión>.exe` de la página de
