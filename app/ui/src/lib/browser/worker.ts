@@ -4,6 +4,7 @@ import type { PyodideAPI } from 'pyodide';
 import {
   BUSY, DATA_LENGTH, INBOX_LENGTH, JSON_LENGTH, READY, TOO_BIG, type FromWorker, type Init, type ToWorker,
 } from './protocol.ts';
+import { fetchStored, manifest, prune } from './resources.ts';
 
 const HOME = '/home/pyodide'; // preferencias, leyendas, sellos y firmas: se conservan en IndexedDB
 const BACKEND_ROOT = '/backend';
@@ -24,6 +25,7 @@ interface Backend {
 const scope = self as unknown as {
   postMessage(message: FromWorker, transfer?: Transferable[]): void;
   onmessage: ((event: MessageEvent<ToWorker>) => void) | null;
+  fetch: typeof fetch;
 };
 
 const decoder = new TextDecoder();
@@ -105,15 +107,16 @@ async function start({ base, control: sharedControl, reply: sharedReply, inbox: 
   control = new Int32Array(sharedControl);
   reply = new Uint8Array(sharedReply);
   inbox = new Uint8Array(sharedInbox);
+  scope.fetch = fetchStored; // Pyodide descarga lo suyo con `fetch`: así sale de lo ya guardado
   const indexURL = `${base}pyodide/`;
   const { loadPyodide } = await import(/* @vite-ignore */ `${indexURL}pyodide.mjs`) as typeof import('pyodide');
   py = await loadPyodide({ indexURL });
   scope.postMessage({ type: 'progress', step: 1 });
-  const [manifest, archive] = await Promise.all([
-    fetch(`${base}backend.json`).then((r) => r.json()) as Promise<{ packages: string[]; wheels: string[] }>,
-    fetch(`${base}backend.zip`).then((r) => r.arrayBuffer()),
+  const [{ packages, wheels }, archive] = await Promise.all([
+    manifest(),
+    fetchStored(`${base}backend.zip`).then((r) => r.arrayBuffer()),
   ]);
-  await py.loadPackage([...manifest.packages, ...manifest.wheels.map((name) => indexURL + name)], { messageCallback: () => {} });
+  await py.loadPackage([...packages, ...wheels.map((name) => indexURL + name)], { messageCallback: () => {} });
   py.unpackArchive(archive, 'zip', { extractDir: BACKEND_ROOT });
   py.FS.mount((py.FS as unknown as { filesystems: { IDBFS: never } }).filesystems.IDBFS, {}, HOME);
   await syncHome(true).catch(console.error); // sin lo guardado también se puede trabajar
@@ -121,6 +124,7 @@ async function start({ base, control: sharedControl, reply: sharedReply, inbox: 
   py.runPython(`import sys; sys.path.insert(0, ${JSON.stringify(BACKEND_ROOT)})`);
   backend = py.pyimport('app.browser.main').Backend(channel);
   scope.postMessage({ type: 'ready' });
+  void prune().catch(console.error);
 }
 
 function settle(now = false): void {

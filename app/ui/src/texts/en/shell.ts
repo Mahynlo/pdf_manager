@@ -41,6 +41,7 @@ export default {
     start: (megabytes: number) => `Downloading the OCR models (${megabytes} MB). This is only needed the first time.`,
     progress: (percent: number) => `Downloading OCR models… ${percent}%`,
     done: 'OCR models downloaded',
+    failed: 'the models could not be downloaded. Check your internet connection and try again.',
   },
   opened: (name: string) => `Opened: ${name}`,
   reopen: (name: string) => `${name} is no longer open: open it again to view it.`,

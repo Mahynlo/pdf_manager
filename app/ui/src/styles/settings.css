@@ -15,6 +15,11 @@
 }
 .setting-select { width: 190px; }
 
+/* Recursos descargados (navegador) */
+.resource { flex-wrap: wrap; }
+.resource > .grow { flex-basis: 200px; }
+.resource__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
 /* Acerca de */
 .about { display: flex; align-items: center; gap: 14px; }
 .about__logo { flex: none; border-radius: 12px; }

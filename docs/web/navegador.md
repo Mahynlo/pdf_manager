@@ -98,6 +98,32 @@ el escritorio no se usa: la dirección no se ve.
   Netlify, la regla `[[redirects]]` de `netlify.toml`; Cloudflare Pages lo hace solo). Para servirla en una
   subcarpeta hay que cambiar `base`.
 
+### Recursos descargados
+
+Lo pesado se descarga una vez y queda guardado en el navegador (Cache Storage, almacén
+`pdfm-resources`), separado de la caché normal. Lo hace
+[`resources.ts`](../../app/ui/src/lib/browser/resources.ts), que usan los tres workers:
+
+| Grupo | Qué | Tamaño | Cuándo se descarga |
+|---|---|---|---|
+| `base` | Pyodide, numpy, `pypdfium2`, markdown-it y `backend.zip` | 19 MB | Al entrar. Pyodide usa `fetch`, que en su worker es `fetchStored` |
+| `viewer` | El wasm de PDFium de EmbedPDF | 5 MB | Al abrir el primer documento |
+| `ocr` | onnxruntime-web y los tres modelos | 50 MB | La primera vez que se usa el OCR, los tres a la vez, con el mismo aviso que el escritorio (`ocr:download`) |
+
+- **La lista** va en `backend.json` (`resources`, la hace `prepare.py`), con el tamaño y la suma
+  SHA-256 de cada archivo. `backend.json` se pide siempre al servidor; lo demás, solo si su suma no
+  está guardada. Así una versión nueva descarga solo lo que cambió, y un modelo que no cambia no se
+  repite. Al arrancar se quita lo que ya no está en la lista (`prune`).
+- **Se comprueba la suma** antes de guardar: un archivo cortado o distinto nunca llega a usarse.
+- **Administrarlo:** Ajustes → «Recursos descargados» ([`Resources.svelte`](../../app/ui/src/tools/settings/Resources.svelte))
+  dice qué hay y cuánto ocupa, y permite descargarlo antes de necesitarlo o eliminarlo. Eliminar no
+  afecta a lo que ya está en memoria.
+- **Conservarlo:** al descargar el OCR, o desde Ajustes, se pide `navigator.storage.persist()`. Si el
+  navegador no lo concede, puede borrarlo cuando le falte espacio y se descarga de nuevo.
+- **Sin almacén** (algunas ventanas privadas) la app funciona igual, descargando en cada visita.
+- No es una app sin conexión: `index.html`, `backend.json` y los `.mjs` se siguen pidiendo a la web.
+- Un recurso pesado nuevo se añade en `resources()` de `prepare.py` y se lee con `read(ruta)`.
+
 ### Pantalla de carga
 
 Mientras arranca Python se ve [`Splash.svelte`](../../app/ui/src/shell/Splash.svelte): el logo y una
@@ -141,7 +167,7 @@ volver a ejecutarlo: `pnpm build:web` y `pnpm dev:web` ya lo hacen.
 
 Pyodide, numpy y los demás se sirven desde la propia web, sin CDN en tiempo de uso.
 
-La primera visita baja unos 16 MB comprimidos (después salen de la caché del navegador), y el OCR, otros 34 MB la primera vez que se usa.
+La primera visita baja unos 16 MB comprimidos, contando el visor, y el OCR, otros 35 MB la primera vez que se usa. Después salen de lo guardado (ver «Recursos descargados»).
 
 ## Publicar en Netlify
 

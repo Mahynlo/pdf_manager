@@ -4,6 +4,8 @@
   backend, comprobados contra su suma. Todo se sirve desde la misma web: sin CDN en tiempo de uso.
 - ``onnx/``, ``ocr_models/``: onnxruntime-web y los modelos del OCR (se bajan al usar el OCR).
 - ``backend.zip``: ``app/backend``, ``app/browser``, ``src/pdf_core`` y el manual.
+- ``backend.json``: los paquetes que carga Python y la lista de recursos (tamaño y suma) que el
+  navegador guarda para no volver a descargarlos (``app/ui/src/lib/browser/resources.ts``).
 
 Lo llama ``pnpm build:web``. Lo descargado se conserva entre compilaciones (no entra en git).
 """
@@ -29,6 +31,7 @@ PYODIDE_PACKAGES = ("numpy",)  # van con Pyodide: se bajan de su CDN
 
 ONNX = UI / "node_modules" / "onnxruntime-web" / "dist"
 ONNX_FILES = ("ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm")
+PDFIUM = UI / "node_modules" / "@embedpdf" / "pdfium" / "dist" / "pdfium.wasm"  # lo publica Vite, no va en OUT
 MODELS = ROOT / "src" / "assets" / "ocr_models"
 
 SOURCES = ("app/__init__.py", "app/backend", "app/browser", "src/pdf_core")
@@ -112,6 +115,26 @@ def backend() -> None:
             archive.write(file, file.relative_to(ROOT).as_posix())
 
 
+def _resource(path: str, group: str, file: Path) -> dict:
+    data = file.read_bytes()
+    return {"path": path, "group": group, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+
+def resources(packages: list[str]) -> list[dict]:
+    """Lo que el navegador guarda, por grupos (los que se ven en Ajustes). ``packages``: los wheels.
+
+    Los ``.mjs`` no: se cargan con ``import`` y los guarda la caché normal del navegador.
+    """
+    base = [f"pyodide/{name}" for name in (*CORE, *packages) if not name.endswith(".mjs")]
+    ocr_files = [f"onnx/{name}" for name in ONNX_FILES if not name.endswith(".mjs")]
+    ocr_files += sorted(f"ocr_models/{file.name}" for file in MODELS.glob("*.onnx"))
+    return [
+        *(_resource(path, "base", OUT / path) for path in (*base, "backend.zip")),
+        _resource("pdfium.wasm", "viewer", PDFIUM),
+        *(_resource(path, "ocr", OUT / path) for path in ocr_files),
+    ]
+
+
 def main() -> int:
     if not PYODIDE.is_dir():
         raise SystemExit("Falta el paquete pyodide: ejecuta «pnpm install» en app/ui")
@@ -119,6 +142,8 @@ def main() -> int:
     manifest = {"packages": list(PYODIDE_PACKAGES), "wheels": wheels(lock)}
     ocr()
     backend()
+    bundled = [lock["packages"][name]["file_name"] for name in PYODIDE_PACKAGES]
+    manifest["resources"] = resources([*bundled, *manifest["wheels"]])
     (OUT / "backend.json").write_text(json.dumps(manifest), encoding="utf-8")
     return 0
 

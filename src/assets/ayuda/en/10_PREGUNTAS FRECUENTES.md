@@ -22,6 +22,10 @@ No, unless you decide so. Opening, annotating, merging, OCR and redaction work o
 
 Yes. Only the first time it may need internet, if the installer didn't include its models: they're downloaded once and stay on the device.
 
+## I use the application in the browser. What does it download?
+
+What it needs to work, only once: the base when you open it, the viewer engine when you open your first document and the OCR models the first time you use them. It stays stored in that browser. In **Settings → Downloaded resources** you can see how much each part takes up, download it in advance or delete it. Your documents are not uploaded anywhere.
+
 ## I can't select the text of a PDF
 
 It's probably a scan or a photo: it has no text, only an image. Use **OCR** in the side panel to read it (see [Search, OCR and redaction](ayuda:buscar)).
