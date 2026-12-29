@@ -1,15 +1,20 @@
 # Changelog
 
-## [0.2.0-beta.2-web] - 2026-12-27
+## [0.2.0-beta.2-web] - 2026-12-28
 
 Segunda versión de pruebas de la **0.2.0**: la app devuelve la memoria al cerrar documentos, la
-interfaz estrena estilo y girar páginas tiene su propio menú. **La última versión estable sigue siendo
-la 0.1.28** (Flet). Qué conviene probar y cómo avisar de un fallo: ver el
-[README](README.md#qué-está-en-fase-de-pruebas).
+interfaz estrena estilo, girar páginas tiene su propio menú y el navegador guarda lo que descarga. Es la
+primera con licencia **Apache 2.0**. **La última versión estable sigue siendo la 0.1.28** (Flet). Qué
+conviene probar y cómo avisar de un fallo: ver el [README](README.md#qué-está-en-fase-de-pruebas).
+
+Publicada el 27 de diciembre y vuelta a publicar el 28 con la licencia, los textos de terceros y los
+recursos descargados del navegador. Si instalaste la del 27, descárgala de nuevo.
 
 ### Added
 - **Menú «Girar»** en la barra del visor: girar 90° o 180° esta página, voltear todas y corregir la orientación del escaneo. Antes estaba en el menú ⋮.
 - **Teclado**: los archivos recientes se recorren con las flechas, se abren con Intro y se quitan con Supr; las pestañas internas de las herramientas se cambian con ← →.
+- **Recursos descargados** (navegador): Python, el motor del visor y los modelos de OCR se guardan y no se vuelven a descargar en cada visita. En **Ajustes → Recursos descargados** se ve cuánto ocupan y se pueden descargar por adelantado o eliminar.
+- **Licencia Apache 2.0** para la app. En **Ajustes → Licencias de terceros…** se pueden leer los textos completos de las licencias de lo que incluye; también van en la carpeta de instalación.
 
 ### Changed
 - **Estilo nuevo** en toda la app, en tema claro y oscuro: superficies sin borde, sombras suaves, esquinas más amplias y botones y campos con relleno.
@@ -22,8 +27,13 @@ la 0.1.28** (Flet). Qué conviene probar y cómo avisar de un fallo: ver el
 - **Archivos grandes en el navegador**: al abrirlos ya no queda reservada memoria del tamaño del archivo.
 - **OCR en equipos con poca RAM**: con menos de 4 GB libres usa menos memoria, a cambio de ir algo más lento.
 
+### Security
+- **Política de seguridad** ([SECURITY.md](https://github.com/Mahynlo/pdf_manager/blob/main/SECURITY.md)): qué versiones reciben correcciones y cómo avisar en privado de una vulnerabilidad.
+- Vite actualizado a 8.3.8 (aviso GHSA-p4f5-76q4-ffq7). Solo se usa para compilar; no va dentro de la app.
+
 ### Documentation
 - Capturas nuevas en el README, análisis de rendimiento y memoria (`docs/web/rendimiento.md`) y guía de estilo (`docs/web/diseno.md`).
+- Cómo se generan los textos de las licencias de terceros (`docs/web/licencias.md`).
 
 ## [0.2.0-beta-web] - 2026-12-08
 
