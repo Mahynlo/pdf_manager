@@ -300,8 +300,9 @@ En resumen (lo que vale es el texto de la licencia):
 - La licencia no da permiso para usar el nombre ni el logotipo de la app como marca de otro producto.
 - Los PDF que creas o editas con la app son tuyos: la licencia no les afecta.
 
-Las bibliotecas, fuentes y modelos de otros proyectos conservan su propia licencia; están en
-**Ajustes → Licencias de terceros…**. Esta licencia es la de la versión actual, no la de la versión Flet.
+Las bibliotecas, fuentes y modelos de otros proyectos conservan su propia licencia: sus textos están en
+[THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt) y en **Ajustes → Licencias de terceros…**.
+Esta licencia es la de la versión actual, no la de la versión Flet.
 
 ## Versión Flet
 

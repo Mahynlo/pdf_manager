@@ -34,6 +34,7 @@ dependencia) están en [tests/e2e](../../tests/e2e/README.md).
 | [responsive.md](responsive.md) | Adaptación a cada pantalla: cortes, reglas y cómo comprobarlo |
 | [versiones.md](versiones.md) | Publicar una versión: el changelog generado de los commits, cómo escribirlos y la Release |
 | [seguridad.md](seguridad.md) | Seguridad: amenazas, medidas (CSP, servidor local, clave de la IA…), riesgos aceptados y cómo comprobarlo |
+| [licencias.md](licencias.md) | Licencia de la app y textos de las licencias de terceros: cómo se generan y dónde van |
 | [rendimiento.md](rendimiento.md) | Rendimiento: cómo se mide (app instalada y aislada), resultados, qué pasa al minimizar y mejoras posibles (en investigación) |
 
 ## Estado

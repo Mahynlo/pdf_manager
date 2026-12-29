@@ -8,6 +8,7 @@
 
 1. **pnpm** compila la interfaz (`app\ui` → `app\ui\dist`, ver [svelte.md](svelte.md)).
    - Hace falta tener Node.js y pnpm instalados; si falta pnpm, el script se detiene.
+   - Después comprueba que `THIRD_PARTY_LICENSES.txt` está al día ([licencias.md](licencias.md)); si no, se detiene.
 2. **PyInstaller** genera `dist\web\ExtraerPDFs\`, con `ExtraerPDFs.exe` y su carpeta `_internal`.
    - Se ejecuta con `uv run --with pyinstaller`, así no hace falta añadirlo a las dependencias del proyecto.
    - No usa archivo `.spec` (están en `.gitignore`): las opciones están en el propio script.
@@ -26,6 +27,7 @@
 | `src\assets\ayuda`, `ayuda_img` | Las mismas | Pestaña Ayuda (`services/help.py`) |
 | `src\assets\ocr_models` | `assets\ocr_models` | Modelos de OCR de PaddleOCR (`pdf_core/ocr/models.py` los busca dos carpetas por encima de su archivo). Los `.onnx` son un componente opcional del instalador |
 | Módulos de `pdf_core` | Dentro del ejecutable | Todo el backend |
+| `LICENSE`, `NOTICE`, `THIRD_PARTY_LICENSES.txt` | Junto al `.exe`, fuera de `_internal` | Quien quiera leerlas ([licencias.md](licencias.md)) |
 
 Empaquetada, `app.PROJECT_ROOT` es la carpeta `_internal`, dentro de Archivos de programa, donde no se
 puede escribir. Por eso lo que se escribe va siempre a la carpeta del usuario:

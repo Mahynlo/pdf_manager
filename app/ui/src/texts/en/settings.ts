@@ -130,6 +130,9 @@ export default {
     project: 'Project',
     use: 'Used for',
     license: 'License',
+    showTexts: 'View full texts',
+    showList: 'Back to the list',
+    failed: 'Couldn’t load the license texts.',
     close: 'Close',
     uses: {
       pdfium: 'PDF engine',

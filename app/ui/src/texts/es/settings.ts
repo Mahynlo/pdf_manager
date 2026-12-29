@@ -132,6 +132,9 @@ export default {
     project: 'Proyecto',
     use: 'Para qué',
     license: 'Licencia',
+    showTexts: 'Ver los textos completos',
+    showList: 'Volver a la lista',
+    failed: 'No se pudieron cargar los textos de las licencias.',
     close: 'Cerrar',
     uses: {
       pdfium: 'Motor PDF',

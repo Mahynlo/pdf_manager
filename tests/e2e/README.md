@@ -62,6 +62,12 @@ la app arranca aunque el navegador no deje guardar.
 uv run --with playwright python tests/e2e/recursos_web.py
 ```
 
+`licencias_web.py` abre los textos de las licencias en Ajustes, en ancho y en móvil, y comprueba que la web los sirve.
+
+```powershell
+uv run --with playwright python tests/e2e/licencias_web.py
+```
+
 ## Escritorio
 
 Usa la app aislada para no tocar la tuya:
