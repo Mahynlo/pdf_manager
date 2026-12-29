@@ -15,6 +15,7 @@
   <img alt="Python 3.10 o superior" src="https://img.shields.io/badge/Python-3.10%2B-3776AB">
   <img alt="Svelte 5" src="https://img.shields.io/badge/interfaz-Svelte%205-FF3E00">
   <img alt="Motor PDFium" src="https://img.shields.io/badge/motor-PDFium-4285F4">
+  <a href="LICENSE"><img alt="Licencia Apache 2.0" src="https://img.shields.io/badge/licencia-Apache%202.0-blue"></a>
 </p>
 
 <p align="center">
@@ -42,6 +43,7 @@
 - [Desarrollo](#desarrollo)
 - [Compilación](#compilación)
 - [Versiones](#versiones)
+- [Licencia](#licencia)
 - [Versión Flet](#versión-flet)
 
 ## Características
@@ -285,6 +287,21 @@ etiqueta `v*-web` (por ejemplo `v0.2.0-beta-web`). Detalle en
 Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md). Su sección se genera a partir de
 los commits (`uv run python installer/changelog.py add`) y es también el texto de la Release de GitHub.
 Cómo publicar una versión y cómo escribir los commits: [docs/web/versiones.md](docs/web/versiones.md).
+
+## Licencia
+
+Copyright © 2026 Malcom Navarro. Software libre con licencia [Apache 2.0](LICENSE), sin garantía.
+En resumen (lo que vale es el texto de la licencia):
+
+- Puedes usar la app gratis, también en el trabajo, y estudiar, modificar y distribuir su código, incluso
+  dentro de otros productos.
+- Si distribuyes la app o una versión modificada, incluye la licencia, conserva los avisos de autoría y el
+  archivo [NOTICE](NOTICE), e indica qué archivos cambiaste.
+- La licencia no da permiso para usar el nombre ni el logotipo de la app como marca de otro producto.
+- Los PDF que creas o editas con la app son tuyos: la licencia no les afecta.
+
+Las bibliotecas, fuentes y modelos de otros proyectos conservan su propia licencia; están en
+**Ajustes → Licencias de terceros…**. Esta licencia es la de la versión actual, no la de la versión Flet.
 
 ## Versión Flet
 

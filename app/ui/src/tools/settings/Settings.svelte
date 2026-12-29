@@ -166,6 +166,7 @@
             <p class="muted">{T.about.engines(v)}</p>
           {/await}
           <p class="muted">{T.about.tagline}</p>
+          <p class="muted">{T.about.license} <a href="{REPO}/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache 2.0</a>.</p>
         </div>
       </div>
       <div class="about__links">

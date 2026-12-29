@@ -118,6 +118,7 @@ export default {
     version: (version: string) => `Version ${version}`,
     engines: (v: { pdfium: string; pywebview: string; python: string }) =>
       `PDF engine: PDFium ${v.pdfium} · Runtime: ${v.pywebview === '?' ? 'browser (Pyodide)' : `pywebview ${v.pywebview} (WebView2)`} · Python ${v.python}`,
+    license: '© 2026 Malcom Navarro. Free software, with no warranty, licensed under',
     changes: 'What’s new',
     downloads: 'Downloads',
     report: 'Report a problem',

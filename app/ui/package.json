@@ -1,6 +1,7 @@
 {
   "name": "pdf-manager-ui",
   "private": true,
+  "license": "Apache-2.0",
   "description": "Interfaz de la app en Svelte. Compila a app/ui/dist/ (ver docs/web/svelte.md).",
   "type": "module",
   "scripts": {
