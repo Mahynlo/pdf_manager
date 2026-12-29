@@ -59,7 +59,7 @@ if ($LASTEXITCODE -ne 0) {
 # Los textos de las licencias de terceros van con la app (docs\web\licencias.md).
 uv run python "$Root\installer\licenses.py" --check
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "ERROR: THIRD_PARTY_LICENSES.txt no está al día (código $LASTEXITCODE)" -ForegroundColor Red
+    Write-Host "ERROR: THIRD_PARTY_NOTICES.txt no está al día (código $LASTEXITCODE)" -ForegroundColor Red
     exit 1
 }
 
@@ -87,7 +87,7 @@ if (-not (Test-Path (Join-Path $AppDir "$Name.exe"))) {
     exit 1
 }
 # Junto al ejecutable, donde se buscan (setup.iss instala toda la carpeta).
-foreach ($File in "LICENSE", "NOTICE", "THIRD_PARTY_LICENSES.txt") {
+foreach ($File in "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.txt") {
     Copy-Item (Join-Path $Root $File) $AppDir
 }
 Write-Host "Ejecutable: $AppDir\$Name.exe" -ForegroundColor Green

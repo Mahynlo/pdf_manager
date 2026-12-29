@@ -24,11 +24,11 @@ with sync_playwright() as p:
         dialog = page.locator(".licenses-dialog")
         check(f"{name}: primero, la lista", dialog.get_by_role("link", name="EmbedPDF").is_visible())
         # Si no se pueden cargar, se avisa y sigue la lista.
-        page.route("**/THIRD_PARTY_LICENSES.txt", lambda route: route.abort())
+        page.route("**/THIRD_PARTY_NOTICES.txt", lambda route: route.abort())
         dialog.get_by_role("button", name="Ver los textos completos").click()
         page.get_by_text("No se pudieron cargar los textos").wait_for(timeout=5_000)
         check(f"{name}: sin conexión avisa y deja la lista", dialog.locator("table").is_visible())
-        page.unroute("**/THIRD_PARTY_LICENSES.txt")
+        page.unroute("**/THIRD_PARTY_NOTICES.txt")
         errors.clear()  # el fallo provocado
 
         dialog.get_by_role("button", name="Ver los textos completos").click()
@@ -43,7 +43,7 @@ with sync_playwright() as p:
         ctx.close()
 
     ctx, page = new_page(browser)
-    for file, start in (("LICENSE", "Apache License"), ("NOTICE", "Extraer PDFs"), ("THIRD_PARTY_LICENSES.txt", "LICENCIAS DE TERCEROS")):
+    for file, start in (("LICENSE", "Apache License"), ("NOTICE", "Extraer PDFs"), ("THIRD_PARTY_NOTICES.txt", "LICENCIAS DE TERCEROS")):
         response = ctx.request.get(f"{URL}/{file}")
         check(f"la web sirve {file}", response.ok and start in response.text()[:300], response.text()[:80])
     browser.close()

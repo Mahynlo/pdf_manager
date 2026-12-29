@@ -2,7 +2,7 @@
 
 La app se publica con licencia **Apache 2.0** ([`LICENSE`](../../LICENSE), [`NOTICE`](../../NOTICE)). Lo
 que lleva de otros proyectos conserva la suya, y casi todas piden que su texto acompañe a la app al
-distribuirla. Esos textos están en [`THIRD_PARTY_LICENSES.txt`](../../THIRD_PARTY_LICENSES.txt).
+distribuirla. Esos textos están en [`THIRD_PARTY_NOTICES.txt`](../../THIRD_PARTY_NOTICES.txt).
 
 ## Al añadir o actualizar una dependencia
 
@@ -33,11 +33,11 @@ La lista corta de Ajustes (`tools/settings/licenses.ts`) se mantiene a mano.
 
 ## Dónde van
 
-| Versión | `LICENSE`, `NOTICE` y `THIRD_PARTY_LICENSES.txt` |
+| Versión | `LICENSE`, `NOTICE` y `THIRD_PARTY_NOTICES.txt` |
 |---|---|
 | Interfaz (las dos versiones) | En la raíz de lo compilado ([`app/ui/legal.ts`](../../app/ui/legal.ts)). **Ajustes → Licencias de terceros… → Ver los textos completos** los lee de ahí |
 | Escritorio | Además, junto a `ExtraerPDFs.exe` (`build.ps1`); el instalador copia toda la carpeta |
-| Navegador | `/LICENSE`, `/NOTICE` y `/THIRD_PARTY_LICENSES.txt`; solo se descargan al pedirlos |
+| Navegador | `/LICENSE`, `/NOTICE` y `/THIRD_PARTY_NOTICES.txt`; solo se descargan al pedirlos |
 
 En el navegador, NumPy y PDFium para Python son otra compilación: los textos propios de esa van dentro de
 sus wheels.

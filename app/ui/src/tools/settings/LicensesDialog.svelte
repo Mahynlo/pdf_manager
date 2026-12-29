@@ -1,6 +1,6 @@
 <!--
   Licencias de terceros (Configuración → Acerca de): la lista de proyectos y, si se pide, los textos
-  completos (THIRD_PARTY_LICENSES.txt, que va con la app: legal.ts). Los enlaces se abren en el navegador.
+  completos (THIRD_PARTY_NOTICES.txt, que va con la app: legal.ts). Los enlaces se abren en el navegador.
 -->
 <script lang="ts">
   import Dialog from '$lib/components/Dialog.svelte';
@@ -21,7 +21,7 @@
     if (!showTexts && !texts) {
       loading = true;
       try {
-        const response = await fetch(`${import.meta.env.BASE_URL}THIRD_PARTY_LICENSES.txt`);
+        const response = await fetch(`${import.meta.env.BASE_URL}THIRD_PARTY_NOTICES.txt`);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         texts = await response.text();
       } catch (error) {

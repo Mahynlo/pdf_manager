@@ -3,7 +3,7 @@
 // Licencias de terceros. El archivo lo genera installer/licenses.py. Ver docs/web/licencias.md.
 import type { Plugin } from 'vite';
 
-const FILES = ['LICENSE', 'NOTICE', 'THIRD_PARTY_LICENSES.txt'];
+const FILES = ['LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.txt'];
 const source = (name: string) => new URL(`../../${name}`, import.meta.url);
 
 export function legalFiles(): Plugin {

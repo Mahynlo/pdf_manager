@@ -1,4 +1,4 @@
-"""Genera ``THIRD_PARTY_LICENSES.txt``: los textos de las licencias de lo que va dentro de la app.
+"""Genera ``THIRD_PARTY_NOTICES.txt``: los textos de las licencias de lo que va dentro de la app.
 
 MIT, BSD, Apache… piden que su aviso acompañe a la app al distribuirla. El archivo se guarda en el
 repositorio porque la versión de navegador se compila en Netlify, sin los paquetes de Python
@@ -25,7 +25,8 @@ from packaging.requirements import Requirement
 ROOT = Path(__file__).resolve().parents[1]
 UI = ROOT / "app" / "ui"
 TEXTS = Path(__file__).resolve().parent / "license_texts"
-TARGET = ROOT / "THIRD_PARTY_LICENSES.txt"
+# Sin «LICENSE» en el nombre: GitHub lo tomaría por otra licencia del proyecto.
+TARGET = ROOT / "THIRD_PARTY_NOTICES.txt"
 
 # Solo para compilar o comprobar tipos: no van dentro de la app.
 BUILD_ONLY = re.compile(r"^(vite|typescript|svelte-check|undici-types|@sveltejs/vite-plugin-svelte|@types/.*)$")
